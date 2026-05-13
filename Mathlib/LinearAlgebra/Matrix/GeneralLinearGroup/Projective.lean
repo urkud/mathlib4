@@ -1,7 +1,22 @@
+/-
+Copyright (c) 2026 Yury G. Kudryashov. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Yury G. Kudryashov
+-/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Data.Sign.Basic
+import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+
+/-!
+# Projective general linear group
+
+In this file we define `Matrix.ProjGenLinGroup n R` as the quotient of `GL n R` by its center.
+We introduce notation `PGL(n, R)` for this group,
+which works if `n` is either a finite type or a natural number.
+If `n` is a number, then `PGL(n, R)` is interpreted as `PGL(Fin n, R)`.
+-/
 
 open scoped MatrixGroups
 
@@ -34,6 +49,10 @@ theorem mk_surjective : Function.Surjective (mk : GL n R → PGL(n, R)) :=
 theorem ker_mk : mk.ker = Subgroup.center (GL n R) := QuotientGroup.ker_mk' _
 
 @[simp]
+theorem mk_eq_one {g : GL n R} : mk g = 1 ↔ g ∈ Subgroup.center (GL n R) := by
+  rw [← MonoidHom.mem_ker, ker_mk]
+
+@[simp]
 theorem mk_scalar (u : Rˣ) : mk (.scalar n u) = 1 := by
   rw [← MonoidHom.mem_ker, ker_mk, GeneralLinearGroup.center_eq_range_scalar]
   simp
@@ -45,7 +64,8 @@ theorem induction_on {motive : PGL(n, R) → Prop} (g : PGL(n, R))
 
 variable {M : Type*} [Monoid M]
 
-/-- Lift a group homomorphism ` -/
+/-- Lift a monoid homomorphism `f : GL n R →* M` that vanishes on all scalar matrices
+to a homomorphism from `PGL(n, R)`. -/
 def lift (f : GL n R →* M) (hf : f.comp (GeneralLinearGroup.scalar n) = 1) :
     PGL(n, R) →* M :=
   QuotientGroup.lift _ f <| by
@@ -61,6 +81,7 @@ theorem lift_comp_mk {f : GL n R →* M} (hf) : (lift f hf).comp mk = f := by
 
 /-- Given an action of `GL n R` such that the scalar matrices act trivially,
 define an action of `PGL n R`. -/
+@[implicit_reducible]
 def mulActionOfGL {α : Type*} [MulAction (GL n R) α]
     (h : ∀ (u : Rˣ) (a : α), GeneralLinearGroup.scalar n u • a = a) :
     MulAction (PGL(n, R)) α :=

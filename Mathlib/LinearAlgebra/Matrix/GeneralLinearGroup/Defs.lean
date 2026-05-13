@@ -116,23 +116,6 @@ noncomputable def mk'' (A : Matrix n n R) (h : IsUnit (Matrix.det A)) : GL n R :
 def mkOfDetNeZero {K : Type*} [Field K] (A : Matrix n n K) (h : Matrix.det A ≠ 0) : GL n K :=
   mk' A (invertibleOfNonzero h)
 
-theorem mkOfDetNeZero_mul_mkOfDetNeZero {K : Type*} [Field K] {A B : Matrix n n K}
-    (hA : A.det ≠ 0) (hB : B.det ≠ 0) :
-    mkOfDetNeZero A hA * mkOfDetNeZero B hB =
-      mkOfDetNeZero (A * B) (by rw [det_mul]; exact mul_ne_zero hA hB) := by
-  ext
-  simp
-
-theorem mkOfDetNeZero_mul {K : Type*} [Field K] {A B : Matrix n n K} (h : (A * B).det ≠ 0) :
-    mkOfDetNeZero (A * B) h = mkOfDetNeZero A (by simp_all) * mkOfDetNeZero B (by simp_all) :=
-  .symm <| mkOfDetNeZero_mul_mkOfDetNeZero _ _
-
-@[simp]
-theorem mkOfDetNeZero_one {K : Type*} [Field K] :
-    mkOfDetNeZero (1 : Matrix n n K) (by simp) = 1 := by
-  ext1
-  simp
-
 theorem ext_iff (A B : GL n R) : A = B ↔ ∀ i j, (A : Matrix n n R) i j = (B : Matrix n n R) i j :=
   Units.ext_iff.trans Matrix.ext_iff.symm
 
