@@ -6,10 +6,11 @@ Authors: Thomas Browning, Nailin Guan
 module
 
 public import Mathlib.Topology.ContinuousMap.Algebra
-import Mathlib.Topology.UniformSpace.Ascoli
+public import Mathlib.Topology.UniformSpace.Equicontinuity
 
 import Mathlib.Topology.Algebra.Equicontinuity
 import Mathlib.Topology.Algebra.Group.Compact
+import Mathlib.Topology.UniformSpace.Ascoli
 
 set_option doc.verso true
 set_option doc.verso.suggestions false
