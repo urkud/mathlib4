@@ -18,6 +18,7 @@ public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.Topology.Homotopy.Lifting
 
+import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Topology.UniformSpace.Ascoli
 
 /-!
@@ -28,22 +29,6 @@ open Set Metric Function Filter
 open scoped Pointwise Topology ComplexConjugate Real BigOperators Uniformity
 
 public section
-
-theorem TendstoUniformly.fun_const_of_tendsto {ι α X : Type*} [UniformSpace X] {f : ι → X}
-    {l : Filter ι} {x : X} (h : Tendsto f l (𝓝 x)) :
-    TendstoUniformly (fun i (_ : α) ↦ f i) (fun _ : α ↦ x) l := by
-  intro U hU
-  filter_upwards [(tendsto_left_nhds_uniformity (a := x)).comp h hU] with i hi y using hi
-
-alias Filter.Tendsto.tendstoUniformly_fun_const := TendstoUniformly.fun_const_of_tendsto
-
-theorem Metric.isPreconnected_ball {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {x : E} {r : ℝ} : IsPreconnected (ball x r) :=
-  (convex_ball _ _).isPreconnected
-
-theorem Metric.isPreconnected_closedBall {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {x : E} {r : ℝ} : IsPreconnected (closedBall x r) :=
-  (convex_closedBall _ _).isPreconnected
 
 namespace Complex
 
@@ -274,7 +259,7 @@ theorem eqOn_const_or_injOn_of_tendstoLocallyUniformlyOn {ι : Type*} {U : Set �
     simp [hUo.mem_nhds hx, hne]
   have hf_sub : TendstoLocallyUniformlyOn (fun i z ↦ F i z - F i y) (f · - f y) l (ball x r) := by
     refine (hf.mono hrU).fun_sub <|
-      (Tendsto.tendstoUniformly_fun_const ?_).tendstoUniformlyOn.tendstoLocallyUniformlyOn
+      (Tendsto.tendstoUniformly_const ?_).tendstoUniformlyOn.tendstoLocallyUniformlyOn
     exact hf.tendsto_at hy
   refine eqOn_zero_or_forall_ne_zero_of_tendstoLocallyUniformlyOn isOpen_ball isPreconnected_ball
     (hF.mono fun i hi z hz ↦ ?_) ?_ hf_sub |>.resolve_left ?_ x (by simpa) (by rwa [sub_eq_zero])
