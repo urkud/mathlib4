@@ -76,7 +76,7 @@ def shift (z : 𝔻) : 𝔻 ≃ 𝔻 where
   toFun := shiftFun z
   invFun := shiftFun (-z)
   left_inv := shiftFun_neg_apply_shiftFun _
-  right_inv := by simpa using shiftFun_neg_apply_shiftFun (-z)
+  right_inv w := by simpa using shiftFun_neg_apply_shiftFun (-z) w
 
 /-- An explicit formula for `shift z w`.
 

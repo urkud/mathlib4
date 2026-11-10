@@ -5,18 +5,19 @@ Authors: Yury Kudryashov
 -/
 module
 
+public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 public import Mathlib.Analysis.Complex.CoveringMap
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
-public import Mathlib.Analysis.Complex.UnitDisc.Shift
 public import Mathlib.Analysis.Complex.Schwarz
-public import Mathlib.Data.Real.StarOrdered
+public import Mathlib.Analysis.Complex.UnitDisc.Shift
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.Topology.Homotopy.Lifting
+
 import Mathlib.Topology.UniformSpace.Ascoli
 
 /-!
@@ -36,47 +37,6 @@ theorem TendstoUniformly.fun_const_of_tendsto {ι α X : Type*} [UniformSpace X]
 
 alias Filter.Tendsto.tendstoUniformly_fun_const := TendstoUniformly.fun_const_of_tendsto
 
-/-- If a sequence of continuous functions converges uniformly on the circle,
-then their circle integrals converge to the circle integral of the limit function. -/
-theorem TendstoUniformlyOn.tendsto_circleIntegral_of_continuousOn
-    {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    {f : ι → ℂ → E} {g : ℂ → E} {c : ℂ} {R : ℝ} {l : Filter ι} [l.IsCountablyGenerated]
-    (hR : 0 ≤ R) (hf : ∀ᶠ i in l, ContinuousOn (f i) (sphere c R))
-    (h : TendstoUniformlyOn f g l (sphere c R)) :
-    Tendsto (fun n ↦ circleIntegral (f n) c R) l (𝓝 (circleIntegral g c R)) := by
-  rcases l.eq_or_neBot with rfl | hlne
-  · simp
-  have hgc := h.continuousOn hf.frequently
-  rcases (isCompact_sphere _ _).bddAbove_image hgc.norm with ⟨C, hC⟩
-  apply intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ ↦ R * (C + 1))
-  · refine hf.mono fun i hi ↦ ?_
-    apply Continuous.aestronglyMeasurable
-    refine .smul ?_ (hi.comp_continuous ?_ ?_)
-    · rw [funext (deriv_circleMap _ _)]
-      fun_prop
-    · fun_prop
-    · simp [hR]
-  · rw [Metric.tendstoUniformlyOn_iff] at h
-    filter_upwards [h 1 one_pos] with i hi
-    refine .of_forall fun x hx ↦ ?_
-    rw [norm_smul, deriv_circleMap, norm_mul, Complex.norm_I, norm_circleMap_zero,
-      abs_of_nonneg hR, mul_one]
-    gcongr
-    calc
-      ‖f i (circleMap c R x)‖ ≤ ‖g (circleMap c R x)‖ + 1 := by
-        apply norm_le_norm_add_const_of_dist_le
-        rw [dist_comm]
-        refine (hi _ ?_).le
-        simp [hR]
-      _ ≤ C + 1 := by
-        gcongr
-        apply hC
-        apply mem_image_of_mem
-        simp [hR]
-  · simp
-  · refine .of_forall fun θ hθ ↦ .const_smul ?_ _
-    exact h.tendsto_at (by simp [hR])
-
 theorem Metric.isPreconnected_ball {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {x : E} {r : ℝ} : IsPreconnected (ball x r) :=
   (convex_ball _ _).isPreconnected
@@ -84,17 +44,6 @@ theorem Metric.isPreconnected_ball {E : Type*} [NormedAddCommGroup E] [NormedSpa
 theorem Metric.isPreconnected_closedBall {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {x : E} {r : ℝ} : IsPreconnected (closedBall x r) :=
   (convex_closedBall _ _).isPreconnected
-
-theorem IsCompact.finite_diff_of_mem_codiscreteWithin {X : Type*} [TopologicalSpace X] {K : Set X}
-    (hK : IsCompact K) {s : Set X} (hs : s ∈ codiscreteWithin K) : (K \ s).Finite := by
-  rw [mem_codiscreteWithin_accPt] at hs
-  contrapose! hs
-  exact Set.Infinite.exists_accPt_of_subset_isCompact hs hK (sep_subset _ _)
-
-theorem IsCompact.cofinite_inf_le_codiscreteWithin {X : Type*} [TopologicalSpace X] {K : Set X}
-    (hK : IsCompact K) : .cofinite ⊓ 𝓟 K ≤ codiscreteWithin K := by
-  intro s hs
-  simpa [mem_inf_principal, compl_setOf] using hK.finite_diff_of_mem_codiscreteWithin hs
 
 namespace Complex
 
@@ -113,11 +62,11 @@ theorem _root_.AnalyticOnNhd.exists_finset_eq_prod_smul_nonzero
     rw [analyticOrderAt_eq_top] at hfx
     exact hf₀ <| hfs.eqOn_zero_of_preconnected_of_eventuallyEq_zero hs_conn hx hfx
   obtain ⟨t, hts⟩ : ∃ t : Finset 𝕜, ∀ x, x ∈ t ↔ x ∈ s ∧ f x = 0 := by
-    use hs_comp.finite_diff_of_mem_codiscreteWithin
-      hfs.codiscreteWithin_setOf_analyticOrderAt_eq_zero_or_top |>.toFinset
-    simp only [Finite.mem_toFinset, mem_diff, mem_setOf_eq, not_or, analyticOrderAt_eq_zero,
+    use hs_comp.finite_sdiff_of_mem_codiscreteWithin
+      hfs.codiscreteWithin_setOfPred_analyticOrderAt_eq_zero_or_top |>.toFinset
+    simp only [Finite.mem_toFinset, Set.mem_sdiff, mem_ofPred_eq, not_or, analyticOrderAt_eq_zero,
       and_congr_right_iff]
-    push_neg
+    push Not
     intro x hx
     simp [hfs _ hx, hf_top hfs hf₀ x hx]
   use t, hts
@@ -204,7 +153,7 @@ theorem circleIntegral_logDeriv_eq_finsum_analyticOrderNatAdd {f : ℂ → ℂ} 
     intro z hz
     conv_lhs => rw [hfg]
     simp only [smul_eq_mul]
-    rw [logDeriv_mul, logDeriv_prod]
+    rw [logDeriv_fun_mul, logDeriv_fun_prod]
     · congr 1
       refine Finset.sum_congr rfl fun w hw ↦ ?_
       rw [logDeriv_fun_pow (by fun_prop), logDeriv, Pi.div_apply, deriv_sub_const, deriv_id'']
@@ -245,9 +194,8 @@ theorem circleIntegral_logDeriv_eq_finsum_analyticOrderNatAdd {f : ℂ → ℂ} 
     replace hz := hz.1.2
     rw [hfg, smul_eq_zero, Finset.prod_eq_zero_iff] at hz
     rcases hz.resolve_right (hg₀ z <| ball_subset_closedBall hzc) with ⟨w, hwt, hzw⟩
-    convert hwt
-    rw [← sub_eq_zero]
-    exact eq_zero_of_pow_eq_zero hzw
+    obtain rfl : z = w := by simpa [sub_eq_zero] using eq_zero_of_pow_eq_zero hzw
+    rwa [Finset.mem_coe]
   · exact ht_sub
 
 theorem eqOn_zero_or_forall_ne_zero_of_tendstoLocallyUniformlyOn {ι : Type*} {U : Set ℂ}
@@ -302,10 +250,11 @@ theorem eqOn_zero_or_forall_ne_zero_of_tendstoLocallyUniformlyOn {ι : Type*} {U
             analyticOrderAt_eq_top, hfd.analyticAt (hUo.mem_nhds hc), hR₀]
         rw [eventually_nhdsWithin_iff] at hfc₀
         refine Frequently.mp ?_ hfc₀
-        rw [frequently_iff_neBot, setOf_mem_eq, ← nhdsWithin]
+        rw [frequently_iff_neBot, ofPred_mem_eq, ← nhdsWithin]
         infer_instance
-      · have := (isCompact_closedBall c R).finite_diff_of_mem_codiscreteWithin
-          ((hfd.analyticOnNhd hUo).mono hRU).codiscreteWithin_setOf_analyticOrderAt_eq_zero_or_top
+      · have := (isCompact_closedBall c R).finite_sdiff_of_mem_codiscreteWithin <|
+          (hfd.analyticOnNhd hUo).mono hRU
+            |>.codiscreteWithin_setOfPred_analyticOrderAt_eq_zero_or_top
         refine this.subset ?_
         simp +contextual [subset_def, analyticOrderNatAt, le_of_lt]
     · exact hfd.analyticOnNhd hUo |>.mono hRU
@@ -338,24 +287,24 @@ theorem eqOn_const_or_injOn_of_tendstoLocallyUniformlyOn {ι : Type*} {U : Set �
       |>.eqOn_of_preconnected_of_eventuallyEq analyticOnNhd_const hUc hx ?_
     exact heq.eventuallyEq_of_mem (ball_mem_nhds _ hr₀) |>.mono fun z hz ↦ sub_eq_zero.mp hz
 
-theorem exists_branch_log {X : Type*} [TopologicalSpace X] [LocPathConnectedSpace X] {U : Set X}
+theorem exists_branch_log {X : Type*} [TopologicalSpace X] [LocallyPathConnectedSpace X] {U : Set X}
     (hUc : IsSimplyConnected U) (hUo : IsOpen U)
     {g : X → ℂ} (hgc : ContinuousOn g U) (hU₀ : 0 ∉ g '' U) :
     ∃ f : X → ℂ, ContinuousOn f U ∧ EqOn (exp ∘ f) g U := by
   classical
   have := hUc.simplyConnectedSpace
-  have := hUo.locPathConnectedSpace
+  have := hUo.locallyPathConnectedSpace
   rcases hUc.nonempty with ⟨x₀, hx₀U⟩
   have hx₀ : g x₀ ≠ 0 := ne_of_mem_of_not_mem (mem_image_of_mem g hx₀U) hU₀
   lift x₀ to U using hx₀U
   rcases isCoveringMapOn_exp.existsUnique_continuousMap_lifts
-    ⟨U.restrict g, continuousOn_iff_continuous_restrict.mp hgc⟩ (exp_log hx₀)
+    ⟨U.domRestrict g, continuousOn_iff_continuous_domRestrict.mp hgc⟩ (exp_log hx₀)
     (fun x ↦ ne_of_mem_of_not_mem (mem_image_of_mem g x.2) hU₀) with ⟨f, ⟨-, hf⟩, -⟩
   obtain ⟨g, hg⟩ : ∃ g : X → ℂ, ∀ z : U, g z = f z :=
     ⟨fun z ↦ if hz : z ∈ U then f ⟨z, hz⟩ else 0, by simp⟩
   refine ⟨g, ?hg_cont, ?hg_inv⟩
   case hg_cont =>
-    rw [continuousOn_iff_continuous_restrict]
+    rw [continuousOn_iff_continuous_domRestrict]
     convert map_continuous f
     ext z
     exact hg z
@@ -364,15 +313,15 @@ theorem exists_branch_log {X : Type*} [TopologicalSpace X] [LocPathConnectedSpac
     lift x to U using hx
     simpa [hg] using congr($hf x)
 
-theorem exists_branch_nthRoot {X : Type*} [TopologicalSpace X] [LocPathConnectedSpace X] {U : Set X}
-    (hUc : IsSimplyConnected U) (hUo : IsOpen U) {g : X → ℂ} (hgc : ContinuousOn g U)
+theorem exists_branch_nthRoot {X : Type*} [TopologicalSpace X] [LocallyPathConnectedSpace X]
+    {U : Set X} (hUc : IsSimplyConnected U) (hUo : IsOpen U) {g : X → ℂ} (hgc : ContinuousOn g U)
     (hU₀ : 0 ∉ g '' U) {n : ℕ} (hn : n ≠ 0) :
     ∃ f : X → ℂ, ContinuousOn f U ∧ ∀ x, f x ^ n = g x := by
   classical
   rcases exists_branch_log hUc hUo hgc hU₀ with ⟨f, hfc, hf⟩
   refine ⟨U.piecewise (exp <| f · / n) (g · ^ (1 / n : ℂ)), ?_, fun z ↦ ?_⟩
-  · rw [continuousOn_iff_continuous_restrict, restrict_piecewise,
-      ← continuousOn_iff_continuous_restrict]
+  · rw [continuousOn_iff_continuous_domRestrict, domRestrict_piecewise,
+      ← continuousOn_iff_continuous_domRestrict]
     fun_prop
   · by_cases hz : z ∈ U
     · simp [hz, ← exp_nat_mul, mul_div_cancel₀ (b := ↑n) (f z) (mod_cast hn), ← hf hz,
@@ -381,7 +330,8 @@ theorem exists_branch_nthRoot {X : Type*} [TopologicalSpace X] [LocPathConnected
 
 namespace UnitDisc
 
-protected theorem exists_branch_nthRoot {X : Type*} [TopologicalSpace X] [LocPathConnectedSpace X]
+protected theorem exists_branch_nthRoot {X : Type*} [TopologicalSpace X]
+    [LocallyPathConnectedSpace X]
     {U : Set X} (hUc : IsSimplyConnected U) (hUo : IsOpen U) {g : X → UnitDisc}
     (hgc : ContinuousOn g U) (hU₀ : 0 ∉ g '' U) (n : ℕ+) :
     ∃ f : X → UnitDisc, ContinuousOn f U ∧ ∀ x, f x ^ n = g x := by
@@ -429,7 +379,7 @@ theorem exists_mapsTo_unitBall_injOn_deriv_ne_zero {U : Set ℂ} (hUo : IsOpen U
     · simpa using hf₀ z hz
     · exact .of_forall hf_inv
   have hdf' : DifferentiableOn ℂ f U := fun z hz ↦
-    (hdf z hz).hasFDerivAt.hasFDerivWithinAt.differentiableWithinAt
+    (hdf z hz).hasDerivAt.hasDerivWithinAt.differentiableWithinAt
   have hfUx : f '' U ∈ 𝓝 (f x) := by
     rw [← (hdf x hx).map_nhds_eq (by simpa using hf₀ x hx)]
     exact Filter.image_mem_map <| hUo.mem_nhds hx
@@ -568,8 +518,8 @@ theorem exist_map_unitDisc_injOn_norm_deriv_gt {U : Set ℂ} (hUo : IsOpen U)
       (UnitDisc.hasDerivAt_shift_comp _ <| (hdf.hasDerivAt <| hUo.mem_nhds hz)) _
       (.of_forall fun x ↦ congr(UnitDisc.coe $(hgf x))) using 1
     · simp [Function.comp_def, field]
-      ring
-    · simp [hg₀ z hz]
+    · simp [Function.comp_def, field, ← sub_eq_add_neg]
+    · simp [*]
   have hg_sq_norm (z : ℂ) : ‖(g z : ℂ)‖ ^ 2 = ‖((-c).shift (f z) : ℂ)‖ := by
     rw [← norm_pow, ← PNat.val_ofNat, ← UnitDisc.coe_pow, hgf, Function.comp_apply]
   have hg_norm (z : ℂ) : ‖(g z : ℂ)‖ = √‖((-c).shift (f z) : ℂ)‖ := by
@@ -616,7 +566,7 @@ theorem uniformEquicontinuousOn_of_thickening_subset_of_forall_norm_le {ι E F :
   rcases hf with ⟨C, hC⟩
   rcases exists_pos_mul_lt hε (2 * C / r) with ⟨δ, hδ₀, hδ⟩
   use min δ r, by positivity
-  simp only [mem_setOf, mem_inter_iff, prodMk_mem_set_prod_eq]
+  simp only [mem_ofPred, mem_inter_iff, prodMk_mem_set_prod_eq]
   rintro x y ⟨hdist, hx, hy⟩ i
   rw [lt_min_iff] at hdist
   rw [thickening_eq_biUnion_ball, iUnion₂_subset_iff] at hU
@@ -728,7 +678,7 @@ theorem exists_bijOn_unitBall_map_eq_zero {U : Set ℂ} (hUo : IsOpen U) (hUc : 
       norm_num [← this, hfx₀] at hz
     · exact eqOn_const_or_injOn_of_tendstoLocallyUniformlyOn hUo
         hUc.isPathConnected.isConnected.isPreconnected
-        (eventually_mem_nhdsWithin.mono fun g hg ↦ hg.2.1)
+        (eventually_mem_nhdsWithin.mono fun g (hg : g ∈ s) ↦ hg.2.1)
         (eventually_mem_nhdsWithin.mono hsd)
         htendsto
   have hcont : ContinuousOn (fun f ↦ ‖deriv (F f) x₀‖) (closure s) := by
@@ -749,7 +699,7 @@ theorem exists_bijOn_unitBall_map_eq_zero {U : Set ℂ} (hUo : IsOpen U) (hUc : 
     unfold const at hdf₀_x₀
     simp at hdf₀_x₀
   refine ⟨F f₀, hf₀_diff, ⟨hf₀_mapsTo, hf₀_inj, ?_⟩, hf₀_x₀⟩
-  by_contra! hsurj
+  by_contra hsurj
   clear hf₀_mem hdf₀_x₀
   rw [isMaxOn_iff] at hf₀_max
   wlog hf₀_lt : ∀ z, ‖F f₀ z‖ < 1 generalizing f₀
