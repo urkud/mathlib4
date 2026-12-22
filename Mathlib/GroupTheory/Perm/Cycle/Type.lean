@@ -228,7 +228,7 @@ theorem cycleType_of_pow_prime_eq_one {σ : Perm α} {p : ℕ} [Fact (Nat.Prime 
 theorem isCycle_of_prime_order {σ : Perm α} (h1 : (orderOf σ).Prime)
     (h2 : #σ.supportFinset < 2 * orderOf σ) : σ.IsCycle := by
   obtain ⟨n, hn⟩ := cycleType_prime_order h1
-  rw [← σ.sum_cycleType, hn, Multiset.sum_replicate, nsmul_eq_mul, Nat.cast_id,
+  rw [← σ.sum_cycleType, hn, Multiset.sum_replicate, nsmul_eq_natCast_mul, Nat.cast_id,
     mul_lt_mul_iff_left₀ (orderOf_pos σ), Nat.succ_lt_succ_iff, Nat.lt_succ_iff, Nat.le_zero] at h2
   rw [← card_cycleType_eq_one, hn, card_replicate, h2]
 
@@ -579,7 +579,7 @@ def partition (σ : Perm α) : (Fintype.card α).Partition where
     · exact zero_lt_one.trans (one_lt_of_mem_cycleType hn)
     · exact lt_of_lt_of_le zero_lt_one (ge_of_eq (Multiset.eq_of_mem_replicate hn))
   parts_sum := by
-    rw [sum_add, sum_cycleType, Multiset.sum_replicate, nsmul_eq_mul, Nat.cast_id, mul_one,
+    rw [sum_add, sum_cycleType, Multiset.sum_replicate, nsmul_eq_natCast_mul, Nat.cast_id, mul_one,
       add_tsub_cancel_of_le σ.supportFinset.card_le_univ]
 
 theorem parts_partition {σ : Perm α} :

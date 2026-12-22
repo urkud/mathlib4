@@ -23,7 +23,7 @@ namespace IsDomain
 scoped instance (R : Type*) [Semiring R] [IsDomain R] [CharZero R] :
     HasUniqueDiv R where
   nsmul_right_injective n h a b w := by
-    simp only [nsmul_eq_mul, mul_eq_mul_left_iff, Nat.cast_eq_zero] at w
+    simp only [nsmul_eq_natCast_mul, mul_eq_mul_left_iff, Nat.cast_eq_zero] at w
     grind
 
 end IsDomain

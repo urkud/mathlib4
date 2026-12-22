@@ -44,7 +44,7 @@ include hn hx
 This is expressed here with `∑ k ∈ range n, x k` added to both sides. -/
 lemma le_avg : ∑ k ∈ range (n + 1), x k ≤ (∑ k ∈ range n, x k) * (1 + 1 / n) := by
   rw [sum_range_succ, mul_one_add, add_le_add_iff_left, mul_one_div,
-    le_div_iff₀ (mod_cast hn.bot_lt), mul_comm, ← nsmul_eq_mul]
+    le_div_iff₀ (mod_cast hn.bot_lt), mul_comm, ← nsmul_eq_natCast_mul]
   conv_lhs => rw [← card_range n, ← sum_const]
   gcongr with i hi
   refine hx <| le_of_lt ?_

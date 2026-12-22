@@ -233,8 +233,9 @@ theorem sum_prob_mem_Ioc_le {X : Ω → ℝ} (hint : Integrable X) (hnonneg : 0 
           aesop (add simp Nat.lt_succ_iff)
       _ ≤ ∑ i ∈ range N, (i + 1) * ∫ _ in i..(i + 1 : ℕ), (1 : ℝ) ∂ρ := by
         gcongr with i
-        simp only [Nat.cast_add, Nat.cast_one, sum_const, card_range, nsmul_eq_mul, Nat.cast_min]
-        refine mul_le_mul_of_nonneg_right (min_le_left _ _) ?_
+        simp only [Nat.cast_add, Nat.cast_one, sum_const, card_range, nsmul_eq_natCast_mul,
+          Nat.cast_min]
+        grw [min_le_left]
         apply intervalIntegral.integral_nonneg
         · simp only [le_add_iff_nonneg_right, zero_le_one]
         · simp only [zero_le_one, imp_true_iff]
@@ -499,7 +500,8 @@ theorem strong_law_aux3 :
     exact (hident i).truncation.integral_eq
   convert Asymptotics.isLittleO_sum_range_of_tendsto_zero (tendsto_sub_nhds_zero_iff.2 A) using 1
   ext1 n
-  simp only [sum_sub_distrib, sum_const, card_range, nsmul_eq_mul, Finset.sum_apply, sub_left_inj]
+  simp only [sum_sub_distrib, sum_const, card_range, nsmul_eq_natCast_mul, Finset.sum_apply,
+    sub_left_inj]
   rw [integral_finsetSum _ fun i _ => ?_]
   exact ((hident i).symm.integrable_snd hint).1.integrable_truncation
 

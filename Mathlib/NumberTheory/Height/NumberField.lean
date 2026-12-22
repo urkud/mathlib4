@@ -119,8 +119,8 @@ open Real in
 lemma logHeight₁_eq (x : K) :
     logHeight₁ x =
       (∑ v : InfinitePlace K, v.mult * log⁺ (v x)) + ∑ᶠ v : FinitePlace K, log⁺ (v x) := by
-  simp only [← nsmul_eq_mul, FinitePlace.coe_apply, InfinitePlace.coe_apply, Height.logHeight₁_eq,
-    sum_archAbsVal_eq, sum_nonarchAbsVal_eq fun v ↦ log⁺ (v x)]
+  simp only [← nsmul_eq_natCast_mul, FinitePlace.coe_apply, InfinitePlace.coe_apply,
+    Height.logHeight₁_eq, sum_archAbsVal_eq, sum_nonarchAbsVal_eq fun v ↦ log⁺ (v x)]
 
 /-- This is the familiar definition of the multiplicative height on (nonzero) tuples
 of number field elements. -/
@@ -273,7 +273,7 @@ lemma exists_nat_ne_zero_exists_integer_mul_eq_and_absNorm_span_eq_pow (x : K) :
     simpa [mem_span_singleton', mul_comm] using this
   have ha : n * x = a := by
     refine mul_left_cancel₀ (mod_cast hm : (m : K) ≠ 0) ?_
-    rw [mul_left_comm, ← nsmul_eq_mul m, hmr]
+    rw [mul_left_comm, ← nsmul_eq_natCast_mul m, hmr]
     exact mod_cast ha'.symm
   refine ⟨n, hn, a, ha, mul_left_cancel₀ hn ?_⟩
   nth_rewrite 1 [hndef]
@@ -323,7 +323,7 @@ lemma exists_nat_le_mulHeight₁ (x : K) :
 multiplicative height. -/
 lemma natDenominator_le_mulHeight₁ (x : K) : Algebra.natDenominator x ≤ mulHeight₁ x := by
   obtain ⟨n, hn, hn_le, hn_int⟩ := exists_nat_le_mulHeight₁ x
-  rw [← nsmul_eq_mul, ← Algebra.natDenominator_dvd_iff] at hn_int
+  rw [← nsmul_eq_natCast_mul, ← Algebra.natDenominator_dvd_iff] at hn_int
   grw [Nat.le_of_dvd hn.pos hn_int, hn_le]
 
 private lemma pow_totalWeight_sub_one_eq [DecidableEq (InfinitePlace K)] {n : ℕ} (hn : n ≠ 0)

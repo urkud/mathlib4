@@ -166,7 +166,7 @@ public theorem exp_polynomial_approx (f : ℤ[X]) (hf : f.eval 0 ≠ 0) :
         ∃ nₚ : ℤ, ¬ ↑p ∣ nₚ ∧ ∃ gₚ : ℤ[X], gₚ.natDegree ≤ p * f.natDegree - 1 ∧
           ∀ {r : ℂ}, r ∈ f.aroots ℂ →
             ‖nₚ • exp r - p • aeval r gₚ‖ ≤ c ^ p / (p - 1)! := by
-  simp_rw [nsmul_eq_mul, zsmul_eq_mul]
+  simp_rw [nsmul_eq_natCast_mul, zsmul_eq_intCast_mul]
   choose c' c'0 abs_P_le using exp_polynomial_approx_aux f
   refine ⟨∑ r ∈ (f.aroots ℂ).toFinset, c' r, fun p p_gt prime_p => ?_⟩
   let h := X ^ (p - 1) * f ^ p
@@ -197,7 +197,7 @@ public theorem exp_polynomial_approx (f : ℤ[X]) (hf : f.eval 0 ≠ 0) :
       rw [Polynomial.map_mul, f.map_pow]
       exact dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd (dvd_iff_isRoot.mpr hr.2) _) _
     specialize gₚ'_eq 0 (by rw [C_0, sub_zero])
-    simp_rw [nsmul_eq_mul] at gₚ_eq gₚ'_eq
+    simp_rw [nsmul_eq_natCast_mul] at gₚ_eq gₚ'_eq
     rw [P_algebraMap, gₚ_eq, gₚ'_eq, eval_pow]
     push_cast
     ring_nf

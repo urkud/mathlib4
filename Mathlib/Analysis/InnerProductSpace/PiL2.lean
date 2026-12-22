@@ -533,12 +533,10 @@ lemma norm_le_card_mul_iSup_norm_inner (b : OrthonormalBasis ι 𝕜 E) (x : E) 
     gcongr with i
     exact le_ciSup (f := fun j ↦ ‖⟪b j, x⟫‖) (by simp) i
   _ = √(Fintype.card ι) * ⨆ i, ‖⟪b i, x⟫‖ := by
-    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Nat.cast_nonneg, Real.sqrt_mul]
-    congr
+    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_natCast_mul, Nat.cast_nonneg,
+      Real.sqrt_mul]
     rw [Real.sqrt_sq]
-    cases isEmpty_or_nonempty ι
-    · simp
-    · exact le_ciSup_of_le (by simp) (Nonempty.some inferInstance) (by positivity)
+    exact Real.iSup_nonneg fun _ ↦ norm_nonneg _
 
 protected theorem orthogonalProjectionOnto_apply_eq_sum {U : Submodule 𝕜 E}
     [U.HasOrthogonalProjection] (b : OrthonormalBasis ι 𝕜 U) (x : E) :

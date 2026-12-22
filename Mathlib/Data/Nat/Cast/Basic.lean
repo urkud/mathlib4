@@ -62,13 +62,13 @@ def castRingHom : ℕ →+* α :=
 
 @[simp, norm_cast] lemma coe_castRingHom : (castRingHom α : ℕ → α) = Nat.cast := rfl
 
-lemma _root_.nsmul_eq_mul' (a : α) (n : ℕ) : n • a = a * n := by
+lemma _root_.nsmul_eq_mul_natCast (a : α) (n : ℕ) : n • a = a * n := by
   induction n with
   | zero => rw [zero_nsmul, Nat.cast_zero, mul_zero]
   | succ n ih => rw [succ_nsmul, ih, Nat.cast_succ, mul_add, mul_one]
 
 lemma ofNat_nsmul_eq_mul (n : ℕ) [n.AtLeastTwo] (a : α) : ofNat(n) • a = ofNat(n) * a := by
-  simp [nsmul_eq_mul]
+  simp
 
 end NonAssocSemiring
 

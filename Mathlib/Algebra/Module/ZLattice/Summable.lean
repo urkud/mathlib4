@@ -132,7 +132,7 @@ lemma sum_piFinset_Icc_rpow_le {ι : Type*} [Fintype ι] [DecidableEq ι]
         rw [Int.lt_add_one_iff, abs_le, ← Finset.mem_Icc] at H
         exact hj H
     _ ≤ ∑ k ∈ range n, ↑(2 * d * (3 * (k + 1)) ^ (d - 1)) * ((k + 1) * ε) ^ r := by
-        simp only [sum_const, nsmul_eq_mul]
+        simp only [sum_const, nsmul_eq_natCast_mul]
         gcongr with k hk
         refine (this _).trans ?_
         gcongr

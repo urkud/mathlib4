@@ -163,9 +163,9 @@ lemma exp_zsmul (x : ℝ) (z : ℤ) : exp (z • x) = exp x ^ z := by
   | negSucc n => rw [negSucc_zsmul, exp_neg, exp_nsmul, zpow_negSucc]
 
 @[simp] lemma exp_natCast_mul (x : ℝ) (n : ℕ) : exp (n * x) = exp x ^ n := by
-  rw [← nsmul_eq_mul, exp_nsmul]
+  rw [← nsmul_eq_natCast_mul, exp_nsmul]
 @[simp] lemma exp_intCast_mul (x : ℝ) (z : ℤ) : exp (z * x) = exp x ^ z := by
-  rw [← zsmul_eq_mul, exp_zsmul]
+  rw [← zsmul_eq_intCast_mul, exp_zsmul]
 
 lemma exp_pi_ne_one : Circle.exp Real.pi ≠ 1 := by
   intro h

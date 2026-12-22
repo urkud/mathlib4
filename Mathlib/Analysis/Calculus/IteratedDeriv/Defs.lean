@@ -346,7 +346,7 @@ lemma AnalyticAt.hasFPowerSeriesAt {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   ext n
   have h_fact_smul := hpr.factorial_smul 1
   simp only [FormalMultilinearSeries.apply_eq_prod_smul_coeff, Finset.prod_const, Finset.card_univ,
-    Fintype.card_fin, smul_eq_mul, nsmul_eq_mul, one_pow, one_mul] at h_fact_smul
+    Fintype.card_fin, smul_eq_mul, nsmul_eq_natCast_mul, one_pow, one_mul] at h_fact_smul
   simp only [FormalMultilinearSeries.apply_eq_prod_smul_coeff,
     FormalMultilinearSeries.coeff_ofScalars, smul_eq_mul, mul_eq_mul_left_iff]
   left

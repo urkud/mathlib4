@@ -195,7 +195,7 @@ theorem linearIndependent_exp (u : ι → ℂ) (hu : ∀ i, IsAlgebraic ℚ (u i
       rw [norm_sub_rev]
       exact hc (mem_aroots hx)
     _ = L * (‖k‖ ^ P.natDegree * c) ^ q / (q - 1)! := by
-      simp_rw [norm_pow, Multiset.map_const', Multiset.sum_replicate, nsmul_eq_mul,
+      simp_rw [norm_pow, Multiset.map_const', Multiset.sum_replicate, nsmul_eq_natCast_mul,
         ← mul_assoc, ← sum_mul]
       ring
     _ < 1 := hq

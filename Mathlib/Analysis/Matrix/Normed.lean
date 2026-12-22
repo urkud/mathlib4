@@ -926,7 +926,7 @@ lemma frobenius_nnNorm_le_sqrt_card_mul_linfty_opNNNorm [SeminormedAddCommGroup 
     (A : Matrix m n R) :
     (open scoped Norms.Frobenius in ‖A‖₊) ≤
       .sqrt (Fintype.card m) * (open scoped Norms.Operator in ‖A‖₊) := by
-  rw [frobenius_nnNorm_le_iff, mul_pow, NNReal.sq_sqrt, linfty_opNNNorm_def, ← nsmul_eq_mul]
+  rw [frobenius_nnNorm_le_iff, mul_pow, NNReal.sq_sqrt, linfty_opNNNorm_def, ← nsmul_eq_natCast_mul]
   refine Finset.sum_le_card_nsmul _ _ _ fun i hi => ?_
   grw [Finset.sum_sq_le_sq_sum_of_nonneg fun _ _ => zero_le, pow_le_pow_left₀ zero_le]
   exact Finset.le_sup (f := fun i => ∑ j, ‖A i j‖₊) hi

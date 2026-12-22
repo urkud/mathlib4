@@ -767,7 +767,7 @@ theorem norm_sq_re_conj_add (x : K) : ‖conj x + x‖ ^ 2 = re (conj x + x) ^ 2
 
 instance : NormSMulClass ℤ K where
   norm_smul r x := by
-    rw [zsmul_eq_mul, norm_mul, ← ofReal_intCast, norm_ofReal, Int.norm_eq_abs]
+    rw [zsmul_eq_intCast_mul, norm_mul, ← ofReal_intCast, norm_ofReal, Int.norm_eq_abs]
 
 /-! ### Cauchy sequences -/
 

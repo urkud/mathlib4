@@ -291,7 +291,7 @@ theorem dpow_eq_inv_fact_smul (hI : DividedPowers I) {n : ℕ} {x : R} (hx : x �
   nth_rewrite 1 [← one_smul R (hI.dpow n x)]
   congr
   have aux : ((n !) : R) = (n ! : ℚ) • (1 : R) := by
-    rw [cast_smul_eq_nsmul, nsmul_eq_mul, mul_one]
+    rw [cast_smul_eq_nsmul, nsmul_eq_natCast_mul, mul_one]
   rw [aux, ← mul_smul]
   suffices (n ! : ℚ)⁻¹ * (n !) = 1 by
     rw [this, one_smul]

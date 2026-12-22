@@ -192,7 +192,7 @@ theorem result (ha : Condition a) :
       rw [← sum_flip, sum_range_succ, tsub_self, Nat.cast_zero, add_zero, ← sum_sub_distrib]
       have sc : ∀ x ∈ range (b - 1), (2014 - x - (b - 1 - x : ℕ)) = (2015 - b : ℤ) := fun x mx ↦ by
         rw [mem_range] at mx; lia
-      rw [sum_congr rfl sc, sum_const, card_range, nsmul_eq_mul, Nat.cast_pred bp]
+      rw [sum_congr rfl sc, sum_const, card_range, nsmul_eq_natCast_mul, Nat.cast_pred bp]
     _ ≤ _ := by
       rw [← mul_le_mul_iff_right₀ zero_lt_four, ← mul_assoc,
         show 4 * 1007 ^ 2 = ((b - 1 : ℤ) + (2015 - b)) ^ 2 by simp]

@@ -137,7 +137,7 @@ theorem factorial_smul_hasseDeriv : ⇑(k ! • @hasseDeriv R _ k) = (@derivativ
   rw [iterate_succ_apply', ← ih]
   simp only [LinearMap.smul_apply, AddMonoidAlgebra.coeff_smul_apply, LinearMap.map_smul_of_tower,
     coeff_derivative, hasseDeriv_coeff, ← @choose_symm_add _ k]
-  simp only [nsmul_eq_mul, factorial_succ, mul_assoc, succ_eq_add_one, ← add_assoc,
+  simp only [nsmul_eq_natCast_mul, factorial_succ, mul_assoc, succ_eq_add_one, ← add_assoc,
     add_right_comm n 1 k, ← cast_succ]
   rw [← (cast_commute (n + 1) (f.coeff (n + k + 1))).eq]
   simp only [← mul_assoc]
@@ -156,7 +156,7 @@ theorem hasseDeriv_comp (k l : ℕ) :
   simp only [LinearMap.smul_apply, comp_apply, LinearMap.coe_comp, smul_monomial, hasseDeriv_apply,
     mul_one, monomial_eq_zero_iff, sum_monomial_index, mul_zero, ←
     tsub_add_eq_tsub_tsub, add_comm l k]
-  rw_mod_cast [nsmul_eq_mul]
+  rw_mod_cast [nsmul_eq_natCast_mul]
   rw [← Nat.cast_mul]
   congr 2
   by_cases! hikl : i < k + l
@@ -199,7 +199,7 @@ theorem natDegree_hasseDeriv [HasUniqueDiv R] (p : R[X]) (n : ℕ) :
   classical
   refine map_natDegree_eq_sub (fun h => hasseDeriv_eq_zero_of_lt_natDegree _ _) ?_
   simp only [Ne, hasseDeriv_monomial, natDegree_monomial, ite_eq_right_iff]
-  simp +contextual [← nsmul_eq_mul, Nat.choose_eq_zero_iff, le_of_lt]
+  simp +contextual [← nsmul_eq_natCast_mul, Nat.choose_eq_zero_iff, le_of_lt]
 
 section
 

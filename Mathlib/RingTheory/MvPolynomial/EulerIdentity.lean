@@ -67,7 +67,8 @@ theorem IsWeightedHomogeneous.sum_weight_X_mul_pderiv {w : σ → ℕ}
     intro; apply zero_smul
   · simp
   · simp_rw [map_add, left_distrib, smul_add, sum_add_distrib, hp, hq]
-  · simp_rw [(pderiv _).map_smul, nsmul_eq_mul, mul_smul_comm, ← Finset.smul_sum, ← nsmul_eq_mul, h]
+  · simp_rw [(pderiv _).map_smul, nsmul_eq_natCast_mul, mul_smul_comm, ← Finset.smul_sum,
+      ← nsmul_eq_natCast_mul, h]
 
 /-- Euler's identity for homogeneous polynomials. -/
 theorem IsHomogeneous.sum_X_mul_pderiv (h : φ.IsHomogeneous n) :

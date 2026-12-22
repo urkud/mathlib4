@@ -219,14 +219,15 @@ theorem add_div_le_sum_sq_div_card (hst : s ⊆ t) (f : ι → 𝕜) (d : 𝕜) 
     sq_le_sq.2 (by rwa [abs_of_nonneg hx])
   have h₂ : x ^ 2 ≤ ((∑ i ∈ s, (f i - (∑ j ∈ t, f j) / #t)) / #s) ^ 2 := by
     apply h₁.trans
-    rw [sum_sub_distrib, sum_const, nsmul_eq_mul, sub_div, mul_div_cancel_left₀ _ hscard.ne']
+    rw [sum_sub_distrib, sum_const, nsmul_eq_natCast_mul, sub_div,
+      mul_div_cancel_left₀ _ hscard.ne']
   grw [ht]
   rw [← mul_div_right_comm, le_div_iff₀ htcard, add_mul, div_mul_cancel₀ _ htcard.ne']
   have h₃ := mul_sq_le_sum_sq hst (fun i => (f i - (∑ j ∈ t, f j) / #t)) h₂ hscard.ne'
   grw [h₃]
   simp only [sub_div' htcard.ne', div_pow, ← sum_div, ← mul_div_right_comm _ (#t : 𝕜), ← add_div,
     div_le_iff₀ (sq_pos_of_ne_zero htcard.ne'), sub_sq, sum_add_distrib, sum_const,
-    sum_sub_distrib, mul_pow, ← sum_mul, nsmul_eq_mul, two_mul]
+    sum_sub_distrib, mul_pow, ← sum_mul, nsmul_eq_natCast_mul, two_mul]
   ring_nf
   rfl
 

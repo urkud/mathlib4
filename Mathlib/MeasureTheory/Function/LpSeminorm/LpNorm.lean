@@ -148,7 +148,7 @@ variable [NormedSpace ℝ 𝕜]
 
 lemma lpNorm_natCast_mul (n : ℕ) (f : α → 𝕜) (p : ℝ≥0∞) (μ : Measure α) :
     lpNorm ((n : α → 𝕜) * f) p μ = n * lpNorm f p μ := by
-  simpa only [nsmul_eq_mul] using lpNorm_nsmul n f μ
+  simpa only [nsmul_eq_natCast_mul] using lpNorm_nsmul n f μ
 
 lemma lpNorm_fun_natCast_mul (n : ℕ) (f : α → 𝕜) (p : ℝ≥0∞) (μ : Measure α) :
     lpNorm (n * f ·) p μ = n * lpNorm f p μ := lpNorm_natCast_mul ..

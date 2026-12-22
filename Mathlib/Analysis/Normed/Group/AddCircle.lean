@@ -47,7 +47,8 @@ theorem norm_coe_mul (x : ℝ) (t : ℝ) :
   · simp
   simp only [norm_eq_infDist, ← Real.norm_eq_abs, ← infDist_smul₀, smul_zero]
   congr 1 with m
-  simp_rw [zmultiples, eq_iff_sub_mem, zsmul_eq_mul, mul_left_comm, ← smul_eq_mul, Set.range_smul]
+  simp_rw [zmultiples, eq_iff_sub_mem, zsmul_eq_intCast_mul, mul_left_comm, ← smul_eq_mul,
+    Set.range_smul]
   simp [mem_smul_set_iff_inv_smul_mem₀ ht, mul_sub, ht]
 
 theorem norm_neg_period (x : ℝ) : ‖(x : AddCircle (-p))‖ = ‖(x : AddCircle p)‖ := by
@@ -79,8 +80,9 @@ theorem norm_eq {x : ℝ} : ‖(x : AddCircle p)‖ = |x - round (p⁻¹ * x) * 
     constructor
     · simpa [abs_of_nonneg] using hr (fract x)
     · simpa [abs_sub_comm (fract x)] using hr (fract x - 1) (by simp)
-  · simpa [zmultiples, QuotientAddGroup.eq, zsmul_eq_mul, mul_one, mem_mk, mem_range, and_imp,
-      forall_exists_index, eq_neg_add_iff_add_eq, ← eq_sub_iff_add_eq, forall_comm (α := ℕ)]
+  · simpa [zmultiples, QuotientAddGroup.eq, zsmul_eq_intCast_mul, mul_one, mem_mk, mem_range,
+      and_imp, forall_exists_index, eq_neg_add_iff_add_eq, ← eq_sub_iff_add_eq,
+      forall_comm (α := ℕ)]
       using round_le _
 
 theorem norm_eq' (hp : 0 < p) {x : ℝ} : ‖(x : AddCircle p)‖ = p * |p⁻¹ * x - round (p⁻¹ * x)| := by
@@ -141,8 +143,8 @@ theorem coe_real_preimage_closedBall_eq_iUnion (x ε : ℝ) :
   rcases eq_or_ne p 0 with (rfl | hp)
   · simp [iUnion_const]
   ext y
-  simp only [dist_eq_norm, mem_preimage, mem_closedBall, zsmul_eq_mul, mem_iUnion, Real.norm_eq_abs,
-    ← QuotientAddGroup.mk_sub, norm_eq, ← sub_sub]
+  simp only [dist_eq_norm, mem_preimage, mem_closedBall, zsmul_eq_intCast_mul, mem_iUnion,
+    Real.norm_eq_abs, ← QuotientAddGroup.mk_sub, norm_eq, ← sub_sub]
   refine ⟨fun h => ⟨round (p⁻¹ * (y - x)), h⟩, ?_⟩
   rintro ⟨n, hn⟩
   rw [← mul_le_mul_iff_right₀ (abs_pos.mpr <| inv_ne_zero hp), ← abs_mul, mul_sub, mul_comm _ p,
@@ -160,13 +162,13 @@ theorem coe_real_preimage_closedBall_inter_eq {x ε : ℝ} (s : Set ℝ)
       exact hs.trans (closedBall_subset_closedBall <| by simp [hε])
     simp [closedBall_eq_univ_of_half_period_le p hp (↑x) hε, not_lt.mpr hε]
   · suffices ∀ z : ℤ, closedBall (x + z • p) ε ∩ s = if z = 0 then closedBall x ε ∩ s else ∅ by
-      simp [-zsmul_eq_mul, coe_real_preimage_closedBall_eq_iUnion,
+      simp [-zsmul_eq_intCast_mul, coe_real_preimage_closedBall_eq_iUnion,
         iUnion_inter, iUnion_ite, this, hε]
     intro z
     simp only [Real.closedBall_eq_Icc] at hs ⊢
     rcases eq_or_ne z 0 with (rfl | hz)
     · simp
-    simp only [hz, zsmul_eq_mul, ite_false, eq_empty_iff_forall_notMem]
+    simp only [hz, zsmul_eq_intCast_mul, ite_false, eq_empty_iff_forall_notMem]
     rintro y ⟨⟨hy₁, hy₂⟩, hy₀⟩
     obtain ⟨hy₃, hy₄⟩ := hs hy₀
     rcases lt_trichotomy 0 p with (hp | (rfl : 0 = p) | hp)
@@ -207,7 +209,7 @@ theorem le_add_order_smul_norm_of_isOfFinAddOrder {u : AddCircle p} (hu : IsOfFi
     norm_cast
     exact (addOrderOf_pos_iff.mpr hu).ne'
   conv_lhs => rw [← mul_one p]
-  rw [hn, nsmul_eq_mul, ← mul_assoc, mul_comm _ p, mul_assoc, mul_div_cancel₀ _ hu,
+  rw [hn, nsmul_eq_natCast_mul, ← mul_assoc, mul_comm _ p, mul_assoc, mul_div_cancel₀ _ hu,
     mul_le_mul_iff_right₀ hp.out, Nat.one_le_cast, Nat.one_le_iff_ne_zero]
   contrapose hu'
   simpa only [hu', Nat.cast_zero, zero_div, mul_zero, norm_eq_zero] using hn

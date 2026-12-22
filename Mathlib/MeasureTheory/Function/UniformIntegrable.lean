@@ -835,7 +835,7 @@ theorem uniformIntegrable_average
     rw [eNorm_inv (by positivity), Real.eNorm_natCast, ← ENNReal.div_eq_inv_mul]
     apply div_le_of_le_mul'
     have key := Finset.sum_le_card_nsmul (.range n) (fun i ↦ eLpNorm (f i) p (μ.restrict s)) ε
-    simp only [Finset.mem_range, Finset.card_range, nsmul_eq_mul] at key
+    simp only [Finset.mem_range, Finset.card_range, nsmul_eq_natCast_mul] at key
     exact key fun i _ ↦ hδ₂ i s hle
   · refine hf₃.trans_le' (iSup_le fun n ↦ ?_)
     simp_rw [Finset.smul_sum]

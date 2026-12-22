@@ -495,7 +495,7 @@ lemma addVal_eq_iff_associated (x y : R) :
     obtain ⟨m, α, hx'⟩ := eq_unit_mul_pow_irreducible hx hϖ
     obtain ⟨n, β, hy'⟩ := eq_unit_mul_pow_irreducible hy hϖ
     simp only [hx', AddValuation.map_mul, addVal_eq_zero_of_unit, AddValuation.map_pow,
-      nsmul_eq_mul, zero_add, hy', associated_unit_mul_right_iff,
+      nsmul_eq_natCast_mul, zero_add, hy', associated_unit_mul_right_iff,
       associated_unit_mul_left_iff] at h ⊢
     simp only [addVal_uniformizer hϖ, mul_one, ENat.natCast_inj] at h
     rw [h]

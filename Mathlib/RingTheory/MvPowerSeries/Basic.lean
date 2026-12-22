@@ -678,7 +678,8 @@ theorem coeff_prod [DecidableEq ι] [DecidableEq σ]
         ∏ i ∈ s, coeff (l i) (f i) := by
   induction s using Finset.induction_on generalizing d with
   | empty =>
-    simp only [prod_empty, sum_const, nsmul_eq_mul, mul_one, coeff_one, finsuppAntidiag_empty]
+    simp only [prod_empty, sum_const, nsmul_eq_natCast_mul, mul_one, coeff_one,
+      finsuppAntidiag_empty]
     split_ifs
     · simp only [card_singleton, Nat.cast_one]
     · simp only [card_empty, Nat.cast_zero]

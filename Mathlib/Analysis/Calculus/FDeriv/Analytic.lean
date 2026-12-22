@@ -884,7 +884,7 @@ theorem factorial_smul (n : ℕ) :
 theorem hasSum_iteratedFDeriv [CharZero 𝕜] {y : E} (hy : y ∈ Metric.eball 0 r) :
     HasSum (fun n ↦ (n ! : 𝕜)⁻¹ • iteratedFDeriv 𝕜 n f x fun _ ↦ y) (f (x + y)) := by
   convert! h.hasSum hy with n
-  rw [← h.factorial_smul y n, smul_comm, ← smul_assoc, nsmul_eq_mul,
+  rw [← h.factorial_smul y n, smul_comm, ← smul_assoc, nsmul_eq_natCast_mul,
     mul_inv_cancel₀ <| cast_ne_zero.mpr n.factorial_ne_zero, one_smul]
 
 end HasFPowerSeriesOnBall

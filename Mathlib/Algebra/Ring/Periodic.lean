@@ -125,7 +125,7 @@ theorem Periodic.nsmul [AddMonoid α] (h : Periodic f c) (n : ℕ) : Periodic f 
   induction n <;> simp_all [add_nsmul, ← add_assoc]
 
 theorem Periodic.nat_mul [NonAssocSemiring α] (h : Periodic f c) (n : ℕ) : Periodic f (n * c) := by
-  simpa only [nsmul_eq_mul] using h.nsmul n
+  simpa only [nsmul_eq_natCast_mul] using h.nsmul n
 
 theorem Periodic.neg_nsmul [AddGroup α] (h : Periodic f c) (n : ℕ) : Periodic f (-(n • c)) :=
   (h.nsmul n).neg
@@ -138,7 +138,7 @@ theorem Periodic.sub_nsmul_eq [AddGroup α] (h : Periodic f c) (n : ℕ) : f (x 
 
 theorem Periodic.sub_nat_mul_eq [NonAssocRing α] (h : Periodic f c) (n : ℕ) :
     f (x - n * c) = f x := by
-  simpa only [nsmul_eq_mul] using h.sub_nsmul_eq n
+  simpa only [nsmul_eq_natCast_mul] using h.sub_nsmul_eq n
 
 theorem Periodic.nsmul_sub_eq [SubtractionCommMonoid α] (h : Periodic f c) (n : ℕ) :
     f (n • c - x) = f (-x) :=
@@ -155,7 +155,7 @@ protected theorem Periodic.zsmul [AddGroup α] (h : Periodic f c) (n : ℤ) : Pe
 
 protected theorem Periodic.int_mul [NonAssocRing α] (h : Periodic f c) (n : ℤ) :
     Periodic f (n * c) := by
-  simpa only [zsmul_eq_mul] using h.zsmul n
+  simpa only [zsmul_eq_intCast_mul] using h.zsmul n
 
 theorem Periodic.sub_zsmul_eq [AddGroup α] (h : Periodic f c) (n : ℤ) : f (x - n • c) = f x :=
   (h.zsmul n).sub_eq x
@@ -252,7 +252,7 @@ protected theorem Antiperiodic.periodic [AddMonoid α] [InvolutiveNeg β]
 /-- If a function is `antiperiodic` with antiperiod `c`, then it is also `Periodic` with period
   `2 * c`. -/
 protected theorem Antiperiodic.periodic_two_mul [NonAssocSemiring α] [InvolutiveNeg β]
-    (h : Antiperiodic f c) : Periodic f (2 * c) := nsmul_eq_mul 2 c ▸ h.periodic
+    (h : Antiperiodic f c) : Periodic f (2 * c) := nsmul_eq_natCast_mul 2 c ▸ h.periodic
 
 protected theorem Antiperiodic.eq [AddZeroClass α] [Neg β] (h : Antiperiodic f c) : f c = -f 0 := by
   simpa only [zero_add] using h 0
@@ -331,15 +331,15 @@ theorem Antiperiodic.zsmul_sub_eq [AddCommGroup α] [SubtractionMonoid β] (h : 
 
 theorem Antiperiodic.add_int_mul_eq [NonAssocRing α] [NonAssocRing β] (h : Antiperiodic f c)
     (n : ℤ) : f (x + n * c) = (n.negOnePow : ℤ) * f x := by
-  simpa only [zsmul_eq_mul] using h.add_zsmul_eq n
+  simpa only [zsmul_eq_intCast_mul] using h.add_zsmul_eq n
 
 theorem Antiperiodic.sub_int_mul_eq [NonAssocRing α] [NonAssocRing β] (h : Antiperiodic f c)
     (n : ℤ) : f (x - n * c) = (n.negOnePow : ℤ) * f x := by
-  simpa only [zsmul_eq_mul] using h.sub_zsmul_eq n
+  simpa only [zsmul_eq_intCast_mul] using h.sub_zsmul_eq n
 
 theorem Antiperiodic.int_mul_sub_eq [NonAssocRing α] [NonAssocRing β] (h : Antiperiodic f c)
     (n : ℤ) : f (n * c - x) = (n.negOnePow : ℤ) * f (-x) := by
-  simpa only [zsmul_eq_mul] using h.zsmul_sub_eq n
+  simpa only [zsmul_eq_intCast_mul] using h.zsmul_sub_eq n
 
 theorem Antiperiodic.add_nsmul_eq [AddMonoid α] [SubtractionMonoid β] (h : Antiperiodic f c)
     (n : ℕ) : f (x + n • c) = (-1) ^ n • f x := by

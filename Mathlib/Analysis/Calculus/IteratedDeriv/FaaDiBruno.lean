@@ -235,7 +235,7 @@ theorem iteratedDerivWithin_comp_three
       3 * iteratedDerivWithin 2 g t (f x) * iteratedDerivWithin 2 f s x * derivWithin f s x +
       derivWithin g t (f x) * iteratedDerivWithin 3 f s x := by
   rw [iteratedDerivWithin_scomp_three hg hf ht hs hx hst]
-  simp only [nsmul_eq_mul, smul_eq_mul, Nat.cast_ofNat]
+  simp only [nsmul_eq_natCast_mul, smul_eq_mul, Nat.cast_ofNat]
   ring
 
 theorem iteratedDeriv_comp_three (hg : ContDiffAt 𝕜 3 g (f x)) (hf : ContDiffAt 𝕜 3 f x) :

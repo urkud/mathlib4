@@ -451,7 +451,7 @@ theorem _root_.tendsto_card_div_pow_atTop_volume (hs₁ : IsBounded s)
     Tendsto (fun n : ℕ ↦ (Nat.card ↑(s ∩ (n : ℝ)⁻¹ • L) : ℝ) / n ^ card ι)
       atTop (𝓝 (volume.real s)) := by
   convert! tendsto_tsum_div_pow_atTop_integral s (fun _ ↦ 1) continuous_const hs₁ hs₂ hs₃
-  · rw [tsum_const, nsmul_eq_mul, mul_one, Nat.cast_inj]
+  · rw [tsum_const, nsmul_eq_natCast_mul, mul_one, Nat.cast_inj]
   · rw [setIntegral_const, smul_eq_mul, mul_one]
 
 private theorem tendsto_card_div_pow₃ (hs₁ : IsBounded s)

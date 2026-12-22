@@ -68,7 +68,7 @@ with values in `R` vanishes if `a ≠ 1` and has the value `n.totient` if `a = 1
 theorem sum_characters_eq (a : ZMod n) :
     ∑ χ : DirichletCharacter R n, χ a = if a = 1 then (n.totient : R) else 0 := by
   split_ifs with ha
-  · simpa only [ha, map_one, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one,
+  · simpa only [ha, map_one, Finset.sum_const, Finset.card_univ, nsmul_eq_natCast_mul, mul_one,
       ← Nat.card_eq_fintype_card]
       using congrArg Nat.cast <| card_eq_totient_of_hasEnoughRootsOfUnity R n
   · exact sum_characters_eq_zero R ha

@@ -880,8 +880,8 @@ set_option backward.defeqAttrib.useBackward true in
 @[simp] theorem two_nsmul_associated : 2 • associatedHom S Q = Q.polarBilin := by
   ext
   dsimp [associated_apply]
-  rw [← LinearMap.smul_apply, nsmul_eq_mul, Nat.cast_ofNat, mul_invOf_self', one_apply_eq_self,
-    polar]
+  rw [← LinearMap.smul_apply, nsmul_eq_natCast_mul, Nat.cast_ofNat, mul_invOf_self',
+    one_apply_eq_self, polar]
 
 theorem associated_isSymm (Q : QuadraticMap R M N) (x y : M) :
     associatedHom S Q x y = associatedHom S Q y x := by
@@ -990,7 +990,7 @@ theorem associated_linMulLin [Invertible (2 : R)] (f g : M →ₗ[R] R) :
   ext
   simp only [associated_apply, linMulLin_apply, map_add, smul_add, LinearMap.add_apply,
     LinearMap.smul_apply, compl₁₂_apply, mul_apply', smul_eq_mul, invOf_smul_eq_iff]
-  simp only [Module.End.smul_def, Module.End.ofNat_apply, nsmul_eq_mul, Nat.cast_ofNat,
+  simp only [Module.End.smul_def, Module.End.ofNat_apply, nsmul_eq_natCast_mul, Nat.cast_ofNat,
     mul_invOf_cancel_left']
   ring_nf
 

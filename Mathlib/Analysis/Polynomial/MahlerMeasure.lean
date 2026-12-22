@@ -357,7 +357,7 @@ theorem mahlerMeasure_le_sqrt_natDegree_add_one_mul_supNorm (p : Polynomial ℂ)
     gcongr
     refine (p.support.sum_le_card_nsmul _ (p.supNorm ^ 2) fun i _ ↦ ?_).trans ?_
     · gcongr; exact p.le_supNorm _
-    · simp only [nsmul_eq_mul]
+    · simp only [nsmul_eq_natCast_mul]
       gcongr
       exact mod_cast p.card_supp_le_succ_natDegree
 
@@ -374,7 +374,7 @@ theorem norm_coeff_le_choose_mul_mahlerMeasure (n : ℕ) (p : ℂ[X]) :
     mul_le_mul_iff_right₀ (by simp [leadingCoeff_ne_zero.mpr hp]), esymm,
     Finset.sum_multiset_map_count]
   apply le_trans <| norm_sum_le _ _
-  simp_rw [nsmul_eq_mul, norm_mul, _root_.norm_natCast]
+  simp_rw [nsmul_eq_natCast_mul, norm_mul, _root_.norm_natCast]
   let S := powersetCard (p.natDegree - n) p.roots
   --to be used later in the calc block:
   have (x : Multiset ℂ) (hx : x ∈ S.toFinset) : ∏ x_1 ∈ x.toFinset, ‖x_1‖ ^ count x_1 x

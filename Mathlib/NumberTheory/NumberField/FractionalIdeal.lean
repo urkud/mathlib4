@@ -63,8 +63,7 @@ instance (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ) :
       exact FractionalIdeal.num_eq_zero_iff.not.mpr <| Units.ne_zero I
     · simp_rw [LinearMap.coe_restrictScalars, Submodule.coe_subtype] at h ⊢
       rw [← h]
-      simp only [Submonoid.mk_smul, zsmul_eq_mul, Int.cast_mul, Int.cast_natCast, algebraMap_int_eq,
-        eq_intCast, map_intCast]
+      simp
       ring
   exists_of_eq h :=
     ⟨1, by rwa [one_smul, one_smul, ← (Submodule.injective_subtype I.val.coeToSubmodule).eq_iff]⟩

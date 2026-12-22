@@ -224,12 +224,12 @@ private theorem ξ_ne_0 : ξ K x ≠ 0 := by
   ext ⟨l, r⟩
   rw [funext_iff] at H
   have hblin := Basis.linearIndependent (newBasis K)
-  simp only [zsmul_eq_mul, Fintype.linearIndependent_iff] at hblin
+  simp only [zsmul_eq_intCast_mul, Fintype.linearIndependent_iff] at hblin
   exact hblin (fun r ↦ x (l, r)) (H _) r
 
 private theorem lin_1 (l k r) : a k l * (newBasis K) r =
     ∑ u, (a' K a k l r u) * (newBasis K) u := by
-  simp only [Basis.sum_repr (newBasis K) (a k l * (newBasis K) r), a', ← zsmul_eq_mul]
+  simp only [Basis.sum_repr (newBasis K) (a k l * (newBasis K) r), a', ← zsmul_eq_intCast_mul]
 
 -- Variable declarations can only reference public items.
 set_option backward.privateInPublic true
@@ -335,7 +335,7 @@ private theorem house_le_bound : ∀ l, house (ξ K x l).val ≤ (c₁ K) *
     simp only [le_sup'_iff, mem_univ, true_and]; use r
   · gcongr with r _
     exact le_trans (norm_le_pi_norm x ⟨l, r⟩) hxbound
-  · simp only [sum_const, card_univ, nsmul_eq_mul]
+  · simp only [sum_const, card_univ, nsmul_eq_natCast_mul]
     rw [Embeddings.card, mul_comm _ (supOfBasis K), c₂, c₁, ← mul_assoc,
       ← mul_assoc (q : ℝ), mul_assoc (q * _ : ℝ)]
     gcongr

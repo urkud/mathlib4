@@ -156,7 +156,7 @@ theorem log_le_of_logEmbedding_le {r : ℝ} {x : (𝓞 K)ˣ} (hr : 0 ≤ r)
       exact tool _ (abs_nonneg _)
     · refine (sum_le_card_nsmul univ _ _
         (fun w _ ↦ logEmbedding_component_le hr h w)).trans ?_
-      rw [nsmul_eq_mul]
+      rw [nsmul_eq_natCast_mul]
       gcongr
       simp
   · have hyp := logEmbedding_component_le hr h ⟨w, hw⟩

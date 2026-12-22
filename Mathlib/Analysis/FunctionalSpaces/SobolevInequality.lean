@@ -184,7 +184,7 @@ theorem T_insert_le_T_lmarginal_singleton [∀ i, SigmaFinite (μ i)] (hp₀ : 0
               · exact hF₀.aemeasurable
               · intros
                 exact hF₁.aemeasurable
-              · simp only [sum_const, nsmul_eq_mul]
+              · simp only [sum_const, nsmul_eq_natCast_mul]
                 ring
               · exact hk'
               · exact fun _ _ ↦ hp₀

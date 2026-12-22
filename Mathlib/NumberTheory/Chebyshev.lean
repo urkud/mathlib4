@@ -291,7 +291,8 @@ theorem psi_eq_sum_mul_log_prime (n : ℕ) : ψ n = ∑ p ∈ primesLE n, p.log 
   _ = _ := by simp
 
 theorem psi_le_primeCounting_mul_log (n : ℕ) : ψ n ≤ (π n) * log n := by
-  rw [psi_eq_sum_mul_log_prime, ← primesLE_card_eq_primeCounting, ← nsmul_eq_mul, ← sum_const]
+  rw [psi_eq_sum_mul_log_prime, ← primesLE_card_eq_primeCounting, ← nsmul_eq_natCast_mul,
+    ← sum_const]
   rcases eq_or_ne n 0 with rfl | hn
   · simp
   gcongr with p hp
@@ -451,7 +452,7 @@ theorem abs_psi_sub_theta_le_sqrt_mul_log {x : ℝ} (hx : 1 ≤ x) :
     apply le_trans (theta_le_log4_mul_x (rpow_nonneg (by linarith) _))
     rw [sqrt_eq_rpow]
     gcongr; simp_all
-  simp only [sum_const, card_Icc, reduceSubDiff, nsmul_eq_mul]
+  simp only [sum_const, card_Icc, reduceSubDiff, nsmul_eq_natCast_mul]
   calc
   _ ≤ (log x / log 2) * (log 4 * √x) := by
     gcongr
@@ -904,7 +905,7 @@ private theorem pi_mul_log_sqrt_le {x : ℝ} (hx : 1 ≤ x) :
   _ ≤ _ := by
     grw [← theta_le_log4_mul_x (by positivity)]
     rw [sum_add_distrib, theta_eq_theta_coe_floor, theta_eq_sum_primesLE_log, ← sum_filter]
-    simp only [sum_const, nsmul_eq_mul]
+    simp only [sum_const, nsmul_eq_natCast_mul]
     gcongr
     · exact log_nonneg (one_le_sqrt.mpr hx)
     refine le_trans ?_ <| floor_le (sqrt_nonneg x)
@@ -939,12 +940,13 @@ theorem isLittleO_card_prime_with_mul_log_sum_prime_log_with (P : ℕ → Prop) 
   have hnonneg (n : ℕ) (hn : n ∈ Ioc 0 ⌊x⌋₊) : 0 ≤ log x - log n :=
     sub_nonneg.mpr (log_le_log (mod_cast (mem_Ioc.mp hn).1)
       ((Nat.le_floor_iff hx.le).mp (mem_Ioc.mp hn).2))
-  rw [← nsmul_eq_mul, ← sum_const, ← sum_sub_distrib, Real.norm_of_nonneg <| sum_nonneg <| by grind]
+  rw [← nsmul_eq_natCast_mul, ← sum_const, ← sum_sub_distrib,
+    Real.norm_of_nonneg <| sum_nonneg <| by grind]
   calc
     _ ≤ ∑ p ∈ Ioc 0 ⌊x⌋₊ with p.Prime, _ :=
       sum_le_sum_of_subset_of_nonneg (by grind) (by grind)
     _ = π ⌊x⌋₊ * log x - θ x := by
-      rw [sum_sub_distrib, sum_const, nsmul_eq_mul, ← primesLE_eq_filter_Ioc_zero,
+      rw [sum_sub_distrib, sum_const, nsmul_eq_natCast_mul, ← primesLE_eq_filter_Ioc_zero,
         primesLE_card_eq_primeCounting, theta_eq_sum_primesLE]
     _ ≤ _ := le_norm_self _
 

@@ -53,13 +53,13 @@ theorem norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le [CompleteSpace F] {c 
     ∮ z in C(c, R), (z - c)⁻¹ ^ (n + 1) • f z := by
     have : (2 * π * I / n.factorial) ≠ 0 := by simp [Nat.factorial_ne_zero]
     rw [← inv_smul_smul₀ this (iteratedDeriv n f c), inv_div, div_eq_inv_mul, mul_comm,
-      ← nsmul_eq_mul, smul_assoc]
+      ← nsmul_eq_natCast_mul, smul_assoc]
     simp [← DiffContOnCl.circleIntegral_one_div_sub_center_pow_smul hR n hf]
   calc
     ‖iteratedDeriv n f c‖ = ‖n.factorial • (2 * π * I)⁻¹ •
       ∮ z in C(c, R), (z - c)⁻¹ ^ (n + 1) • f z‖ := by rw [hq]
     _ ≤ n.factorial * (R * (C / (R ^ (n + 1)))) := by
-      rw [RCLike.norm_nsmul (K := ℂ), nsmul_eq_mul, mul_le_mul_iff_right₀ (by positivity)]
+      rw [RCLike.norm_nsmul (K := ℂ), nsmul_eq_natCast_mul, mul_le_mul_iff_right₀ (by positivity)]
       exact circleIntegral.norm_two_pi_i_inv_smul_integral_le_of_norm_le_const hR.le hp
     _ = n.factorial * C / R ^ n := by
       grind

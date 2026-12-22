@@ -151,14 +151,14 @@ theorem le_tsum_schlomilch (hf : ∀ ⦃m n⦄, 0 < m → m ≤ n → f n ≤ f 
   grw [Finset.le_sum_schlomilch hf h_pos hu.monotone n]
   gcongr
   have (k : ℕ) : (u (k + 1) - u k : ℝ≥0∞) = (u (k + 1) - (u k : ℕ) : ℕ) := by simp
-  simp only [nsmul_eq_mul, this]
+  simp only [nsmul_eq_natCast_mul, this]
   apply sum_le_tsum
 
 theorem le_tsum_condensed (hf : ∀ ⦃m n⦄, 0 < m → m ≤ n → f n ≤ f m) :
     ∑' k, f k ≤ f 0 + ∑' k : ℕ, 2 ^ k * f (2 ^ k) := by
   rw [ENNReal.tsum_eq_iSup_nat' (tendsto_pow_atTop_atTop_of_one_lt _root_.one_lt_two)]
   refine iSup_le fun n => (Finset.le_sum_condensed hf n).trans ?_
-  simp only [nsmul_eq_mul, Nat.cast_pow, Nat.cast_two]
+  simp only [nsmul_eq_natCast_mul, Nat.cast_pow, Nat.cast_two]
   grw [sum_le_tsum]
 
 theorem tsum_schlomilch_le {C : ℕ} (hf : ∀ ⦃m n⦄, 1 < m → m ≤ n → f n ≤ f m) (h_pos : ∀ n, 0 < u n)

@@ -49,7 +49,7 @@ theorem sub_one_dvd_natCast_of_pow_eq_one (hζ : ζ ^ n = 1) (hζ1 : ζ ≠ 1) :
       have := geom_sum_mul ζ n
       rw [hζ, sub_self] at this
       exact (mul_eq_zero.1 this).resolve_right fun h ↦ hζ1 (sub_eq_zero.1 h)
-    rw [Finset.sum_sub_distrib, hgs, sub_zero, Finset.sum_const, card_range, nsmul_eq_mul, mul_one]
+    simp [hgs]
   rw [key]
   refine Finset.dvd_sum fun i _ ↦ ?_
   have h : ζ - 1 ∣ ζ ^ i - 1 := by simpa using sub_dvd_pow_sub_pow ζ 1 i

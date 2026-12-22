@@ -275,8 +275,8 @@ theorem ofPowerSeries_powerSeriesPart (x : R⸨X⸩) :
 
 theorem X_order_mul_powerSeriesPart {n : ℕ} {f : R⸨X⸩} (hn : n = f.order) :
     (PowerSeries.X ^ n * f.powerSeriesPart : R⟦X⟧) = f := by
-  simp only [map_mul, map_pow, ofPowerSeries_X, single_pow, nsmul_eq_mul, mul_one, one_pow, hn,
-    single_order_mul_powerSeriesPart]
+  simp only [map_mul, map_pow, ofPowerSeries_X, single_pow, nsmul_eq_natCast_mul, mul_one, one_pow,
+    hn, single_order_mul_powerSeriesPart]
 
 end Semiring
 

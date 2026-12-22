@@ -320,8 +320,9 @@ lemma four_smul_rootForm_sq_eq_coxeterWeight_smul (i j : ι) :
     rw [show (P.RootForm (P.root i)) (P.root j) = (P.RootForm (P.root j)) (P.root i) by
       apply (rootForm_symmetric P).eq, ← toLinearMap_apply_apply_Polarization,
       LinearMap.map_smul_of_tower]
-  rw [sq, nsmul_eq_mul, ← mul_assoc, ← nsmul_eq_mul, hij, ← rootForm_self_smul_coroot,
-    smul_mul_assoc 2, ← mul_smul_comm, hji, ← rootForm_self_smul_coroot, map_smul, ← pairing,
+  rw [sq, nsmul_eq_natCast_mul, ← mul_assoc, ← nsmul_eq_natCast_mul, hij,
+    ← rootForm_self_smul_coroot, smul_mul_assoc 2, ← mul_smul_comm, hji,
+    ← rootForm_self_smul_coroot, map_smul, ← pairing,
     map_smul, ← pairing, smul_eq_mul, smul_eq_mul, smul_eq_mul, coxeterWeight]
   ring
 

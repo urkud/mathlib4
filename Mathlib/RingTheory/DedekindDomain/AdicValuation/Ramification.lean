@@ -45,7 +45,7 @@ theorem intValuation_liesOver (x : A) :
   · simp [(Ideal.ramificationIdx_pos_of_isDedekindDomain' w.asIdeal v.ne_bot).ne']
   rw [intValuation_eq_exp_neg_multiplicity v hx, intValuation_eq_exp_neg_multiplicity w (by simpa),
     ← Set.image_singleton, ← Ideal.map_span, exp_neg, exp_neg, inv_pow, ← exp_nsmul,
-    Int.nsmul_eq_mul, inv_inj, exp_inj, ← Nat.cast_mul, Nat.cast_inj]
+    Int.nsmul_eq_natCast_mul, inv_inj, exp_inj, ← Nat.cast_mul, Nat.cast_inj]
   exact (multiplicity_map_eq_ramificationIdx_mul v.asIdeal w.asIdeal w.ne_bot (Ideal.span {x})).symm
 
 theorem valuation_liesOver (x : K) :
@@ -103,7 +103,7 @@ theorem uniformContinuous_algebraMap_liesOver :
     valueGroup₀_equiv_withZeroMulInt_restrict_apply_of_surjective (w.valuation_surjective L),
     WithVal.algebraMap_left_apply, WithVal.algebraMap_right_apply, ← valuation_liesOver L v,
     ← log_lt_log (by simp_all) (by simp [EmbeddingLike.map_eq_zero_iff (f := σwV)]), log_pow,
-    nsmul_eq_mul, mul_comm]
+    nsmul_eq_natCast_mul, mul_comm]
   exact Int.mul_lt_of_lt_ediv
     (mod_cast (Ideal.ramificationIdx_pos_of_isDedekindDomain' w.asIdeal v.ne_bot)) hx
 

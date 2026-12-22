@@ -79,7 +79,7 @@ variable {R : Type*} [Ring R] (r : R) (k : ℤ)
 
 @[simp]
 theorem intCast_mul_mem_zmultiples : ↑(k : ℤ) * r ∈ zmultiples r := by
-  simpa only [← zsmul_eq_mul] using zsmul_mem_zmultiples r k
+  simpa only [← zsmul_eq_intCast_mul] using zsmul_mem_zmultiples r k
 
 @[simp]
 theorem intCast_mem_zmultiples_one : ↑(k : ℤ) ∈ zmultiples (1 : R) :=

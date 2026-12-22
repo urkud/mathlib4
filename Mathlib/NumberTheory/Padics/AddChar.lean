@@ -72,7 +72,7 @@ noncomputable def addChar_of_value_at_one (r : R) (hr : Tendsto (r ^ ·) atTop (
     have hF (n : ℕ) : F n = (r + 1) ^ n := by
       rw [mahlerSeries_apply_nat hr le_rfl, (Commute.one_right _).add_pow]
       refine Finset.sum_congr rfl fun i hi ↦ ?_
-      rw [one_pow, mul_one, nsmul_eq_mul, Nat.cast_comm]
+      rw [one_pow, mul_one, nsmul_eq_natCast_mul, Nat.cast_comm]
     congrm $((denseRange_natCast.prodMap denseRange_natCast).equalizer
      ((map_continuous F).comp continuous_add)
      (continuous_mul.comp (map_continuous <| F.prodMap F)) (funext fun ⟨m, n⟩ ↦ ?_)) (a, b)

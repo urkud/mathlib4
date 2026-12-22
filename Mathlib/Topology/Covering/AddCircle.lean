@@ -57,7 +57,7 @@ theorem isAddQuotientCoveringMap_zsmul {n : ℤ} (hn : IsUnit (n : 𝕜)) :
     |>.isAddQuotientCoveringMap_of_isDiscrete_ker_addMonoidHom
     (f := zsmulAddGroupHom (α := AddCircle p) n)
     (Set.Finite.isDiscrete <| finite_torsion_of_isSMulRegular_int _ _ fun _ ↦ ?_)
-  simp_rw [zsmul_eq_mul]
+  simp_rw [zsmul_eq_intCast_mul]
   apply hn.isSMulRegular 𝕜
 
 theorem isAddQuotientCoveringMap_nsmul {n : ℕ} (hn : IsUnit (n : 𝕜)) :

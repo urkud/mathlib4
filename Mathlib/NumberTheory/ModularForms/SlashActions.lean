@@ -274,7 +274,7 @@ lemma prod_slash {ι : Type*} {k : ℤ} {g : GL (Fin 2) ℝ} {f : ι → ℍ →
     {s : Finset ι} :
     (∏ i ∈ s, f i) ∣[k * #s] g = |g.det.val| ^ (#s - 1 : ℤ) • (∏ i ∈ s, f i ∣[k] g) := by
   have : k * (#s) = ∑ i ∈ s, k := by
-    rw [Finset.sum_const, nsmul_eq_mul']
+    rw [Finset.sum_const, nsmul_eq_mul_natCast]
   rw [this]
   exact prod_slash_sum_weights
 

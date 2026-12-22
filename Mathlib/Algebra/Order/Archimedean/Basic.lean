@@ -145,7 +145,7 @@ theorem add_one_pow_unbounded_of_pos (x : R) (hy : 0 < y) : ∃ n : ℕ, x < (y 
   (Archimedean.arch x hy).imp fun n h ↦
     calc
       x ≤ n • y := h
-      _ = n * y := nsmul_eq_mul _ _
+      _ = n * y := nsmul_eq_natCast_mul _ _
       _ < 1 + n * y := lt_one_add _
       _ ≤ (1 + y) ^ n :=
         one_add_mul_le_pow_of_sq_nonneg (pow_nonneg hy.le _) (pow_nonneg this _)
@@ -308,7 +308,7 @@ variable [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 theorem archimedean_iff_nat_lt : Archimedean K ↔ ∀ x : K, ∃ n : ℕ, x < n :=
   ⟨@exists_nat_gt K _ _ _, fun H =>
     ⟨fun x y y0 =>
-      (H (x / y)).imp fun n h => le_of_lt <| by rwa [div_lt_iff₀ y0, ← nsmul_eq_mul] at h⟩⟩
+      (H (x / y)).imp fun n h => le_of_lt <| by rwa [div_lt_iff₀ y0, ← nsmul_eq_natCast_mul] at h⟩⟩
 
 theorem archimedean_iff_nat_le : Archimedean K ↔ ∀ x : K, ∃ n : ℕ, x ≤ n :=
   archimedean_iff_nat_lt.trans
@@ -445,14 +445,14 @@ end LinearOrderedField
 
 instance : Archimedean ℕ :=
   ⟨fun n m m0 => ⟨n, by
-    rw [← mul_one n, nsmul_eq_mul, Nat.cast_id, mul_one]
+    rw [← mul_one n, nsmul_eq_natCast_mul, Nat.cast_id, mul_one]
     exact Nat.le_mul_of_pos_right n m0⟩⟩
 
 instance : Archimedean ℤ :=
   ⟨fun n m m0 =>
     ⟨n.toNat,
       le_trans (Int.self_le_toNat _) <| by
-        simpa only [nsmul_eq_mul, zero_add, mul_one] using
+        simpa only [nsmul_eq_natCast_mul, zero_add, mul_one] using
           mul_le_mul_of_nonneg_left (Int.add_one_le_iff.2 m0) (Int.natCast_nonneg n.toNat)⟩⟩
 
 instance Nonneg.instArchimedean [AddCommMonoid M] [PartialOrder M] [IsOrderedAddMonoid M]

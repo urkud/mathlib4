@@ -265,7 +265,7 @@ theorem sum_eq_iff_sum_mul_moebius_eq [NonAssocRing R] {f g : ℕ → R} :
   rw [sum_eq_iff_sum_smul_moebius_eq]
   apply forall_congr'
   refine fun a => imp_congr_right fun _ => (sum_congr rfl fun x _hx => ?_).congr_left
-  rw [zsmul_eq_mul]
+  rw [zsmul_eq_intCast_mul]
 
 /-- Möbius inversion for functions to a `CommGroup`. -/
 theorem prod_eq_iff_prod_pow_moebius_eq [CommGroup R] {f g : ℕ → R} :
@@ -347,7 +347,7 @@ theorem sum_eq_iff_sum_mul_moebius_eq_on [NonAssocRing R] {f g : ℕ → R}
   apply forall_congr'
   intro a; refine imp_congr_right ?_
   refine fun _ => imp_congr_right fun _ => (sum_congr rfl fun x _hx => ?_).congr_left
-  rw [zsmul_eq_mul]
+  rw [zsmul_eq_intCast_mul]
 
 /-- Möbius inversion for functions to a `CommGroup`, where the equalities only hold on a
 well-behaved set. -/

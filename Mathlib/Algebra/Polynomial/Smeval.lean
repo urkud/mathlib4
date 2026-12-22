@@ -187,21 +187,13 @@ variable [NatPowAssoc S]
 
 theorem smeval_at_natCast (q : ℕ[X]) : ∀ (n : ℕ), q.smeval (n : S) = q.smeval n := by
   induction q using Polynomial.induction_on' with
-  | add p q ph qh =>
-    intro n
-    simp only [smeval_add, ph, qh, Nat.cast_add]
-  | monomial n a =>
-    intro n
-    rw [smeval_monomial, smeval_monomial, nsmul_eq_mul, smul_eq_mul, Nat.cast_mul, Nat.cast_npow]
+  | add p q ph qh => simp [*]
+  | monomial n a => simp
 
 theorem smeval_at_zero : p.smeval (0 : S) = (p.coeff 0) • (1 : S) := by
   induction p using Polynomial.induction_on' with
-  | add p q ph qh => simp_all only [smeval_add, coeff_add, add_smul]
-  | monomial n a =>
-    cases n with
-    | zero => simp only [monomial_zero_left, smeval_C, npow_zero, coeff_C_zero]
-    | succ n => rw [coeff_monomial_succ, smeval_monomial, npow_add, npow_one, mul_zero, zero_smul,
-        smul_zero]
+  | add p q ph qh => simp_all [add_smul]
+  | monomial n a => cases n <;> simp [npow_add]
 
 section
 variable [SMulCommClass R S S]

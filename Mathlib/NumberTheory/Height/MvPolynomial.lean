@@ -85,7 +85,7 @@ lemma AbsoluteValue.iSup_abv_linearMap_apply_le (v : AbsoluteValue K ℝ) (A : �
     · exact Real.iSup_nonneg_of_nonnegHomClass v _
     · exact Finite.le_ciSup_of_le (j, i) le_rfl
     · exact Finite.le_ciSup_of_le i le_rfl
-  rw [Finset.sum_const, nsmul_eq_mul, mul_assoc, Finset.card_univ, Nat.card_eq_fintype_card]
+  rw [Finset.sum_const, nsmul_eq_natCast_mul, mul_assoc, Finset.card_univ, Nat.card_eq_fintype_card]
 
 -- The "local" version of the bound for nonarchimedean absolute values.
 lemma IsNonarchimedean.iSup_abv_linearMap_apply_le {v : AbsoluteValue K ℝ} (hv : IsNonarchimedean v)

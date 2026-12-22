@@ -145,7 +145,7 @@ lemma traceForm_genWeightSpace_eq [Module.Free R M]
   set d := finrank R (genWeightSpace M χ)
   have h₁ : χ y • d • χ x - χ y • χ x • (d : R) = 0 := by simp [mul_comm (χ x)]
   have h₂ : χ x • d • χ y = d • (χ x * χ y) := by
-    simpa [nsmul_eq_mul, smul_eq_mul] using mul_left_comm (χ x) d (χ y)
+    simpa [nsmul_eq_natCast_mul, smul_eq_mul] using mul_left_comm (χ x) d (χ y)
   have := traceForm_eq_zero_of_isNilpotent R L (shiftedGenWeightSpace R L M χ)
   replace this := congr($this x y)
   rwa [LinearMap.zero_apply, LinearMap.zero_apply, traceForm_apply_apply,

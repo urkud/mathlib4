@@ -11,6 +11,7 @@ public import Mathlib.Topology.Instances.Sign
 
 import Mathlib.Algebra.CharZero.Quotient
 import Mathlib.Algebra.Order.Ring.Interval
+import Mathlib.Tactic.Rify
 
 /-!
 # The type of angles
@@ -88,18 +89,18 @@ theorem coe_eq_zero_iff {x : ℝ} : (x : Angle) = 0 ↔ ∃ n : ℤ, n • (2 * 
 
 @[simp, norm_cast]
 theorem natCast_mul_eq_nsmul (x : ℝ) (n : ℕ) : ↑((n : ℝ) * x) = n • (↑x : Angle) := by
-  simpa only [nsmul_eq_mul] using! coeHom.map_nsmul n x
+  simpa only [nsmul_eq_natCast_mul] using! coeHom.map_nsmul n x
 
 @[simp, norm_cast]
 theorem intCast_mul_eq_zsmul (x : ℝ) (n : ℤ) : ↑((n : ℝ) * x : ℝ) = n • (↑x : Angle) := by
-  simpa only [zsmul_eq_mul] using! coeHom.map_zsmul n x
+  simpa only [zsmul_eq_intCast_mul] using! coeHom.map_zsmul n x
 
 set_option backward.isDefEq.respectTransparency false in
 theorem angle_eq_iff_two_pi_dvd_sub {ψ θ : ℝ} : (θ : Angle) = ψ ↔ ∃ k : ℤ, θ - ψ = 2 * π * k := by
   simp only [eq_comm]
   rw [Angle.coe, Angle.coe, QuotientAddGroup.eq]
   simp only [AddSubgroup.zmultiples_eq_closure,
-    AddSubgroup.mem_closure_singleton, zsmul_eq_mul', (sub_eq_neg_add _ _).symm, eq_comm]
+    AddSubgroup.mem_closure_singleton, zsmul_eq_mul_intCast, (sub_eq_neg_add _ _).symm, eq_comm]
 
 @[simp]
 theorem coe_two_pi : ↑(2 * π : ℝ) = (0 : Angle) :=
@@ -241,12 +242,10 @@ theorem cos_sin_inj {θ ψ : ℝ} (Hcos : cos θ = cos ψ) (Hsin : sin θ = sin 
   rcases sin_eq_iff_coe_eq_or_add_eq_pi.mp Hsin with hs | hs; · exact hs
   rw [eq_neg_iff_add_eq_zero, hs] at hc
   obtain ⟨n, hn⟩ : ∃ n, n • _ = _ := QuotientAddGroup.leftRel_apply.mp (Quotient.exact' hc)
-  rw [← neg_one_mul, add_zero, ← sub_eq_zero, zsmul_eq_mul, ← mul_assoc, ← sub_mul, mul_eq_zero,
-    eq_false (ne_of_gt pi_pos), or_false, sub_neg_eq_add, ← Int.cast_zero, ← Int.cast_one,
-    ← Int.cast_ofNat, ← Int.cast_mul, ← Int.cast_add, Int.cast_inj] at hn
-  have : (n * 2 + 1) % (2 : ℤ) = 0 % (2 : ℤ) := congr($hn % (2 : ℤ))
-  rw [add_comm, Int.add_mul_emod_self_right] at this
-  exact absurd this one_ne_zero
+  replace hn : 2 * n + 1 = 0 := by
+    rify
+    linear_combination (norm := field) hn / π
+  lia
 
 /-- The sine of a `Real.Angle`. -/
 def sin (θ : Angle) : ℝ :=
@@ -417,13 +416,13 @@ theorem abs_cos_eq_of_two_zsmul_eq {θ ψ : Angle} (h : (2 : ℤ) • θ = (2 : 
 theorem coe_toIcoMod (θ ψ : ℝ) : ↑(toIcoMod two_pi_pos ψ θ) = (θ : Angle) := by
   rw [angle_eq_iff_two_pi_dvd_sub]
   refine ⟨-toIcoDiv two_pi_pos ψ θ, ?_⟩
-  rw [toIcoMod_sub_self, zsmul_eq_mul, mul_comm]
+  rw [toIcoMod_sub_self, zsmul_eq_intCast_mul, mul_comm]
 
 @[simp]
 theorem coe_toIocMod (θ ψ : ℝ) : ↑(toIocMod two_pi_pos ψ θ) = (θ : Angle) := by
   rw [angle_eq_iff_two_pi_dvd_sub]
   refine ⟨-toIocDiv two_pi_pos ψ θ, ?_⟩
-  rw [toIocMod_sub_self, zsmul_eq_mul, mul_comm]
+  rw [toIocMod_sub_self, zsmul_eq_intCast_mul, mul_comm]
 
 /-- Convert a `Real.Angle` to a real number in the interval `Ioc (-π) π`. -/
 def toReal (θ : Angle) : ℝ :=
@@ -445,7 +444,7 @@ theorem toReal_injective : Function.Injective toReal := by
   intro θ ψ h
   induction θ using Real.Angle.induction_on
   induction ψ using Real.Angle.induction_on
-  simpa [toReal_coe, toIocMod_eq_toIocMod, zsmul_eq_mul, mul_comm _ (2 * π), ←
+  simpa [toReal_coe, toIocMod_eq_toIocMod, zsmul_eq_intCast_mul, mul_comm _ (2 * π), ←
     angle_eq_iff_two_pi_dvd_sub, eq_comm] using h
 
 @[simp]
@@ -561,7 +560,7 @@ theorem nsmul_toReal_eq_mul {n : ℕ} (h : n ≠ 0) {θ : Angle} :
     (n • θ).toReal = n * θ.toReal ↔ θ.toReal ∈ Set.Ioc (-π / n) (π / n) := by
   nth_rw 1 [← coe_toReal θ]
   have h' : 0 < (n : ℝ) := mod_cast Nat.pos_of_ne_zero h
-  rw [← coe_nsmul, nsmul_eq_mul, toReal_coe_eq_self_iff, Set.mem_Ioc, div_lt_iff₀' h',
+  rw [← coe_nsmul, nsmul_eq_natCast_mul, toReal_coe_eq_self_iff, Set.mem_Ioc, div_lt_iff₀' h',
     le_div_iff₀' h']
 
 theorem two_nsmul_toReal_eq_two_mul {θ : Angle} :
@@ -574,9 +573,10 @@ theorem two_zsmul_toReal_eq_two_mul {θ : Angle} :
 
 theorem toReal_coe_eq_self_sub_two_mul_int_mul_pi_iff {θ : ℝ} {k : ℤ} :
     (θ : Angle).toReal = θ - 2 * k * π ↔ θ ∈ Set.Ioc ((2 * k - 1 : ℝ) * π) ((2 * k + 1) * π) := by
-  rw [← sub_zero (θ : Angle), ← zsmul_zero k, ← coe_two_pi, ← coe_zsmul, ← coe_sub, zsmul_eq_mul, ←
-    mul_assoc, mul_comm (k : ℝ), toReal_coe_eq_self_iff, Set.mem_Ioc]
-  exact ⟨fun h => ⟨by linarith, by linarith⟩, fun h => ⟨by linarith, by linarith⟩⟩
+  trans ((θ - k • 2 * π : ℝ) : Angle).toReal = θ - k • 2 * π
+  · simp [mul_assoc, mul_left_comm]
+  · rw [toReal_coe_eq_self_iff, Set.mem_Ioc]
+    grind
 
 theorem toReal_coe_eq_self_sub_two_pi_iff {θ : ℝ} :
     (θ : Angle).toReal = θ - 2 * π ↔ θ ∈ Set.Ioc π (3 * π) := by
@@ -820,9 +820,9 @@ theorem sign_neg_coe_nonpos_of_nonneg_of_le_pi {θ : ℝ} (h0 : 0 ≤ θ) (hpi :
 
 theorem sign_two_nsmul_eq_sign_iff {θ : Angle} :
     ((2 : ℕ) • θ).sign = θ.sign ↔ θ = π ∨ |θ.toReal| < π / 2 := by
-  simp only [sign, sin_two_nsmul, nsmul_eq_mul, Nat.cast_ofNat, sign_mul, Nat.ofNat_pos, sign_pos,
-    one_mul, mul_right_eq_self₀, _root_.sign_eq_zero_iff, sign_eq_one_iff, sin_eq_zero_iff,
-    cos_pos_iff_abs_toReal_lt_pi_div_two]
+  simp only [sign, sin_two_nsmul, nsmul_eq_natCast_mul, Nat.cast_ofNat, sign_mul, Nat.ofNat_pos,
+    sign_pos, one_mul, mul_right_eq_self₀, _root_.sign_eq_zero_iff, sign_eq_one_iff,
+    sin_eq_zero_iff, cos_pos_iff_abs_toReal_lt_pi_div_two]
   have : 0 < π / 2 := by positivity
   grind
 

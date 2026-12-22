@@ -153,10 +153,10 @@ theorem map_natCast_smul [AddCommMonoid M] [AddCommMonoid M₂] {F : Type*} [Fun
   simp only [Nat.cast_smul_eq_nsmul, map_nsmul]
 
 theorem Nat.smul_one_eq_cast {R : Type*} [NonAssocSemiring R] (m : ℕ) : m • (1 : R) = ↑m := by
-  rw [nsmul_eq_mul, mul_one]
+  rw [nsmul_eq_natCast_mul, mul_one]
 
 theorem Int.smul_one_eq_cast {R : Type*} [NonAssocRing R] (m : ℤ) : m • (1 : R) = ↑m := by
-  rw [zsmul_eq_mul, mul_one]
+  rw [zsmul_eq_intCast_mul, mul_one]
 
 section AddCommGroup
 

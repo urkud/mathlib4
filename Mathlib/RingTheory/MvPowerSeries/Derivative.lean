@@ -163,7 +163,7 @@ theorem trunc_pderiv [DecidableEq σ] {i : σ} (f : MvPowerSeries σ R) (n : σ 
 /-- The partial derivative of `g^n` equals `n * g^(n-1) * g'`. -/
 theorem pderiv_pow {i : σ} (g : MvPowerSeries σ R) (n : ℕ) :
     pderiv i (g ^ n) = n * g ^ (n - 1) * pderiv i g := by
-  rw [Derivation.leibniz_pow, smul_eq_mul, nsmul_eq_mul, mul_assoc]
+  rw [Derivation.leibniz_pow, smul_eq_mul, nsmul_eq_natCast_mul, mul_assoc]
 
 /-- Renaming the variables along an injective map commutes with partial differentiation. -/
 lemma pderiv_rename {f : σ → τ} (hf : Function.Injective f) [Filter.TendstoCofinite f]
@@ -195,7 +195,7 @@ theorem pderiv.ext [CommRing R] [HasUniqueDiv R] {f g : MvPowerSeries σ R}
   have e := congr(coeff (n - single i 1) $(hD i))
   rwa [coeff_pderiv, coeff_pderiv, tsub_add_cancel_of_le this, coe_tsub, Pi.sub_apply,
     single_eq_same, Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr hi), Nat.cast_one, sub_add_cancel,
-    mul_comm, ← nsmul_eq_mul, mul_comm, ← nsmul_eq_mul, smul_right_inj hi] at e
+    mul_comm, ← nsmul_eq_natCast_mul, mul_comm, ← nsmul_eq_natCast_mul, smul_right_inj hi] at e
 
 @[simp]
 theorem pderiv_inv {i : σ} [CommRing R] (f : (MvPowerSeries σ R)ˣ) :

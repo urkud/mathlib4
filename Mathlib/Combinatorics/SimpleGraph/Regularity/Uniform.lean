@@ -360,7 +360,7 @@ lemma IsEquipartition.sum_nonUniforms_lt' (hA : A.Nonempty) (hε : 0 < ε) (hP :
   calc
     _ ≤ #(P.nonUniforms G ε) • (↑(#A / #P.parts + 1) : 𝕜) ^ 2 :=
       sum_le_card_nsmul _ _ _ ?_
-    _ = _ := nsmul_eq_mul _ _
+    _ = _ := nsmul_eq_natCast_mul _ _
     _ ≤ _ := mul_le_mul_of_nonneg_right hG <| by positivity
     _ < _ := ?_
   · simp only [Prod.forall, Finpartition.mk_mem_nonUniforms, and_imp]

@@ -80,10 +80,12 @@ instance instAddSemigroup     : AddSemigroup ℤ     := by infer_instance
 
 end
 
--- This lemma is higher priority than later `_root_.nsmul_eq_mul` so that the `simpNF` is happy
-@[simp high] protected lemma nsmul_eq_mul (n : ℕ) (a : ℤ) : n • a = n * a := rfl
+-- This lemma is higher priority than later `_root_.nsmul_eq_natCast_mul`
+-- so that the `simpNF` is happy
+@[simp high] protected lemma nsmul_eq_natCast_mul (n : ℕ) (a : ℤ) : n • a = n * a := rfl
 
--- This lemma is higher priority than later `_root_.zsmul_eq_mul` so that the `simpNF` is happy
+-- This lemma is higher priority than later `_root_.zsmul_eq_intCast_mul`
+-- so that the `simpNF` is happy
 @[simp high] protected lemma zsmul_eq_mul (n a : ℤ) : n • a = n * a := rfl
 
 end Int

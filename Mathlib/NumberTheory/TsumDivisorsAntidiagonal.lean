@@ -93,8 +93,8 @@ private lemma summable_divisorsAntidiagonal_aux (k : ℕ) {r : 𝕜} (hr : ‖r�
       gcongr with i hi
       · simpa using! le_of_dvd b.property (div_dvd_of_dvd (dvd_of_mem_divisors hi))
       · rw [norm_pow, mul_comm, Nat.div_mul_cancel (dvd_of_mem_divisors hi)]
-    · simp only [norm_pow, Finset.sum_const, nsmul_eq_mul, ← mul_assoc, add_comm k 1, pow_add,
-        pow_one, norm_mul]
+    · simp only [norm_pow, Finset.sum_const, nsmul_eq_natCast_mul, ← mul_assoc, add_comm k 1,
+        pow_add, pow_one, norm_mul]
       gcongr
       simpa using! Nat.card_divisors_le_self b
 

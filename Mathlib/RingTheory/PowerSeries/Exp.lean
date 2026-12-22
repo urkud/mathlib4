@@ -101,7 +101,7 @@ theorem exp_unique_of_derivative_eq_self [CommRing A] [Algebra ℚ A] [HasUnique
     rw [ih] at eq1
     have h : coeff (n + 1) f * (n + 1) = coeff (n + 1) (exp A) * (n + 1) := by
       rw [eq1, eq2]
-    rw [← Nat.cast_succ, mul_comm, ← nsmul_eq_mul, mul_comm, ← nsmul_eq_mul] at h
+    rw [← Nat.cast_succ, mul_comm, ← nsmul_eq_natCast_mul, mul_comm, ← nsmul_eq_natCast_mul] at h
     exact (smul_right_inj (Nat.succ_ne_zero n)).mp h
 
 /-! ### Order and invertibility -/

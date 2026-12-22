@@ -193,7 +193,7 @@ lemma prod_dp {ι : Type*} {s : Finset ι} {n : ι → ℕ} {m : M} :
     simp only [prod_empty, multinomial_empty, cast_one, sum_empty, one_mul, dp_zero]
   | insert _ _ hi hrec =>
     rw [prod_insert hi, hrec, ← mul_assoc, mul_comm (dp R (n _) m),
-      mul_assoc, dp_mul, ← sum_insert hi, nsmul_eq_mul, ← mul_assoc]
+      mul_assoc, dp_mul, ← sum_insert hi, nsmul_eq_natCast_mul, ← mul_assoc]
     congr 1
     rw [multinomial_insert hi, mul_comm, cast_mul, sum_insert hi]
 
@@ -204,7 +204,7 @@ theorem natFactorial_mul_dp_eq (n : ℕ) (x : M) :
   induction n with
   | zero => simp [dp_zero]
   | succ n h =>
-    rw [pow_succ, ← h, mul_assoc, dp_mul, nsmul_eq_mul, ← mul_assoc, ← Nat.cast_mul]
+    rw [pow_succ, ← h, mul_assoc, dp_mul, nsmul_eq_natCast_mul, ← mul_assoc, ← Nat.cast_mul]
     simp [mul_comm _ (n + 1), Nat.factorial_succ]
 
 variable (R M) in
@@ -264,7 +264,7 @@ theorem submodule_span_prod_dp_eq_top (hv : span R (Set.range v) = ⊤) :
         obtain ⟨n, rfl⟩ := hx
         simp only
         rw [← n.mul_prod_erase' i _ (fun i ↦ dp_zero (m := v i)), mul_comm,
-          ← mul_assoc, dp_mul, nsmul_eq_mul, mul_assoc, ← nsmul_eq_mul]
+          ← mul_assoc, dp_mul, nsmul_eq_natCast_mul, mul_assoc, ← nsmul_eq_natCast_mul]
         refine smul_of_tower_mem _ _ (mem_span_of_mem ⟨Finsupp.single i k + n, ?_⟩)
         simp only
         rw [← (Finsupp.single i k + n).mul_prod_erase' i _ (fun i ↦ dp_zero (m := v i))]
@@ -343,7 +343,7 @@ def lift : DividedPowerAlgebra R M →ₐ[R] A :=
       dsimp only
       rw [LinearMap.map_smulₛₗ, RingHom.id_apply, ← algebraMap_smul A r (g m), smul_eq_mul,
         hI.dpow_mul (hg m), ← smul_eq_mul, ← map_pow, algebraMap_smul])
-    (fun n p m ↦ by rw [hI.mul_dpow (hg m), ← nsmul_eq_mul])
+    (fun n p m ↦ by rw [hI.mul_dpow (hg m), ← nsmul_eq_natCast_mul])
     (fun n u v ↦ by simp [hI.dpow_add (hg u) (hg v)])
 
 variable {g}

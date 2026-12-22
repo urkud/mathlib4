@@ -1089,10 +1089,9 @@ open scoped Classical in
 `2^ nrRealPlaces K` times the volume of its `plusPart`. -/
 theorem volume_eq_two_pow_mul_volume_plusPart (hm : MeasurableSet A) :
     volume A = 2 ^ nrRealPlaces K * volume (plusPart A) := by
-  simp only [← measure_congr (iUnion_negAt_plusPart_ae A hA),
+  simp [← measure_congr (iUnion_negAt_plusPart_ae A hA),
     measure_iUnion (disjoint_negAt_plusPart A) (fun _ ↦ measurableSet_negAt_plusPart _ A hm),
-    volume_negAt_plusPart hm, tsum_fintype, sum_const, card_univ, Fintype.card_set, nsmul_eq_mul,
-    Nat.cast_pow, Nat.cast_ofNat, nrRealPlaces]
+    volume_negAt_plusPart hm, nrRealPlaces]
 
 end plusPart
 

@@ -477,7 +477,7 @@ instance nsmul : SMul ℕ (NormedAddGroupHom V₁ V₂) where
       bound' :=
         let ⟨b, hb⟩ := f.bound'
         ⟨n • b, fun v => by
-          rw [Pi.smul_apply, nsmul_eq_mul, mul_assoc]
+          rw [Pi.smul_apply, nsmul_eq_natCast_mul, mul_assoc]
           exact norm_nsmul_le.trans (by gcongr; apply hb)⟩ }
 
 @[simp]

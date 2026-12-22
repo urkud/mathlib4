@@ -576,7 +576,7 @@ theorem exist_finset_disjoint_balls_large_measure (μ : Measure X) [IsFiniteMeas
   have S : ∑ _i : Fin N, μ s / N ≤ ∑ i, μ (s ∩ v i) :=
     calc
       ∑ _i : Fin N, μ s / N = μ s := by
-        simp only [Finset.card_fin, Finset.sum_const, nsmul_eq_mul]
+        simp only [Finset.card_fin, Finset.sum_const, nsmul_eq_natCast_mul]
         rw [ENNReal.mul_div_cancel]
         · simp only [Npos, Ne, Nat.cast_eq_zero, not_false_iff]
         · finiteness
@@ -1008,7 +1008,7 @@ theorem exists_closedBall_covering_tsum_measure_le (μ : Measure X) [SFinite μ]
         apply B
       _ ≤ μ s + ε / 2 + ε / 2 := by
         gcongr
-        simp only [Finset.card_fin, Finset.sum_const, nsmul_eq_mul, ENNReal.mul_div_le]
+        simp only [Finset.card_fin, Finset.sum_const, nsmul_eq_natCast_mul, ENNReal.mul_div_le]
       _ = μ s + ε := by rw [add_assoc, ENNReal.add_halves]
 
 /-! ## Consequences on differentiation of measures -/

@@ -558,8 +558,8 @@ theorem sum_fixedLengthDigits_sum {b : ℕ} (hb : 1 < b) (l : ℕ) :
         Finset.sum_image, sum_cons]
       rw [Finset.sum_comm]
       simp_rw [Finset.sum_add_distrib, Finset.sum_const, Finset.sum_nsmul, Finset.sum_range_id, hr,
-        nsmul_eq_mul, Finset.card_range, add_tsub_cancel_right, cast_id, card_fixedLengthDigits,
-        choose_two_right]
+        nsmul_eq_natCast_mul, Finset.card_range, add_tsub_cancel_right, cast_id,
+        card_fixedLengthDigits, choose_two_right]
       rw [show b ^ l = b * b ^ (l - 1) by rw [← Nat.pow_succ', Nat.sub_one, Nat.succ_pred hl]]
       ring
 

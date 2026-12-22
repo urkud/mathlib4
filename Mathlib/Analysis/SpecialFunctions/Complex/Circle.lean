@@ -411,7 +411,7 @@ theorem injective_toCircle (hT : T ≠ 0) : Function.Injective (@toCircle T) := 
   induction b using QuotientAddGroup.induction_on
   simp_rw [toCircle_apply_mk] at h
   obtain ⟨m, hm⟩ := Circle.exp_eq_exp.mp h.symm
-  rw [QuotientAddGroup.eq]; simp_rw [AddSubgroup.mem_zmultiples_iff, zsmul_eq_mul]
+  rw [QuotientAddGroup.eq]; simp_rw [AddSubgroup.mem_zmultiples_iff, zsmul_eq_intCast_mul]
   use m
   field_simp at hm
   linarith

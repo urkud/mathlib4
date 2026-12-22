@@ -321,7 +321,7 @@ variable [IsAddTorsionFree R]
 
 @[simp]
 lemma isStarOrtho_natCast_left (n : ℕ) : (n : R) ⋆⟂ q ↔ q = 0 ∨ n = 0 := by
-  simp [isStarOrtho_iff, ← nsmul_eq_mul, ← nsmul_eq_mul']
+  simp [isStarOrtho_iff, ← nsmul_eq_natCast_mul, ← nsmul_eq_mul_natCast]
 
 @[simp]
 lemma isStarOrtho_natCast_right (n : ℕ) : p ⋆⟂ (n : R) ↔ p = 0 ∨ n = 0 := by

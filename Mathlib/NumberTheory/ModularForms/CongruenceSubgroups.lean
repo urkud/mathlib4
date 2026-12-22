@@ -252,7 +252,7 @@ theorem exists_Gamma_le_conj (g : GL (Fin 2) ℚ) (M : ℕ) [NeZero M] :
     use Matrix.of fun i j ↦ (y.val - 1) i j / (a₁ * a₂ * M)
     rw [← sub_eq_iff_eq_add']
     ext i j
-    simp_rw [Matrix.smul_apply, Matrix.of_apply, nsmul_eq_mul, Nat.cast_mul]
+    simp_rw [Matrix.smul_apply, Matrix.of_apply, nsmul_eq_natCast_mul, Nat.cast_mul]
     refine (Int.mul_ediv_cancel_of_dvd ?_).symm
     rw [← Matrix.map_one Int.cast (by simp) (by simp), ← sub_eq_zero,
       ← Matrix.map_sub _ (by simp)] at hy'
@@ -276,7 +276,7 @@ theorem exists_Gamma_le_conj (g : GL (Fin 2) ℚ) (M : ℕ) [NeZero M] :
     simpa [← Matrix.det_mul, hA₁₂]
   refine ⟨.mk z hz_det, ?_, by
     simpa only [Subtype.ext_iff, Subgroup.coe_mul, Units.ext_iff, Units.val_mul] using! hz_coe⟩
-  simp [z, -nsmul_eq_mul]
+  simp [z, -nsmul_eq_natCast_mul]
 
 /-- For any `g ∈ GL(2, ℚ)` and `M ≠ 0`, there exists `N` such that `g Γ(N) g⁻¹ ≤ Γ(M)`. -/
 theorem exists_Gamma_le_conj' (g : GL (Fin 2) ℚ) (M : ℕ) [NeZero M] :

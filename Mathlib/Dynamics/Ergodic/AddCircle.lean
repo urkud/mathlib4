@@ -123,7 +123,8 @@ theorem ae_empty_or_univ_of_tendsto_addOrderOf_sq_volume_symmDiff_zero {s : Set 
           rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, sq, mul_nsmul, h₁]
   calc μ (s ∩ I j) / μ (I j)
       = n j • μ (s ∩ I j) / T' := by
-        rw [← hI, nsmul_eq_mul, mul_comm, ENNReal.mul_div_mul_right _ _ (by aesop) (by simp)]
+        rw [← hI, nsmul_eq_natCast_mul, mul_comm,
+          ENNReal.mul_div_mul_right _ _ (by aesop) (by simp)]
       _ ≤ (μ s + n j ^ 2 • ε j) / T' := by gcongr
 
 /-- If a null-measurable subset of the circle is almost invariant under rotation by a family of

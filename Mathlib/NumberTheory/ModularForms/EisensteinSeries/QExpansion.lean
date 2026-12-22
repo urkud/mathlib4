@@ -230,7 +230,7 @@ lemma tsum_eisSummand_eq_tsum_sigma_mul_cexp_pow {k : ℕ} (hk : 3 ≤ k) (hk2 :
     ⟨b * z, by simpa using z.coe_im_pos⟩
   simp_rw [show k - 1 + 1 = k by grind, one_div] at H
   simp only [neg_mul] at H
-  rw [nsmul_eq_mul, mul_assoc]
+  rw [nsmul_eq_natCast_mul, mul_assoc]
   congr
   · simp [eisSummand, two_mul_riemannZeta_eq_tsum_int_inv_pow_of_even (by grind) hk2]
   · suffices ∑' (m : ℕ+) (n : ℕ+), (n : ℕ) ^ (k - 1) * cexp (2 * π * I * (m * z)) ^ (n : ℕ) =

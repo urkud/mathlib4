@@ -435,7 +435,7 @@ theorem huang_degree_theorem (H : Set (Q m.succ)) (hH : Card H ≥ 2 ^ m + 1) :
       simp [sum_filter]
     _ ≤ ∑ p ∈ (coeffs y).support with p ∈ q.adjacent, |coeffs y q| := sum_le_sum fun p _ ↦ H_max p
     _ = #{p ∈ (coeffs y).support | p ∈ q.adjacent} * |coeffs y q| := by
-      rw [sum_const, nsmul_eq_mul]
+      rw [sum_const, nsmul_eq_natCast_mul]
     _ = #((coeffs y).support ∩ q.adjacent.toFinset) * |coeffs y q| := by
       congr with x; simp
     _ ≤ #(H ∩ q.adjacent).toFinset * |ε q y| := by

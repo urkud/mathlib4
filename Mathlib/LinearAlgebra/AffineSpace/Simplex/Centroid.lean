@@ -263,7 +263,7 @@ theorem faceOppositeCentroid_vsub_point_eq_smul_sum_vsub [CharZero k] (s : Affin
       simp
     rw [h i, smul_sum]
   · simp only [sum_const, card_compl, Fintype.card_fin, card_singleton, add_tsub_cancel_right,
-      nsmul_eq_mul]
+      nsmul_eq_natCast_mul]
     rw [mul_inv_cancel₀ (NeZero.ne (n : k))]
 
 /-- The `faceOppositeCentroid` equals the average displacement from a vertex plus that vertex. -/

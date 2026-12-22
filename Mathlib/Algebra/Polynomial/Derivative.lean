@@ -283,7 +283,7 @@ theorem coeff_iterate_derivative {k} (p : R[X]) (m : ℕ) :
         _ = Nat.descFactorial (Nat.succ (m + k)) k • p.coeff (m + k.succ) * (m + 1) := by
           rw [Function.iterate_succ_apply', coeff_derivative, ih m.succ, Nat.succ_add, Nat.add_succ]
         _ = ((m + 1) * Nat.descFactorial (Nat.succ (m + k)) k) • p.coeff (m + k.succ) := by
-          rw [← Nat.cast_add_one, ← nsmul_eq_mul', smul_smul]
+          rw [← Nat.cast_add_one, ← nsmul_eq_mul_natCast, smul_smul]
         _ = Nat.descFactorial (m.succ + k) k.succ • p.coeff (m + k.succ) := by
           rw [← Nat.succ_add, Nat.descFactorial_succ, add_tsub_cancel_right]
         _ = Nat.descFactorial (m + k.succ) k.succ • p.coeff (m + k.succ) := by
@@ -320,8 +320,8 @@ theorem iterate_derivative_mul {n} (p q : R[X]) :
             n.choose k • (derivative^[n - k + 1] p * derivative^[k] q)) +
           ∑ k ∈ range n.succ,
             n.choose k • (derivative^[n - k] p * derivative^[k + 1] q) := by
-        simp only [Nat.succ_eq_add_one, nsmul_eq_mul, derivative_mul, derivative_natCast, zero_mul,
-          derivative_sum, zero_add, Function.iterate_succ', Function.comp_apply]
+        simp only [Nat.succ_eq_add_one, nsmul_eq_natCast_mul, derivative_mul, derivative_natCast,
+          zero_mul, derivative_sum, zero_add, Function.iterate_succ', Function.comp_apply]
         simp_rw [mul_add, sum_add_distrib]
       _ = (∑ k ∈ range n.succ,
                 n.choose k.succ • (derivative^[n - k] p * derivative^[k + 1] q)) +
@@ -398,7 +398,7 @@ theorem derivativeFinsupp_derivative (p : R[X]) :
 theorem mem_support_derivative_of_isSMulRegular (h : IsSMulRegular R (n + 1)) :
     n ∈ (derivative p).support ↔ n + 1 ∈ p.support := by
   suffices (n + 1) • p.coeff (n + 1) ≠ 0 ↔ p.coeff (n + 1) ≠ 0 by
-    rw [nsmul_eq_mul, Nat.cast_comm] at this
+    rw [nsmul_eq_natCast_mul, Nat.cast_comm] at this
     simpa [coeff_derivative]
   grind [IsSMulRegular.right_eq_zero_of_smul h]
 
@@ -448,7 +448,7 @@ lemma natDegree_derivative (p : R[X]) : p.derivative.natDegree = p.natDegree - 1
     have hm : m + 1 = p.natDegree := tsub_add_cancel_of_le (by lia)
     have h2 := coeff_derivative p m
     rw [AddMonoidAlgebra.ext_iff, Finsupp.ext_iff] at hp
-    rw [hp m, coeff_zero, ← Nat.cast_add_one, ← nsmul_eq_mul', eq_comm, smul_eq_zero] at h2
+    rw [hp m, coeff_zero, ← Nat.cast_add_one, ← nsmul_eq_mul_natCast, eq_comm, smul_eq_zero] at h2
     replace h2 := h2.resolve_left m.succ_ne_zero
     rw [hm, ← leadingCoeff, leadingCoeff_eq_zero] at h2
     exact hp' h2
@@ -610,7 +610,7 @@ theorem iterate_derivative_derivative_mul_X_sq {n : ℕ} (p : R[X]) :
   rcases n with rfl | n; · simp
   rcases n with rfl | n; · simp [sum_range_succ, ← mul_assoc]
   suffices ((n + 1 + 1) * (n + 1) / 2) * 2 = (n + 1 + 1) * (n + 1) by
-    simp -implicitDefEqProofs [this, -nsmul_eq_mul, sum_range_succ, Nat.choose_two_right]
+    simp -implicitDefEqProofs [this, -nsmul_eq_natCast_mul, sum_range_succ, Nat.choose_two_right]
     ring
   rw [mul_comm (n + 1 + 1)]
   exact Nat.div_mul_cancel (Nat.two_dvd_mul_add_one _)
@@ -758,8 +758,9 @@ theorem iterate_derivative_prod_X_sub_C {k : ℕ} {S : Finset R} (hk : k ≤ #S)
   case succ k ind =>
     specialize ind (Nat.le_of_succ_le hk)
     nth_rewrite 1 [add_comm]
-    rw [Function.iterate_add_apply, Function.iterate_one, ind, ← nsmul_eq_mul, derivative_smul,
-      nsmul_eq_mul, derivative_sum, Nat.factorial_succ, mul_comm (k + 1), Nat.cast_mul, mul_assoc]
+    rw [Function.iterate_add_apply, Function.iterate_one, ind, ← nsmul_eq_natCast_mul,
+      derivative_smul, nsmul_eq_natCast_mul, derivative_sum, Nat.factorial_succ, mul_comm (k + 1),
+      Nat.cast_mul, mul_assoc]
     congr 1
     calc
       ∑ T ∈ S.powersetCard (#S - k), derivative (∏ a ∈ T, (X - C a)) =

@@ -72,7 +72,7 @@ theorem Products.span_nil_eq_top {I} [LinearOrder I] :
   intro f _
   rw [Submodule.mem_span_singleton]
   refine ⟨f default, ?_⟩
-  simp only [eval, List.map, List.prod_nil, zsmul_eq_mul, mul_one, Products.nil]
+  simp only [eval, List.map, List.prod_nil, zsmul_eq_intCast_mul, mul_one, Products.nil]
   ext x
   obtain rfl : x = default := by simp only [Set.default_coe_singleton, eq_iff_true_of_subsingleton]
   rfl

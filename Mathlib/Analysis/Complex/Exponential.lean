@@ -153,7 +153,7 @@ lemma exp_nsmul' (x a p : ℂ) (n : ℕ) : exp (a * n * x / p) = exp (a * x / p)
   ring_nf
 
 lemma exp_mul_natCast (x : ℂ) (n : ℕ) : exp (x * n) = exp x ^ n := by
-  rw [← nsmul_eq_mul', exp_nsmul]
+  rw [← nsmul_eq_mul_natCast, exp_nsmul]
 
 lemma exp_natCast_mul (n : ℕ) (x : ℂ) : exp (n * x) = exp x ^ n := by
   rw [mul_comm, exp_mul_natCast]

@@ -479,14 +479,14 @@ private theorem floor_add_nsmul_self {x i} {n : ℕ} :
     hs.floor (x + n • i.val) i = hs.floor x i + n := by
   simp only [floor]
   rw [map_add, ← sub_add_eq_add_sub]
-  simp [-nsmul_eq_mul, ← hs.basis_apply]
+  simp [-nsmul_eq_natCast_mul, ← hs.basis_apply]
 
 private theorem floor_add_sum {f : (ι → ℕ) → ℕ} {x i} :
     hs.floor (x + ∑ j : hs.basisSet, f j • j.val) i = hs.floor x i + f i.val := by
   classical
   simp only [floor]
   rw [map_add, ← sub_add_eq_add_sub, ← Finset.sum_coe_sort]
-  simp [-nsmul_eq_mul, ← hs.basis_apply, Finsupp.single_apply]
+  simp [-nsmul_eq_natCast_mul, ← hs.basis_apply, Finsupp.single_apply]
 
 private theorem floor_le_floor_add_of_mem_closure {x y i} (hy : y ∈ closure hs.basisSet) :
     hs.floor x i ≤ hs.floor (x + y) i := by
@@ -498,7 +498,7 @@ private theorem floor_le_floor_add_of_mem_closure {x y i} (hy : y ∈ closure hs
   rcases hy with ⟨f, rfl⟩
   simp_rw [map_sum, sum_apply]
   apply Finset.sum_nonneg
-  simp [-nsmul_eq_mul, ← hs.basis_apply, Finsupp.single_apply, ite_nonneg]
+  simp [-nsmul_eq_natCast_mul, ← hs.basis_apply, Finsupp.single_apply, ite_nonneg]
 
 private theorem floor_add_of_mem_closure {x y i t} (ht : t ⊆ hs.basisSet) (hi : i.val ∉ t)
     (hy : y ∈ closure t) : hs.floor (x + y) i = hs.floor x i := by
@@ -559,7 +559,7 @@ private theorem fract_add_of_mem_closure {x y} (hy : y ∈ closure hs.basisSet) 
   rw [← toRatVec_inj, hs.toRatVec_fract_eq, hs.toRatVec_fract_eq]
   congr! 3
   rw [map_add, ← sub_add_eq_add_sub]
-  simp [-nsmul_eq_mul, ← hs.basis_apply, Finsupp.single_apply]
+  simp [-nsmul_eq_natCast_mul, ← hs.basis_apply, Finsupp.single_apply]
 
 private theorem fract_mem_fundamentalDomain (x) : hs.fract x ∈ hs.fundamentalDomain := by
   classical

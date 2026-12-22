@@ -151,11 +151,11 @@ variable [IsOrderedAddMonoid R] [AddLeftStrictMono R]
 
 theorem mul_cast_floor_div_cancel {n : ℕ} (hn : n ≠ 0) (a : R) : ⌊a * n⌋₊ / n = ⌊a⌋₊ := by
   rcases le_total a 0 with ha | ha
-  · have h : a * n ≤ 0 := by simpa only [nsmul_eq_mul'] using nsmul_nonpos ha n
+  · have h : a * n ≤ 0 := by simpa only [nsmul_eq_mul_natCast] using nsmul_nonpos ha n
     rw [floor_of_nonpos h, floor_of_nonpos ha, Nat.zero_div]
   · refine eq_of_forall_le_iff fun m ↦ ?_
-    rw [le_div_iff_mul_le (zero_lt_of_ne_zero hn), ← nsmul_eq_mul',
-      le_floor_iff (nsmul_nonneg ha _), le_floor_iff ha, cast_mul, ← nsmul_eq_mul',
+    rw [le_div_iff_mul_le (zero_lt_of_ne_zero hn), ← nsmul_eq_mul_natCast,
+      le_floor_iff (nsmul_nonneg ha _), le_floor_iff ha, cast_mul, ← nsmul_eq_mul_natCast,
       nsmul_le_nsmul_iff_right hn]
 
 theorem cast_mul_floor_div_cancel {n : ℕ} (hn : n ≠ 0) (a : R) :

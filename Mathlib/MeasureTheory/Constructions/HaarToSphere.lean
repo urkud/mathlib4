@@ -68,7 +68,8 @@ theorem toSphere_apply' {s : Set (sphere (0 : E) 1)} (hs : MeasurableSet s) :
   rw [toSphere, smul_apply, fst_apply hs, restrict_apply (measurable_fst hs),
     ((MeasurableEmbedding.subtypeVal (measurableSet_singleton _).compl).comp
       (Homeomorph.measurableEmbedding _)).comap_apply,
-    image_comp, Homeomorph.image_symm, univ_prod, ← Set.prod_eq, nsmul_eq_mul, toSphere_apply_aux]
+    image_comp, Homeomorph.image_symm, univ_prod, ← Set.prod_eq, nsmul_eq_natCast_mul,
+    toSphere_apply_aux]
 
 theorem toSphere_apply_univ' : μ.toSphere univ = dim E * μ (ball 0 1 \ {0}) := by
   rw [μ.toSphere_apply' .univ, image_univ, Subtype.range_coe, Ioo_smul_sphere_zero] <;> simp
@@ -312,7 +313,7 @@ lemma integral_fun_norm_addHaar (f : ℝ → F) :
     _ = _ := by
       simp only [Measure.volumeIoiPow, ENNReal.ofReal]
       rw [integral_withDensity_eq_integral_smul, μ.toSphere_real_apply_univ,
-        ← nsmul_eq_mul, smul_assoc,
+        ← nsmul_eq_natCast_mul, smul_assoc,
         integral_subtype_comap measurableSet_Ioi fun a ↦ Real.toNNReal (a ^ (dim E - 1)) • f a,
         setIntegral_congr_fun measurableSet_Ioi fun x hx ↦ ?_]
       · rw [NNReal.smul_def, Real.coe_toNNReal _ (pow_nonneg hx.out.le _)]

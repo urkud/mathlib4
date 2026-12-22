@@ -150,7 +150,7 @@ theorem bernoulliFun_mul (k : ℕ) {m : ℕ} (m0 : m ≠ 0) (x : ℝ) :
   | zero =>
     intro x
     simp only [f, bernoulliFun_zero, pow_zero, one_div, Finset.sum_const, Finset.card_range,
-      nsmul_eq_mul, mul_one, sub_eq_zero]
+      nsmul_eq_natCast_mul, mul_one, sub_eq_zero]
     rw [inv_mul_cancel₀ (Nat.cast_ne_zero.mpr m0)]
   | succ k h =>
     have d (x) : HasDerivAt (f (k + 1)) (m * (k + 1) * f k x) x := by

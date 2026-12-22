@@ -320,7 +320,7 @@ instance (priority := 100) isDivisibleBy_nat_of_charZero {𝕜} [DivisionRing �
     IsDivisibleBy 𝕜 ℕ where
   exists_div a n hn := by
     use a / n
-    rw [nsmul_eq_mul', div_mul_cancel₀ _ (mod_cast hn)]
+    rw [nsmul_eq_mul_natCast, div_mul_cancel₀ _ (mod_cast hn)]
 
 instance (priority := 100) isDivisibleBy_rat_of_charZero {𝕜} [DivisionRing 𝕜] [CharZero 𝕜] :
     IsDivisibleBy 𝕜 ℚ where

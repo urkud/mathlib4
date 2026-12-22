@@ -262,7 +262,7 @@ theorem Measure.MeasureDense.of_generateFrom_isSetAlgebra_finite [IsFiniteMeasur
                     _ < ∑ n ∈ Finset.range (N + 1), (ε / (2 * (N + 1))) :=
                           Finset.sum_lt_sum (fun i _ ↦ le_of_lt (hg i)) ⟨0, by simp, hg 0⟩
                     _ ≤ ε / 2 := by
-                          simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+                          simp only [Finset.sum_const, Finset.card_range, nsmul_eq_natCast_mul,
                             Nat.cast_add, Nat.cast_one]
                           rw [div_mul_eq_div_mul_one_div, ← mul_assoc, mul_comm ((N : ℝ) + 1),
                             mul_assoc]

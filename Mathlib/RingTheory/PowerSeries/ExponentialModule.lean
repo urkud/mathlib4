@@ -119,7 +119,7 @@ protected theorem rescale_add (r s : R) {f : R⟦X⟧} (hf : IsExponential f) :
   simp only [coeff_rescale, coeff_mul, add_pow', Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro k hk
-  rw [← mem_antidiagonal.mp hk, nsmul_eq_mul, mul_assoc, mul_comm _ ((coeff (k.1 + k.2)) f),
+  rw [← mem_antidiagonal.mp hk, nsmul_eq_natCast_mul, mul_assoc, mul_comm _ ((coeff (k.1 + k.2)) f),
     ← mul_assoc, hf.1 k.1 k.2]
   ring
 

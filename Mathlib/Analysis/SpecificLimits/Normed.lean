@@ -1195,7 +1195,7 @@ lemma tendsto_smul_comp_nat_floor_of_tendsto_nsmul [NormedAddCommGroup E] [Modul
 lemma tendsto_smul_comp_nat_floor_of_tendsto_mul [NormedRing E] [Module K E] [NormSMulClass K E]
     {g : ℕ → E} {t : E} (hg : Tendsto (fun n : ℕ ↦ n * g n) atTop (𝓝 t)) :
     Tendsto (fun x : K ↦ x • g ⌊x⌋₊) atTop (𝓝 t) :=
-  tendsto_smul_comp_nat_floor_of_tendsto_nsmul (by simpa only [nsmul_eq_mul] using hg)
+  tendsto_smul_comp_nat_floor_of_tendsto_nsmul (by simpa only [nsmul_eq_natCast_mul] using hg)
 
 end Floor
 

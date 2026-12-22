@@ -100,7 +100,7 @@ theorem exp_add_of_commute {a b : A} (h₁ : Commute a b) (h₂ : IsNilpotent a)
       simp only [mem_range] at hi hj
       replace hj := Nat.le_of_lt_succ hj
       suffices (i ! : ℚ)⁻¹ * (i.choose j) = ((j ! : ℚ)⁻¹ * ((i - j)! : ℚ)⁻¹) by
-        rw [← Nat.cast_commute (i.choose j), ← this, ← mul_smul_comm, ← nsmul_eq_mul,
+        rw [← Nat.cast_commute (i.choose j), ← this, ← mul_smul_comm, ← nsmul_eq_natCast_mul,
           mul_smul, ← smul_assoc, smul_comm, smul_assoc]
         norm_cast
       rw [Nat.choose_eq_factorial_div_factorial hj,

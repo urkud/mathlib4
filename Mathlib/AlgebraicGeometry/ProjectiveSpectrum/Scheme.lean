@@ -345,7 +345,7 @@ theorem carrier.add_mem (q : Spec.T A⁰_ f) {a b : A} (ha : a ∈ carrier f_deg
     (hb : b ∈ carrier f_deg q) : a + b ∈ carrier f_deg q := by
   refine fun i => (q.isPrime.mem_or_mem ?_).elim id id
   change (HomogeneousLocalization.mk ⟨_, _, _, _⟩ : A⁰_ f) ∈ q.asIdeal; dsimp only [Subtype.coe_mk]
-  simp_rw [← pow_add, map_add, add_pow, mul_comm, ← nsmul_eq_mul]
+  simp_rw [← pow_add, map_add, add_pow, mul_comm, ← nsmul_eq_natCast_mul]
   let g : ℕ → A⁰_ f := fun j => (m + m).choose j •
       if h2 : m + m < j then (0 : A⁰_ f)
       else

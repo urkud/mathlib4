@@ -66,7 +66,7 @@ lemma coxeterWeightIn_le_four (S : Type*)
     apply algebraMap_injective S R
     simpa [map_ofNat, lij, posRootForm, ri, rj, li, lj] using
        P.four_smul_rootForm_sq_eq_coxeterWeight_smul i j
-  simp only [nsmul_eq_mul, smul_eq_mul, Nat.cast_ofNat] at key
+  simp only [nsmul_eq_natCast_mul, smul_eq_mul, Nat.cast_ofNat] at key
   rwa [key, mul_le_mul_iff_left₀ (by positivity)] at cs
 
 variable [CharZero R] [P.IsCrystallographic] (i j : ι)

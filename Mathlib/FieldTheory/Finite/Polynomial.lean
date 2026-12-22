@@ -88,7 +88,7 @@ theorem indicator_mem_restrictDegree (c : σ → K) :
   intro n
   refine le_trans (Multiset.count_le_of_le _ <| degrees_indicator _) (le_of_eq ?_)
   simp_rw [← Multiset.coe_countAddMonoidHom, map_sum,
-    map_nsmul, Multiset.coe_countAddMonoidHom, nsmul_eq_mul, Nat.cast_id]
+    map_nsmul, Multiset.coe_countAddMonoidHom, nsmul_eq_natCast_mul, Nat.cast_id]
   trans
   · refine Finset.sum_eq_single n ?_ ?_
     · intro b _ ne

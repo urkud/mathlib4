@@ -54,7 +54,7 @@ variable {R : Type u} [CommRing R] {R' : Type v} [CommMonoid R']
 lemma val_mem_rootsOfUnity (φ : AddChar R R') (a : R) (h : 0 < ringChar R) :
     (φ.val_isUnit a).unit ∈ rootsOfUnity (ringChar R).toPNat' R' := by
   simp only [mem_rootsOfUnity', IsUnit.unit_spec, Nat.toPNat'_coe, h, ↓reduceIte,
-    ← map_nsmul_eq_pow, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul, map_zero_eq_one]
+    ← map_nsmul_eq_pow, nsmul_eq_natCast_mul, CharP.cast_eq_zero, zero_mul, map_zero_eq_one]
 
 /-- An additive character is _primitive_ iff all its multiplicative shifts by nonzero
 elements are nontrivial. -/
@@ -158,7 +158,7 @@ theorem zmod_char_ne_one_iff (n : ℕ) [NeZero n] (ψ : AddChar (ZMod n) C) : ψ
   contrapose!
   rintro h₁ a
   have ha₁ : a = a.val • (1 : ZMod ↑n) := by
-    rw [nsmul_eq_mul, mul_one]; exact (ZMod.natCast_zmod_val a).symm
+    rw [nsmul_eq_natCast_mul, mul_one]; exact (ZMod.natCast_zmod_val a).symm
   rw [ha₁, map_nsmul_eq_pow, h₁, one_pow]
 
 /-- A primitive additive character on `ZMod n` takes the value `1` only at `0`. -/

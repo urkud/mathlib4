@@ -47,7 +47,7 @@ private lemma sum_posLog_inv_norm_sub_le {s : Finset 𝕜} {w : 𝕜} {c : ℝ} 
           posLog_le_posLog (le_trans (by norm_num) (by positivity : (0:ℝ) ≤ ‖w - a‖⁻¹)) ?_
         gcongr
         exact h a ha
-    _ = #s * log⁺ c⁻¹ := by rw [sum_const, nsmul_eq_mul]
+    _ = #s * log⁺ c⁻¹ := by rw [sum_const, nsmul_eq_natCast_mul]
 
 /--
 *Separation lemma*: for a finite set `s` of points, closeness to one point of `s`, measured by
@@ -121,7 +121,7 @@ theorem exists_sum_posLog_inv_norm_sub_le (s : Finset 𝕜) :
               gcongr
               exact hother b hb
             _ = (#s - 1) * (2 / δ) := by
-              rw [sum_const, nsmul_eq_mul, hcaste]
+              rw [sum_const, nsmul_eq_natCast_mul, hcaste]
           -- … so the full sum has norm at least `‖w - a₀‖⁻¹ / #s`.
           have hlow : ‖w - a₀‖⁻¹ - (#s - 1) * (2 / δ) ≤ ‖∑ a ∈ s, (w - a)⁻¹‖ := by
             have h5 : ‖w - a₀‖⁻¹ ≤ ‖∑ a ∈ s, (w - a)⁻¹‖ + ‖∑ b ∈ s.erase a₀, (w - b)⁻¹‖ := by

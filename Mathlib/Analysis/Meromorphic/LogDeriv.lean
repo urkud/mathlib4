@@ -123,7 +123,7 @@ meromorphic function is `n` times the logarithmic derivative.
 theorem MeromorphicOn.logDeriv_zpow_eventuallyEq (hf : MeromorphicOn f U) (n : ℤ) :
     logDeriv (f ^ n) =ᶠ[codiscreteWithin U] n • logDeriv f := by
   filter_upwards [hf.analyticAt_mem_codiscreteWithin] with y hy
-  rw [Pi.smul_apply, zsmul_eq_mul, show f ^ n = (f · ^ n) from rfl]
+  rw [Pi.smul_apply, zsmul_eq_intCast_mul, show f ^ n = (f · ^ n) from rfl]
   exact logDeriv_fun_zpow hy.differentiableAt n
 
 /--
@@ -163,7 +163,7 @@ theorem MeromorphicOn.logDeriv_finprod_zpow_eventuallyEq {ι : Type*} {F : ι �
           (fun i hi ↦ ((h₁y i hi).zpow (h₂y i hi)).differentiableAt)
     _ = ∑ i ∈ hd.toFinset, d i • logDeriv (F i) y := by
         congr! with i hi
-        rw [zsmul_eq_mul, Pi.pow_def]
+        rw [zsmul_eq_intCast_mul, Pi.pow_def]
         exact logDeriv_fun_zpow (h₁y i hi).differentiableAt (d i)
     _ = ∑ᶠ i, d i • logDeriv (F i) y := (finsum_eq_sum_of_support_subset _ hsub).symm
 

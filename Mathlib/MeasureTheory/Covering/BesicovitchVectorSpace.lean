@@ -136,7 +136,7 @@ theorem card_le_of_separated (s : Finset E) (hs : ∀ c ∈ s, ‖c‖ ≤ 2)
         rw [hA, measure_biUnion_finset D fun c _ => measurableSet_ball]
         have I : 0 < δ := by norm_num
         simp only [μ.addHaar_ball_of_pos _ I]
-        simp only [Finset.sum_const, nsmul_eq_mul, mul_assoc]
+        simp only [Finset.sum_const, nsmul_eq_natCast_mul, mul_assoc]
       _ ≤ μ (ball (0 : E) ρ) := measure_mono A_subset
       _ = ENNReal.ofReal (ρ ^ finrank ℝ E) * μ (ball 0 1) := by
         simp only [μ.addHaar_ball_of_pos _ ρpos]

@@ -822,7 +822,7 @@ lemma max_abv_sum_one_le [CharZero S] (v : AbsoluteValue R S) {ι : Type*} {s : 
     (hs : s.Nonempty) (x : ι → R) :
     max (v (∑ i ∈ s, x i)) 1 ≤ #s * ∏ i ∈ s, max (v (x i)) 1 := by
   refine sup_le ?_ ?_
-  · rw [← nsmul_eq_mul, ← sum_const]
+  · rw [← nsmul_eq_natCast_mul, ← sum_const]
     grw [v.sum_le s x]
     gcongr with i hi
     exact le_prod_max_one hi fun i ↦ v (x i)

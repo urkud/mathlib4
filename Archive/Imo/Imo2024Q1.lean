@@ -61,7 +61,7 @@ lemma condition_sub_two_mul_int_iff {α : ℝ} (m : ℤ) : Condition (α - 2 * m
 
 lemma condition_toIcoMod_iff {α : ℝ} :
     Condition (toIcoMod (by simp : (0 : ℝ) < 2) 0 α) ↔ Condition α := by
-  rw [toIcoMod, zsmul_eq_mul, mul_comm, condition_sub_two_mul_int_iff]
+  rw [toIcoMod, zsmul_eq_intCast_mul, mul_comm, condition_sub_two_mul_int_iff]
 
 namespace Condition
 
@@ -181,7 +181,7 @@ theorem result (α : ℝ) : Condition α ↔ α ∈ solutionSet := by
         ← AddCommGroup.modEq_iff_toIcoMod_eq_left, AddCommGroup.modEq_iff_zsmul'] at h
     simp_rw [sub_zero] at h
     rcases h with ⟨m, rfl⟩
-    rw [zsmul_eq_mul, mul_comm]
+    rw [zsmul_eq_intCast_mul, mul_comm]
     simp [solutionSet]
   · rintro ⟨m, rfl⟩
     exact condition_two_mul_int m

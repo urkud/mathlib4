@@ -951,8 +951,7 @@ theorem hausdorffMeasure_pi_real {ι : Type*} [Fintype ι] :
         exact hn _
       · isBoundedDefault
     _ = liminf (fun n : ℕ => ∏ i : ι, (⌈((b i : ℝ) - a i) * n⌉₊ : ℝ≥0∞) / n) atTop := by
-      simp only [γ, Finset.card_univ, Nat.cast_prod, one_mul, Fintype.card_fin, Finset.sum_const,
-        nsmul_eq_mul, Fintype.card_pi, div_eq_mul_inv, Finset.prod_mul_distrib, Finset.prod_const]
+      simp [γ, div_eq_mul_inv, Finset.prod_mul_distrib]
     _ = ∏ i : ι, volume (Ioo (a i : ℝ) (b i)) := by
       simp only [Real.volume_Ioo]
       apply Tendsto.liminf_eq
@@ -965,7 +964,7 @@ theorem hausdorffMeasure_pi_real {ι : Type*} [Fintype ι] :
         intro n hn
         simp only [ENNReal.ofReal_div_of_pos (Nat.cast_pos.mpr hn), comp_apply,
           ENNReal.ofReal_natCast]
-      · simp only [ENNReal.ofReal_ne_top, Ne, not_false_iff]
+      · simp
 
 instance isAddHaarMeasure_hausdorffMeasure {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]

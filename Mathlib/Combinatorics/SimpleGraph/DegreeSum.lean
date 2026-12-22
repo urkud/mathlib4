@@ -130,7 +130,7 @@ theorem even_card_odd_degree_vertices [Fintype V] [DecidableRel G.Adj] :
   simp only [ZMod.natCast_self, zero_mul, Nat.cast_mul] at h
   rw [Nat.cast_sum, ← sum_filter_ne_zero] at h
   rw [sum_congr (g := fun _v ↦ (1 : ZMod 2)) rfl] at h
-  · simp only [mul_one, nsmul_eq_mul, sum_const, Ne] at h
+  · simp only [mul_one, nsmul_eq_natCast_mul, sum_const, Ne] at h
     rw [← ZMod.natCast_eq_zero_iff_even]
     convert! h
     exact ZMod.natCast_ne_zero_iff_odd.symm

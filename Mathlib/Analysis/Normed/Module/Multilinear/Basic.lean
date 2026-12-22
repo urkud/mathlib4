@@ -274,7 +274,7 @@ theorem norm_image_sub_le_of_bound (f : (Π i, E i) →ₘₛₗ[σ] G)
       f.norm_image_sub_le_of_bound' hC H m₁ m₂
     _ ≤ C * ∑ _i, ‖m₁ - m₂‖ * max ‖m₁‖ ‖m₂‖ ^ (Fintype.card ι - 1) := by gcongr; apply A
     _ = C * Fintype.card ι * max ‖m₁‖ ‖m₂‖ ^ (Fintype.card ι - 1) * ‖m₁ - m₂‖ := by
-      rw [sum_const, card_univ, nsmul_eq_mul]
+      rw [sum_const, card_univ, nsmul_eq_natCast_mul]
       ring
 
 /-- If a multilinear map satisfies an inequality `‖f m‖ ≤ C * ∏ i, ‖m i‖`, then it is

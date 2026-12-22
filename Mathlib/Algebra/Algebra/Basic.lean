@@ -272,7 +272,7 @@ variable {R : Type*} [Semiring R]
 /-- Semiring ⥤ ℕ-Alg -/
 instance (priority := 99) Semiring.toNatAlgebra : Algebra ℕ R where
   commutes' := Nat.cast_commute
-  smul_def' _ _ := nsmul_eq_mul _ _
+  smul_def' _ _ := nsmul_eq_natCast_mul _ _
   algebraMap := Nat.castRingHom R
 
 instance nat_algebra_subsingleton : Subsingleton (Algebra ℕ R) :=
@@ -295,7 +295,7 @@ variable (R : Type*) [Ring R]
 /-- Ring ⥤ ℤ-Alg -/
 instance (priority := 99) Ring.toIntAlgebra : Algebra ℤ R where
   commutes' := Int.cast_commute
-  smul_def' _ _ := zsmul_eq_mul _ _
+  smul_def' _ _ := zsmul_eq_intCast_mul _ _
   algebraMap := Int.castRingHom R
 
 /-- A special case of `eq_intCast'` that happens to be true definitionally -/

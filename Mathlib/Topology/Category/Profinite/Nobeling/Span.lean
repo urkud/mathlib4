@@ -80,7 +80,7 @@ theorem spanFinBasis.span : ⊤ ≤ Submodule.span ℤ (Set.range (spanFinBasis 
   use Finsupp.onFinset (Finset.univ) f.toFun (fun _ _ ↦ Finset.mem_univ _)
   ext x
   change FunLike.evalLinearMap ℤ (LocallyConstant _ _) x _ = _
-  simp only [zsmul_eq_mul, map_finsuppSum, FunLike.evalLinearMap_apply,
+  simp only [zsmul_eq_intCast_mul, map_finsuppSum, FunLike.evalLinearMap_apply,
     mul_apply, spanFinBasis, LocallyConstant.coe_mk, mul_ite, mul_one,
     mul_zero, Finsupp.sum_ite_eq, Finsupp.mem_support_iff, ne_eq, ite_not]
   split_ifs with h <;> [exact h.symm; rfl]

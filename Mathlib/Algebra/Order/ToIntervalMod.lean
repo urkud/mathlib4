@@ -1359,13 +1359,13 @@ variable {α : Type*} [Field α] [LinearOrder α] [IsStrictOrderedRing α] [Floo
 
 theorem toIcoDiv_eq_floor (a b : α) : toIcoDiv hp a b = ⌊(b - a) / p⌋ := by
   refine toIcoDiv_eq_of_sub_zsmul_mem_Ico hp ?_
-  rw [Set.mem_Ico, zsmul_eq_mul, ← sub_nonneg, add_comm, sub_right_comm, ← sub_lt_iff_lt_add,
-    sub_right_comm _ _ a]
+  rw [Set.mem_Ico, zsmul_eq_intCast_mul, ← sub_nonneg, add_comm, sub_right_comm,
+    ← sub_lt_iff_lt_add, sub_right_comm _ _ a]
   exact ⟨Int.sub_floor_div_mul_nonneg _ hp, Int.sub_floor_div_mul_lt _ hp⟩
 
 theorem toIocDiv_eq_neg_floor (a b : α) : toIocDiv hp a b = -⌊(a + p - b) / p⌋ := by
   refine toIocDiv_eq_of_sub_zsmul_mem_Ioc hp ?_
-  rw [Set.mem_Ioc, zsmul_eq_mul, Int.cast_neg, neg_mul, sub_neg_eq_add, ← sub_nonneg,
+  rw [Set.mem_Ioc, zsmul_eq_intCast_mul, Int.cast_neg, neg_mul, sub_neg_eq_add, ← sub_nonneg,
     sub_add_eq_sub_sub]
   refine ⟨?_, Int.sub_floor_div_mul_nonneg _ hp⟩
   rw [← add_lt_add_iff_right p, add_assoc, add_comm b, ← sub_lt_iff_lt_add, add_comm (_ * _), ←

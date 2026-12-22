@@ -80,7 +80,7 @@ def lattice : Submodule ℤ ℂ := Submodule.span ℤ {L.ω₁, L.ω₂}
 
 lemma mem_lattice {L : PeriodPair} {x : ℂ} :
     x ∈ L.lattice ↔ ∃ m n : ℤ, m * L.ω₁ + n * L.ω₂ = x := by
-  simp only [lattice, Submodule.mem_span_pair, zsmul_eq_mul]
+  simp only [lattice, Submodule.mem_span_pair, zsmul_eq_intCast_mul]
 
 lemma ω₁_mem_lattice : L.ω₁ ∈ L.lattice := Submodule.subset_span (by simp)
 lemma ω₂_mem_lattice : L.ω₂ ∈ L.lattice := Submodule.subset_span (by simp)
@@ -96,7 +96,7 @@ lemma mul_ω₁_add_mul_ω₂_mem_lattice {L : PeriodPair} {α β : ℚ} :
     aesop
   · lift α to ℤ using h₁
     lift β to ℤ using h₂
-    simp only [Rat.cast_intCast, ← zsmul_eq_mul]
+    simp only [Rat.cast_intCast, ← zsmul_eq_intCast_mul]
     exact add_mem (Submodule.smul_mem _ _ L.ω₁_mem_lattice)
       (Submodule.smul_mem _ _ L.ω₂_mem_lattice)
 

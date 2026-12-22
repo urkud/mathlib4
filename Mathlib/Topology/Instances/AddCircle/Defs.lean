@@ -601,11 +601,11 @@ end
 
 lemma natCast_div_mul_eq_nsmul (r : 𝕜) (m : ℕ) :
     (↑(↑m / q * r) : AddCircle p) = m • (r / q : AddCircle p) := by
-  rw [mul_comm_div, ← nsmul_eq_mul, coe_nsmul]
+  rw [mul_comm_div, ← nsmul_eq_natCast_mul, coe_nsmul]
 
 lemma intCast_div_mul_eq_zsmul (r : 𝕜) (m : ℤ) :
     (↑(↑m / q * r) : AddCircle p) = m • (r / q : AddCircle p) := by
-  rw [mul_comm_div, ← zsmul_eq_mul, coe_zsmul]
+  rw [mul_comm_div, ← zsmul_eq_intCast_mul, coe_zsmul]
 
 variable [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [hp : Fact (0 < p)]
 
@@ -626,7 +626,7 @@ instance : DivisibleBy (AddCircle p) ℤ where
   div_cancel {n} x hn := by
     replace hn : (n : 𝕜) ≠ 0 := by norm_cast
     change n • QuotientAddGroup.mk' _ ((n : 𝕜)⁻¹ * ↑(equivIco p 0 x)) = x
-    rw [← map_zsmul, ← smul_mul_assoc, zsmul_eq_mul, mul_inv_cancel₀ hn, one_mul]
+    rw [← map_zsmul, ← smul_mul_assoc, zsmul_eq_intCast_mul, mul_inv_cancel₀ hn, one_mul]
     exact (equivIco p 0).symm_apply_apply x
 
 omit [IsStrictOrderedRing 𝕜] in
@@ -642,11 +642,11 @@ variable {p}
 theorem addOrderOf_period_div {n : ℕ} (h : 0 < n) : addOrderOf ((p / n : 𝕜) : AddCircle p) = n := by
   rw [addOrderOf_eq_iff h]
   replace h : 0 < (n : 𝕜) := Nat.cast_pos.2 h
-  refine ⟨?_, fun m hn h0 => ?_⟩ <;> simp only [Ne, ← coe_nsmul, nsmul_eq_mul]
+  refine ⟨?_, fun m hn h0 => ?_⟩ <;> simp only [Ne, ← coe_nsmul, nsmul_eq_natCast_mul]
   · rw [mul_div_cancel₀ _ h.ne', coe_period]
   rw [coe_eq_zero_of_pos_iff p hp.out (mul_pos (Nat.cast_pos.2 h0) <| div_pos hp.out h)]
   rintro ⟨k, hk⟩
-  rw [mul_div, eq_div_iff h.ne', nsmul_eq_mul, mul_right_comm, ← Nat.cast_mul,
+  rw [mul_div, eq_div_iff h.ne', nsmul_eq_natCast_mul, mul_right_comm, ← Nat.cast_mul,
     (mul_left_injective₀ hp.out.ne').eq_iff, Nat.cast_inj, mul_comm] at hk
   exact (Nat.le_of_dvd h0 ⟨_, hk.symm⟩).not_gt hn
 
@@ -688,13 +688,11 @@ protected theorem nsmul_eq_zero_iff {u : AddCircle p} {n : ℕ} (h : 0 < n) :
   rw [← coe_nsmul, coe_eq_zero_iff] at hk
   obtain ⟨a, ha⟩ := hk
   refine ⟨a.natMod n, Int.natMod_lt h.ne', ?_⟩
-  have h0 : (n : 𝕜) ≠ 0 := Nat.cast_ne_zero.2 h.ne'
-  rw [nsmul_eq_mul, mul_comm, ← div_eq_iff h0, ← a.ediv_mul_add_emod n, add_smul, add_div,
-    zsmul_eq_mul, Int.cast_mul, Int.cast_natCast, mul_assoc, ← mul_div, mul_comm _ p,
-    mul_div_cancel_right₀ p h0] at ha
-  rw [← ha, coe_add, ← Int.cast_natCast, Int.natMod, Int.toNat_of_nonneg, zsmul_eq_mul,
-    mul_div_right_comm, eq_comm, add_eq_right, ← zsmul_eq_mul, coe_zsmul, coe_period, smul_zero]
-  exact Int.emod_nonneg _ (mod_cast h.ne')
+  obtain rfl : a * p / n = k := by
+    rw [div_eq_iff (by positivity)]
+    simpa [mul_comm] using ha
+  simp (disch := positivity) [sub_div, sub_mul, coe_period, mul_div_right_comm,
+    Int.natCast_natMod_eq_cast_emod, Int.emod_def]
 
 theorem addOrderOf_eq_pos_iff {u : AddCircle p} {n : ℕ} (h : 0 < n) :
     addOrderOf u = n ↔ ∃ m < n, m.gcd n = 1 ∧ ↑(↑m / ↑n * p) = u := by

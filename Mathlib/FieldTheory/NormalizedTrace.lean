@@ -68,7 +68,7 @@ private theorem normalizedTraceAux_eq_of_finiteDimensional [FiniteDimensional F 
   have h := (Nat.cast_ne_zero (R := F)).mpr <|
     Nat.pos_iff_ne_zero.mp <| Module.finrank_pos (R := F⟮a⟯) (M := K)
   rw [smul_eq_mul, mul_comm, ← div_eq_mul_inv, trace_eq_trace_adjoin F a,
-    ← Module.finrank_mul_finrank F F⟮a⟯ K, nsmul_eq_mul, Nat.cast_mul, mul_comm,
+    ← Module.finrank_mul_finrank F F⟮a⟯ K, nsmul_eq_natCast_mul, Nat.cast_mul, mul_comm,
     mul_div_mul_right _ _ h, div_eq_mul_inv, mul_comm, ← smul_eq_mul, normalizedTraceAux_def]
 
 variable [Algebra.IsIntegral F K]

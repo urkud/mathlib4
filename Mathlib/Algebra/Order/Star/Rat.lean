@@ -33,7 +33,7 @@ namespace NNRat
   suffices x = (x.num * x.den ^ (n - 1)) • (x.den : ℚ≥0)⁻¹ ^ n by
     rw [this]
     exact nsmul_mem (subset_closure <| mem_range_self _) _
-  rw [nsmul_eq_mul]
+  rw [nsmul_eq_natCast_mul]
   push_cast
   rw [mul_assoc, pow_sub₀, pow_one, mul_right_comm, ← mul_pow, mul_inv_cancel₀, one_pow, one_mul,
     ← div_eq_mul_inv, num_div_den]

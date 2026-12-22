@@ -494,7 +494,7 @@ private lemma antilipschitzWith_ofLp_aux :
       _ =
           ((Fintype.card ι : ℝ≥0) ^ (1 / p.toReal) : ℝ≥0) *
             edist (ofLp x) (ofLp y) := by
-        simp only [nsmul_eq_mul, Finset.card_univ, ENNReal.rpow_one, Finset.sum_const,
+        simp only [nsmul_eq_natCast_mul, Finset.card_univ, ENNReal.rpow_one, Finset.sum_const,
           ENNReal.mul_rpow_of_nonneg _ _ nonneg, ← ENNReal.rpow_mul, cancel]
         have : (Fintype.card ι : ℝ≥0∞) = (Fintype.card ι : ℝ≥0) :=
           (ENNReal.coe_natCast (Fintype.card ι)).symm
@@ -1124,7 +1124,7 @@ lemma nnNorm_toLp_const {β} [SeminormedAddCommGroup β] (hp : p ≠ ∞) (b : �
   · exact False.elim (hp h)
   · have ne_zero : p.toReal ≠ 0 := (zero_lt_one.trans_le h).ne'
     simp_rw [nnNorm_eq_sum hp, Function.const_apply, Finset.sum_const,
-      Finset.card_univ, nsmul_eq_mul, NNReal.mul_rpow, ← NNReal.rpow_mul,
+      Finset.card_univ, nsmul_eq_natCast_mul, NNReal.mul_rpow, ← NNReal.rpow_mul,
       mul_one_div_cancel ne_zero, NNReal.rpow_one, ENNReal.toReal_div, ENNReal.toReal_one]
 
 @[deprecated (since := "2026-10-31")] alias nnnorm_toLp_const := nnNorm_toLp_const

@@ -334,7 +334,7 @@ section Semiring
 variable [Semiring M] [Module ℚ≥0 M]
 
 @[simp] lemma card_mul_expect (s : Finset ι) (f : ι → M) :
-    #s * 𝔼 i ∈ s, f i = ∑ i ∈ s, f i := by rw [← nsmul_eq_mul, card_smul_expect]
+    #s * 𝔼 i ∈ s, f i = ∑ i ∈ s, f i := by rw [← nsmul_eq_natCast_mul, card_smul_expect]
 
 @[simp] lemma _root_.Fintype.card_mul_expect [Fintype ι] (f : ι → M) :
     Fintype.card ι * 𝔼 i, f i = ∑ i, f i := Finset.card_mul_expect _ _

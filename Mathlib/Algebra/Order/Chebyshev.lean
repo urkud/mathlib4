@@ -108,7 +108,7 @@ monotone/antitone), the product of their sum is less than the size of the set ti
 product. -/
 theorem MonovaryOn.sum_mul_sum_le_card_mul_sum (hfg : MonovaryOn f g s) :
     (∑ i ∈ s, f i) * ∑ i ∈ s, g i ≤ #s * ∑ i ∈ s, f i * g i := by
-  rw [← nsmul_eq_mul]
+  rw [← nsmul_eq_natCast_mul]
   exact hfg.sum_smul_sum_le_card_smul_sum
 
 /-- **Chebyshev's Sum Inequality**: When `f` and `g` antivary together (e.g. one is monotone, the
@@ -116,7 +116,7 @@ other is antitone), the product of their sum is greater than the size of the set
 product. -/
 theorem AntivaryOn.card_mul_sum_le_sum_mul_sum (hfg : AntivaryOn f g s) :
     (#s : α) * ∑ i ∈ s, f i * g i ≤ (∑ i ∈ s, f i) * ∑ i ∈ s, g i := by
-  rw [← nsmul_eq_mul]
+  rw [← nsmul_eq_natCast_mul]
   exact hfg.card_smul_sum_le_sum_smul_sum
 
 /-- Special case of **Jensen's inequality** for sums of powers. -/

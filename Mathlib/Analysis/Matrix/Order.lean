@@ -85,7 +85,7 @@ private lemma le_antisymm_aux {A : Matrix n n R} (h₁ : A.PosSemidef) (h₂ : (
   have h1 := h₁.2 (.single i 1 + .single j (A j i))
   have h2 := h₂.2 (.single i 1 + .single j (A j i))
   simp [Finsupp.sum_add_index, mul_add, add_mul, -neg_add_rev, hdiag, ← h₁.1.apply j i] at *
-  simpa [← two_nsmul, -nsmul_eq_mul] using le_antisymm h2 h1
+  simpa [← two_nsmul, -nsmul_eq_natCast_mul] using le_antisymm h2 h1
 
 /-- The partial order on matrices given by `A ≤ B := (B - A).PosSemidef`. -/
 abbrev instPartialOrder : PartialOrder (Matrix n n R) where

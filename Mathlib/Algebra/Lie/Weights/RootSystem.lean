@@ -94,7 +94,7 @@ lemma apply_coroot_eq_cast' :
   obtain ⟨x, hx, x_ne0⟩ := (chainTop α β).exists_ne_zero
   have := chainLength_smul _ _ hx
   rw [lie_eq_smul_of_mem_rootSpace hx, ← sub_eq_zero, ← sub_smul,
-    smul_eq_zero_iff_left x_ne0, sub_eq_zero, coe_chainTop', nsmul_eq_mul, Pi.natCast_def,
+    smul_eq_zero_iff_left x_ne0, sub_eq_zero, coe_chainTop', nsmul_eq_natCast_mul, Pi.natCast_def,
     Pi.add_apply, Pi.mul_apply, root_apply_coroot hα] at this
   simp only [Int.cast_sub, Int.cast_natCast, Int.cast_mul, Int.cast_ofNat, eq_sub_iff_add_eq',
     this, mul_comm (2 : K)]
@@ -120,11 +120,11 @@ lemma rootSpace_neg_nsmul_add_chainTop_of_lt (hα : α.IsNonZero) {n : ℕ} (hn 
   have hW : (W : H → K) = -(n • α) + chainTop α β := rfl
   have H₁ : 1 + n + chainTopCoeff (-α) W ≤ chainLength (-α) W := by
     have := apply_coroot_eq_cast' (-α) W
-    simp only [coroot_neg, map_neg, hW, nsmul_eq_mul, Pi.natCast_def, coe_chainTop, zsmul_eq_mul,
-      Int.cast_natCast, Pi.add_apply, Pi.neg_apply, Pi.mul_apply, root_apply_coroot hα, mul_two,
-      apply_coroot_eq_cast' α β, Int.cast_sub, Int.cast_mul, Int.cast_ofNat, mul_comm (2 : K),
-      add_sub_cancel, add_sub, Nat.cast_inj, eq_sub_iff_add_eq, ← Nat.cast_add, ← sub_eq_neg_add,
-      sub_eq_iff_eq_add] at this
+    simp only [coroot_neg, map_neg, hW, nsmul_eq_natCast_mul, Pi.natCast_def, coe_chainTop,
+      zsmul_eq_intCast_mul, Int.cast_natCast, Pi.add_apply, Pi.neg_apply, Pi.mul_apply,
+      root_apply_coroot hα, mul_two, apply_coroot_eq_cast' α β, Int.cast_sub, Int.cast_mul,
+      Int.cast_ofNat, mul_comm (2 : K), add_sub_cancel, add_sub, Nat.cast_inj, eq_sub_iff_add_eq,
+      ← Nat.cast_add, ← sub_eq_neg_add, sub_eq_iff_eq_add] at this
     lia
   have H₂ : ((1 + n + chainTopCoeff (-α) W) • α + chainTop (-α) W : H → K) =
       (chainTopCoeff α β + 1) • α + β := by

@@ -160,7 +160,7 @@ theorem arg_mem_Ioc (z : ℂ) : arg z ∈ Set.Ioc (-π) π := by
   rcases eq_or_ne z 0 with (rfl | hz)
   · simp [hπ, hπ.le]
   rcases existsUnique_add_zsmul_mem_Ioc Real.two_pi_pos (arg z) (-π) with ⟨N, hN, -⟩
-  rw [two_mul, neg_add_cancel_left, ← two_mul, zsmul_eq_mul] at hN
+  rw [two_mul, neg_add_cancel_left, ← two_mul, zsmul_eq_intCast_mul] at hN
   rw [← norm_mul_cos_add_sin_mul_I z, ← cos_add_int_mul_two_pi _ N, ← sin_add_int_mul_two_pi _ N]
   have := arg_mul_cos_add_sin_mul_I (norm_pos_iff.mpr hz) hN
   push_cast at this
@@ -523,7 +523,7 @@ theorem arg_cos_add_sin_mul_I_eq_toIocMod (θ : ℝ) :
 theorem arg_mul_cos_add_sin_mul_I_sub {r : ℝ} (hr : 0 < r) (θ : ℝ) :
     arg (r * (cos θ + sin θ * I)) - θ = 2 * π * ⌊(π - θ) / (2 * π)⌋ := by
   rw [arg_mul_cos_add_sin_mul_I_eq_toIocMod hr, toIocMod_sub_self, toIocDiv_eq_neg_floor,
-    zsmul_eq_mul]
+    zsmul_eq_intCast_mul]
   ring_nf
 
 theorem arg_cos_add_sin_mul_I_sub (θ : ℝ) :

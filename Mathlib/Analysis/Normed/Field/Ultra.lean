@@ -87,7 +87,7 @@ lemma isUltrametricDist_of_forall_pow_norm_le_nsmul_pow_max_one_norm
     apply_mod_cast Real.exists_natCast_add_one_lt_pow_of_one_lt
     rwa [one_lt_div (by positivity)]
   -- and we rearrange again to get `(m + 1) • max 1 ‖x‖ ^ m < a ^ m`
-  rw [div_pow, lt_div_iff₀ (by positivity), ← nsmul_eq_mul] at hm
+  rw [div_pow, lt_div_iff₀ (by positivity), ← nsmul_eq_natCast_mul] at hm
   -- which squeezes down to get our `‖x + 1‖ ≤ a` using our to-be-proven hypothesis of
   -- `‖x + 1‖ ^ m ≤ (m + 1) • max 1 ‖x‖ ^ m`, so we're done
   -- we can distribute powers into the right term of `max`
@@ -107,14 +107,14 @@ lemma isUltrametricDist_of_forall_norm_natCast_le_one
   -- we first use our hypothesis about the norm of naturals to have that multiplication by
   -- naturals keeps the norm small
   replace h (x : R) (n : ℕ) : ‖n • x‖ ≤ ‖x‖ := by
-    rw [nsmul_eq_mul, norm_mul]
+    rw [nsmul_eq_natCast_mul, norm_mul]
     rcases (norm_nonneg x).eq_or_lt with hx | hx
     · simp only [← hx, mul_zero, le_refl]
     · simpa only [mul_le_iff_le_one_left hx] using h _
   -- we expand the LHS using the binomial theorem, and apply the hypothesis to bound each term by
   -- a power of ‖x‖
   transitivity ∑ k ∈ Finset.range (m + 1), ‖x‖ ^ k
-  · simpa only [← norm_pow, (Commute.one_right x).add_pow, one_pow, mul_one, nsmul_eq_mul,
+  · simpa only [← norm_pow, (Commute.one_right x).add_pow, one_pow, mul_one, nsmul_eq_natCast_mul,
       Nat.cast_comm] using (norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ ↦ h _ _)
   -- the nature of the norm means that one of `1` and `‖x‖ ^ m` is the largest of the two, so the
   -- other terms in the binomial expansion are bounded by the max of these, and the number of terms

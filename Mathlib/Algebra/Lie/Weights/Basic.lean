@@ -752,7 +752,7 @@ lemma trace_toEnd_genWeightSpace [IsDomain R] [IsPrincipalIdealRing R]
   suffices _root_.IsNilpotent ((toEnd R L (genWeightSpace M χ) x) - χ x • LinearMap.id) by
     replace this := (isNilpotent_trace_of_isNilpotent this).eq_zero
     rwa [map_sub, map_smul, trace_id, sub_eq_zero, smul_eq_mul, mul_comm,
-      ← nsmul_eq_mul] at this
+      ← nsmul_eq_natCast_mul] at this
   rw [← Module.algebraMap_end_eq_smul_id]
   exact isNilpotent_toEnd_sub_algebraMap M χ x
 

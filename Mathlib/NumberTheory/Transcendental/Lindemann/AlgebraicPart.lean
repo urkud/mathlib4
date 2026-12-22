@@ -111,7 +111,7 @@ theorem coeff_coe_mul_classSumBasis_zero
       refine sum_congr rfl fun a ha ↦ ?_
       rw [← classSumBasis_repr_apply_mk, ← ConjRootClass.mk_neg,
         ConjRootClass.mem_carrier.mp (Set.mem_toFinset.mp ha)]
-    _ = _ := by simp [nsmul_eq_mul, mul_comm]
+    _ = _ := by simp [nsmul_eq_natCast_mul, mul_comm]
 
 open Classical in
 theorem lift_eq_sum_classSumBasis_repr (A : Type*) [Semiring A] [Algebra R A]

@@ -266,7 +266,7 @@ theorem translate_inv_apply (x y : ℝ) : (translate <| Multiplicative.ofAdd x)�
 @[simp]
 theorem translate_zpow (x : ℝ) (n : ℤ) :
     translate (Multiplicative.ofAdd x) ^ n = translate (Multiplicative.ofAdd <| ↑n * x) := by
-  simp only [← zsmul_eq_mul, ofAdd_zsmul, map_zpow]
+  simp only [← zsmul_eq_intCast_mul, ofAdd_zsmul, map_zpow]
 
 @[simp]
 theorem translate_pow (x : ℝ) (n : ℕ) :
@@ -488,31 +488,31 @@ work for `n = 0`. For `<` and `>` we formulate only `iff` versions.
 
 theorem iterate_le_of_map_le_add_int {x : ℝ} {m : ℤ} (h : f x ≤ x + m) (n : ℕ) :
     f^[n] x ≤ x + n * m := by
-  simpa only [nsmul_eq_mul, add_right_iterate] using
+  simpa only [nsmul_eq_natCast_mul, add_right_iterate] using
     (f.commute_add_int m).iterate_le_of_map_le f.monotone (monotone_id.add_const (m : ℝ)) h n
 
 theorem le_iterate_of_add_int_le_map {x : ℝ} {m : ℤ} (h : x + m ≤ f x) (n : ℕ) :
     x + n * m ≤ f^[n] x := by
-  simpa only [nsmul_eq_mul, add_right_iterate] using
+  simpa only [nsmul_eq_natCast_mul, add_right_iterate] using
     (f.commute_add_int m).symm.iterate_le_of_map_le (monotone_id.add_const (m : ℝ)) f.monotone h n
 
 theorem iterate_eq_of_map_eq_add_int {x : ℝ} {m : ℤ} (h : f x = x + m) (n : ℕ) :
     f^[n] x = x + n * m := by
-  simpa only [nsmul_eq_mul, add_right_iterate] using (f.commute_add_int m).iterate_eq_of_map_eq n h
+  simpa [add_right_iterate] using (f.commute_add_int m).iterate_eq_of_map_eq n h
 
 theorem iterate_pos_le_iff {x : ℝ} {m : ℤ} {n : ℕ} (hn : 0 < n) :
     f^[n] x ≤ x + n * m ↔ f x ≤ x + m := by
-  simpa only [nsmul_eq_mul, add_right_iterate] using
+  simpa only [nsmul_eq_natCast_mul, add_right_iterate] using
     (f.commute_add_int m).iterate_pos_le_iff_map_le f.monotone (strictMono_id.add_const (m : ℝ)) hn
 
 theorem iterate_pos_lt_iff {x : ℝ} {m : ℤ} {n : ℕ} (hn : 0 < n) :
     f^[n] x < x + n * m ↔ f x < x + m := by
-  simpa only [nsmul_eq_mul, add_right_iterate] using
+  simpa only [nsmul_eq_natCast_mul, add_right_iterate] using
     (f.commute_add_int m).iterate_pos_lt_iff_map_lt f.monotone (strictMono_id.add_const (m : ℝ)) hn
 
 theorem iterate_pos_eq_iff {x : ℝ} {m : ℤ} {n : ℕ} (hn : 0 < n) :
     f^[n] x = x + n * m ↔ f x = x + m := by
-  simpa only [nsmul_eq_mul, add_right_iterate] using
+  simpa only [nsmul_eq_natCast_mul, add_right_iterate] using
     (f.commute_add_int m).iterate_pos_eq_iff_map_eq f.monotone (strictMono_id.add_const (m : ℝ)) hn
 
 theorem le_iterate_pos_iff {x : ℝ} {m : ℤ} {n : ℕ} (hn : 0 < n) :

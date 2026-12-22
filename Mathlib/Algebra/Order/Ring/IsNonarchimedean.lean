@@ -65,12 +65,12 @@ include hna
 /-- If `f : α → R` is nonarchimedean and `f 0 ≤ f a`, then `f (n * a) ≤ f a` for every
   `n : ℕ`. -/
 theorem nmul_le (f_zero_le : f 0 ≤ f a) : f (n * a) ≤ f a := by
-  rw [← nsmul_eq_mul]
+  rw [← nsmul_eq_natCast_mul]
   exact hna.nsmul_le f_zero_le
 
 /-- If `f : α → R` is nonarchimedean, then `f (n * a) ≤ f a` for every positive `n : ℕ`. -/
 theorem nmul_le_of_pos (a : α) (hn : 0 < n) : f (n * a) ≤ f a := by
-  rw [← nsmul_eq_mul]
+  rw [← nsmul_eq_natCast_mul]
   exact hna.nsmul_le_of_pos hn
 
 end NonAssocSemiring

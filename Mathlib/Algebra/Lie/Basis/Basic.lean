@@ -342,8 +342,8 @@ lemma borelUpper_le_biSup :
   | mem u hu =>
     obtain ⟨i, rfl⟩ := hu
     apply LieSubmodule.mem_iSup_of_mem (Pi.single i 1)
-    simp only [ne_eq, Pi.single_eq_zero_iff, one_ne_zero, not_false_eq_true, nsmul_eq_mul, iSup_pos,
-      LieModule.mem_genWeightSpace, Finset.sum_apply, Pi.mul_apply, Pi.natCast_apply,
+    simp only [ne_eq, Pi.single_eq_zero_iff, one_ne_zero, not_false_eq_true, nsmul_eq_natCast_mul,
+      iSup_pos, LieModule.mem_genWeightSpace, Finset.sum_apply, Pi.mul_apply, Pi.natCast_apply,
       Subtype.forall, toEnd_mk]
     exact fun y hy ↦ ⟨1, by simp [Pi.single_apply]⟩
   | zero => simp

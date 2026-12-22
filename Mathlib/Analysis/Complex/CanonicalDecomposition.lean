@@ -280,8 +280,8 @@ private lemma sum_apply_smul_single_eq_self
   ext z
   by_cases hz : z ∉ U
   · aesop
-  simp only [coe_sum, coe_zsmul, zsmul_eq_mul, Finset.sum_apply, Pi.mul_apply, Pi.intCast_apply,
-    Int.cast_eq, Function.locallyFinsuppWithin.restrict_apply]
+  simp only [coe_sum, coe_zsmul, zsmul_eq_intCast_mul, Finset.sum_apply, Pi.mul_apply,
+    Pi.intCast_apply, Int.cast_eq, Function.locallyFinsuppWithin.restrict_apply]
   by_cases hz : z ∈ F.support
   · rw [← Finset.add_sum_erase _ _ (by aesop : z ∈ h.toFinset), Finset.sum_eq_zero (by aesop)]
     aesop

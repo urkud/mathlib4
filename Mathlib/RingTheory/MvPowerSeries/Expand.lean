@@ -173,7 +173,7 @@ theorem order_expand (φ : MvPowerSeries σ R) :
       · obtain ⟨m, hm⟩ : ∃ m, p • m = d := ⟨d.mapRange (fun a ↦ a / p) (by simp),
           by ext i; simp [(Nat.mul_div_cancel' (h i))]⟩
         rw [← hm, coeff_expand_smul, coeff_of_lt_order]
-        simp only [← hm, map_nsmul, smul_eq_mul, Nat.cast_mul, nsmul_eq_mul] at hd
+        simp only [← hm, map_nsmul, smul_eq_mul, Nat.cast_mul, nsmul_eq_natCast_mul] at hd
         exact lt_of_mul_lt_mul_left' hd
       · obtain ⟨i, hi⟩ := h
         exact coeff_expand_of_not_dvd p hp φ hi

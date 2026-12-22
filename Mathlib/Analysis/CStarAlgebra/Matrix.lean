@@ -377,7 +377,8 @@ lemma l2_opNorm_le_sqrt_card_mul_norm (A : Matrix m n 𝕜) :
 lemma frobenius_nnNorm_le_sqrt_card_right_mul_l2_opNNNorm (A : Matrix m n 𝕜) :
     (open scoped Norms.Frobenius in ‖A‖₊) ≤
       .sqrt (Fintype.card n) * (open scoped Norms.L2Operator in ‖A‖₊) := by
-  rw [frobenius_nnNorm_le_iff, mul_pow, NNReal.sq_sqrt, @Finset.sum_comm _ _ m, ← nsmul_eq_mul]
+  rw [frobenius_nnNorm_le_iff, mul_pow, NNReal.sq_sqrt, @Finset.sum_comm _ _ m,
+    ← nsmul_eq_natCast_mul]
   refine Finset.sum_le_card_nsmul _ _ _ fun j _ => ?_
   simpa [PiLp.nnNorm_eq_of_L2, NNReal.sqrt_le_iff_le_sq] using
     A.l2_opNNNorm_mulVec (PiLp.single 2 j 1)

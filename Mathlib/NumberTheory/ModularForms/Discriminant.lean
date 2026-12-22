@@ -112,7 +112,7 @@ public section
 lemma discriminant_eq_q_prod (z : ℍ) : Δ z = 𝕢 1 z * ∏' n, (1 - eta_q n z) ^ 24 := by
   simp only [discriminant, eta, mul_pow]
   congr
-  · simp [Periodic.qParam, ← exp_nsmul, nsmul_eq_mul, Nat.cast_ofNat]
+  · simp [Periodic.qParam, ← exp_nsmul, nsmul_eq_natCast_mul, Nat.cast_ofNat]
     grind
   · exact ((multipliableLocallyUniformlyOn_eta.multipliable z.coe_im_pos).tprod_pow _).symm
 

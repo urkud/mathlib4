@@ -54,7 +54,7 @@ theorem factorial_mul_shiftedLegendre_eq (n : ℕ) : (n ! : ℤ[X]) * (shiftedLe
     rw [sub_eq_add_neg, add_comm, add_pow]
     congr! 1 with m hm
     rw [neg_pow, pow_two, mul_pow, ← mul_assoc, mul_comm, mul_assoc, pow_mul_pow_sub, mul_assoc,
-      ← pow_add, ← mul_assoc, nsmul_eq_mul, add_comm]
+      ← pow_add, ← mul_assoc, nsmul_eq_natCast_mul, add_comm]
     rw [Finset.mem_range] at hm
     linarith
   _ = ∑ x ∈ range (n + 1), ↑((n + x)! / x !) * C (↑(n.choose x) * (-1) ^ x) * X ^ x := by
@@ -63,8 +63,8 @@ theorem factorial_mul_shiftedLegendre_eq (n : ℕ) : (n ! : ℤ[X]) * (shiftedLe
     rw [show (n.choose x • (-1) ^ x : ℤ[X]) = C (n.choose x • (-1) ^ x) by simp,
       iterate_derivative_C_mul, iterate_derivative_X_pow_eq_smul,
       descFactorial_eq_div (by lia), show n + x - n = x by lia]
-    simp only [Int.reduceNeg, nsmul_eq_mul, eq_intCast, Int.cast_mul, Int.cast_natCast,
-      Int.cast_pow, Int.cast_neg, Int.cast_one, zsmul_eq_mul]
+    simp only [Int.reduceNeg, nsmul_eq_natCast_mul, eq_intCast, Int.cast_mul, Int.cast_natCast,
+      Int.cast_pow, Int.cast_neg, Int.cast_one, zsmul_eq_intCast_mul]
     ring
   _ = ∑ i ∈ range (n + 1), ↑n ! * C ((-1) ^ i * ↑(n.choose i) * ↑((n + i).choose n)) * X ^ i := by
     congr! 2 with x _

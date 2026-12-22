@@ -89,7 +89,7 @@ lemma degree_between_verts_lt_of_mem_sdiff
 lemma le_card_edgeFinset_between_verts :
     (#K.verts * (G.minDegree - #K.verts) : ℝ) ≤ #(G.between K.verts K.vertsᶜ).edgeFinset := by
   rw [← isBipartiteWith_sum_degrees_eq_card_edges (between_verts_isBipartiteWith K),
-    ← nsmul_eq_mul, ← sum_const, Nat.cast_sum]
+    ← nsmul_eq_natCast_mul, ← sum_const, Nat.cast_sum]
   gcongr with v hv
   exact sub_le_iff_le_add.mpr <| mod_cast (G.minDegree_le_degree v).trans (degree_le_between_add hv)
 
@@ -111,10 +111,10 @@ lemma card_edgeFinset_between_verts_le (hr_pos : 0 < r) (ht'_pos : 0 < t') :
             (between_verts_isBipartiteWith K) (filter_subset_compl_verts K hv)
     _ = (n - #K.verts) * (#K.verts - (t' - t))
       + #(filter K t) * (t' - t) := by
-        rw [sum_const, nsmul_eq_mul, card_sdiff_of_subset (filter_subset_compl_verts K),
+        rw [sum_const, nsmul_eq_natCast_mul, card_sdiff_of_subset (filter_subset_compl_verts K),
           Nat.cast_sub (card_le_card (filter_subset_compl_verts K)), card_compl,
-          Nat.cast_sub (card_le_univ K.verts), Fintype.card_fin, sum_const, nsmul_eq_mul, sub_mul,
-          sub_add (#K.verts : ℝ) _ _, mul_sub (#(filter K t) : ℝ) _ _,
+          Nat.cast_sub (card_le_univ K.verts), Fintype.card_fin, sum_const, nsmul_eq_natCast_mul,
+          sub_mul, sub_add (#K.verts : ℝ) _ _, mul_sub (#(filter K t) : ℝ) _ _,
           ← sub_add, sub_add_eq_add_sub, sub_add_cancel]
 
 /--

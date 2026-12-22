@@ -306,7 +306,7 @@ lemma one_lt_of_not_bounded (notbdd : ¬ ∀ n : ℕ, f n ≤ 1) {n₀ : ℕ} (h
       exact mul_le_of_le_one_right (by positivity) (pow_le_one₀ (by positivity) h)
     _ = n₀ * (Nat.log n₀ m + 1) := by
       rw [List.mapIdx_eq_zipIdx_map, List.eq_replicate_of_mem (a := (n₀ : ℝ)) (l := L.zipIdx.map _),
-        List.sum_replicate, List.length_map, List.length_zipIdx, nsmul_eq_mul, mul_comm,
+        List.sum_replicate, List.length_map, List.length_zipIdx, nsmul_eq_natCast_mul, mul_comm,
         Nat.length_digits n₀ m hn₀ (ne_zero_of_lt hm), Nat.cast_add_one]
       simp +contextual
     _ ≤ n₀ * (logb n₀ m + 1) := by

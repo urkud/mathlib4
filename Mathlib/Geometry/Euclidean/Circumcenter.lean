@@ -664,7 +664,7 @@ theorem dist_lineMap_circumcenter_centroid_sq {n : ℕ} (s : Simplex ℝ P n) (i
     simp_rw [inner_vsub_circumcenter_vsub_circumcenter]
   _ = _ := by
     simp_rw [sum_sub_distrib, sum_const, card_compl, Fintype.card_fin, card_singleton,
-      add_tsub_cancel_right, ← sum_div, nsmul_eq_mul]
+      add_tsub_cancel_right, ← sum_div, nsmul_eq_natCast_mul]
     rw [← sub_eq_zero]
     field
 

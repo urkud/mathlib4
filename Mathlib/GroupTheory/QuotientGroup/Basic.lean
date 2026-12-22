@@ -465,11 +465,11 @@ variable {R : Type*} [NonAssocRing R] (N : AddSubgroup R)
 
 @[simp]
 theorem mk_nat_mul (n : ℕ) (a : R) : ((n * a : R) : R ⧸ N) = n • ↑a := by
-  rw [← nsmul_eq_mul, mk_nsmul N a n]
+  rw [← nsmul_eq_natCast_mul, mk_nsmul N a n]
 
 @[simp]
 theorem mk_int_mul (n : ℤ) (a : R) : ((n * a : R) : R ⧸ N) = n • ↑a := by
-  rw [← zsmul_eq_mul, mk_zsmul N a n]
+  rw [← zsmul_eq_intCast_mul, mk_zsmul N a n]
 
 end QuotientAddGroup
 

@@ -534,7 +534,7 @@ def fderivCompContinuousLinearMapCLM (g : E →L[𝕜] F) :
       simp? [mul_assoc] says
         simp only [LinearMap.coe_mk, AddHom.coe_mk, fderivCompContinuousLinearMap_apply, mul_assoc]
       refine (norm_sum_le _ _).trans ?_
-      grw [← nsmul_eq_mul]
+      grw [← nsmul_eq_natCast_mul]
       apply Finset.sum_le_card_nsmul
       rintro i -
       grw [le_opNorm]

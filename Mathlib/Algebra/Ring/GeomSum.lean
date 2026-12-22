@@ -105,7 +105,7 @@ lemma geom_sum₂_self (x : R) (n : ℕ) : ∑ i ∈ range n, x ^ i * x ^ (n - 1
       Finset.sum_congr rfl fun _ hi =>
         congr_arg _ <| add_tsub_cancel_of_le <| Nat.le_sub_one_of_lt <| Finset.mem_range.1 hi
     _ = #(range n) • x ^ (n - 1) := sum_const _
-    _ = n * x ^ (n - 1) := by rw [Finset.card_range, nsmul_eq_mul]
+    _ = n * x ^ (n - 1) := by rw [Finset.card_range, nsmul_eq_natCast_mul]
 
 lemma geom_sum_mul_add (x : R) (n : ℕ) : (∑ i ∈ range n, (x + 1) ^ i) * x + 1 = (x + 1) ^ n := by
   have := (Commute.one_right x).geom_sum₂_mul_add n

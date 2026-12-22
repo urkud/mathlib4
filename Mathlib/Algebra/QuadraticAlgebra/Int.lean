@@ -148,7 +148,7 @@ theorem isIntegral_inv_smul_of_dvd {d t : ℤ} (ht₁ : d ∣ 2 * t + b)
   obtain ⟨v, hv⟩ := ht₂
   refine isIntegral_iff.mpr ⟨⟨u, ?_⟩, ⟨v, ?_⟩⟩
   · rw [map_smul, smul_eq_mul, eq_inv_mul_iff_mul_eq₀ hd, eq_comm, map_add, trace_omega,
-      zsmul_eq_mul, mul_one, trace_intCast, algebraMap_int_eq, eq_intCast]
+      zsmul_eq_intCast_mul, mul_one, trace_intCast, algebraMap_int_eq, eq_intCast]
     exact mod_cast hu
   · rw [norm_smul, smul_eq_mul, inv_pow, eq_inv_mul_iff_mul_eq₀ (pow_ne_zero 2 hd),
       ← mul_right_inj' four_ne_zero, ← Int.cast_smul_eq_zsmul ℚ, four_mul_norm_smul_one_add_omega,
@@ -214,7 +214,7 @@ theorem exists_mul_im_sq_eq {z : QuadraticAlgebra ℚ a b} {x : QuadraticAlgebra
     simpa using congr_arg im hx
   apply FaithfulSMul.algebraMap_injective ℤ ℚ
   simp_rw [map_mul, map_sub, map_pow, ht, map_mul, hn, map_ofNat, four_mul_norm_eq, sub_sub_cancel,
-    discr_intCast, hx, algebraMap_int_eq, eq_intCast, zsmul_eq_mul]
+    discr_intCast, hx, algebraMap_int_eq, eq_intCast, zsmul_eq_intCast_mul]
   ring
 
 /-- Let `z` be an integral element such that `d • z` is the image of an element `x` of

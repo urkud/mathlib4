@@ -227,7 +227,7 @@ Proposition 1.2.7 of {cite "Berthelot-1974"}[Berthelot 1974], part (i). -/
 theorem nilpotent_of_mem_dpIdeal {n : ℕ} (hn : n ≠ 0) (hnI : ∀ {y}, y ∈ I → n • y = 0)
     (hI : DividedPowers I) (ha : a ∈ I) : a ^ n = 0 := by
   have h_fac : (n ! : A) * hI.dpow n a = n • ((n - 1)! : A) * hI.dpow n a := by
-    rw [nsmul_eq_mul, ← cast_mul, mul_factorial_pred hn]
+    rw [nsmul_eq_natCast_mul, ← cast_mul, mul_factorial_pred hn]
   rw [← hI.factorial_mul_dpow_eq_pow ha, h_fac, smul_mul_assoc]
   exact hnI (I.mul_mem_left ((n - 1)! : A) (hI.dpow_mem hn ha))
 
@@ -278,7 +278,7 @@ theorem dpow_sum' {M : Type*} [AddCommMonoid M] {I : AddSubmonoid M} (dpow : ℕ
   simp only [sum_antidiagonal_eq_sum_range_succ_mk] at dpow_add
   induction s using Finset.induction generalizing n with
   | empty =>
-    simp only [sum_empty, prod_empty, sum_const, nsmul_eq_mul, mul_one]
+    simp only [sum_empty, prod_empty, sum_const, nsmul_eq_natCast_mul, mul_one]
     by_cases hn : n = 0
     · rw [hn]
       rw [dpow_zero I.zero_mem]
@@ -359,7 +359,7 @@ theorem dpow_prod {ι : Type*} {r : ι → A} {s : Finset ι} (hs : s.Nonempty)
     rw [Finset.prod_insert has]
     by_cases h : s.Nonempty
     · rw [dpow_mul]
-      · simp only [Finset.card_insert_of_notMem has, add_tsub_cancel_right, nsmul_eq_mul,
+      · simp only [Finset.card_insert_of_notMem has, add_tsub_cancel_right, nsmul_eq_natCast_mul,
           Nat.cast_pow, Finset.prod_insert has,
           hrec h (fun i hi ↦ hs' i (mem_insert_of_mem hi)), ← mul_assoc]
         apply congr_arg₂ _ _ rfl

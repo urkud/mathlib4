@@ -102,7 +102,7 @@ lemma gammaSet_div_gcd_to_gammaSet10_bijection (r : ℕ) [NeZero r] :
     exact (Int.ediv_left_inj (gammaSet_div_gcd hx i) (gammaSet_div_gcd hv i)).mp congr($hv2 i)
   · intro x hx
     use r • x
-    simp only [nsmul_eq_mul, divIntMap, Int.cast_natCast]
+    simp only [nsmul_eq_natCast_mul, divIntMap, Int.cast_natCast]
     constructor
     · rw [mem_gammaSet_one, Int.isCoprime_iff_gcd_eq_one] at hx
       exact ⟨Subsingleton.eq_zero _, by simp [Int.gcd_mul_left, hx]⟩

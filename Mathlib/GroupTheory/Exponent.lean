@@ -704,4 +704,4 @@ theorem ringChar_eq_addMonoidExponent (R : Type*) [NonAssocSemiring R] :
     rw [← nsmul_one, AddMonoid.exponent_nsmul_eq_zero]
   · rw [AddMonoid.exponent_dvd_iff_forall_nsmul_eq_zero]
     intro g
-    rw [nsmul_eq_mul, ringChar.Nat.cast_ringChar, zero_mul]
+    rw [nsmul_eq_natCast_mul, ringChar.Nat.cast_ringChar, zero_mul]

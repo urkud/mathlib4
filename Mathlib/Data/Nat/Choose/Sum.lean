@@ -68,7 +68,7 @@ also with the binomial coefficient applied via scalar action of ℕ. -/
 theorem add_pow' (h : Commute x y) (n : ℕ) :
     (x + y) ^ n = ∑ m ∈ antidiagonal n, n.choose m.1 • (x ^ m.1 * y ^ m.2) := by
   simp_rw [Nat.sum_antidiagonal_eq_sum_range_succ fun m p ↦ n.choose m • (x ^ m * y ^ p),
-    nsmul_eq_mul, cast_comm, h.add_pow]
+    nsmul_eq_natCast_mul, cast_comm, h.add_pow]
 
 end Commute
 
@@ -216,7 +216,7 @@ theorem sum_powerset_apply_card {α β : Type*} [AddCommMonoid α] (f : ℕ → 
 theorem sum_powerset_neg_one_pow_card {α : Type*} [DecidableEq α] {x : Finset α} :
     (∑ m ∈ x.powerset, (-1 : ℤ) ^ #m) = if x = ∅ then 1 else 0 := by
   rw [sum_powerset_apply_card]
-  simp only [nsmul_eq_mul', ← card_eq_zero, Int.alternating_sum_range_choose]
+  simp only [nsmul_eq_mul_natCast, ← card_eq_zero, Int.alternating_sum_range_choose]
 
 theorem sum_powerset_neg_one_pow_card_of_nonempty {α : Type*} {x : Finset α} (h0 : x.Nonempty) :
     (∑ m ∈ x.powerset, (-1 : ℤ) ^ #m) = 0 := by
@@ -256,7 +256,7 @@ theorem sum_choose_succ_mul (f : ℕ → ℕ → R) (n : ℕ) :
     (∑ i ∈ range (n + 2), ((n + 1).choose i : R) * f i (n + 1 - i)) =
       (∑ i ∈ range (n + 1), (n.choose i : R) * f i (n + 1 - i)) +
         ∑ i ∈ range (n + 1), (n.choose i : R) * f (i + 1) (n - i) := by
-  simpa only [nsmul_eq_mul] using sum_choose_succ_nsmul f n
+  simpa only [nsmul_eq_natCast_mul] using sum_choose_succ_nsmul f n
 
 /-- The sum along the antidiagonal of `(n+1).choose i * f i j` can be split into two sums along the
 antidiagonal at rank `n`, respectively of `n.choose i * f i (j+1)` and `n.choose j * f (i+1) j`. -/
@@ -264,7 +264,7 @@ theorem sum_antidiagonal_choose_succ_mul (f : ℕ → ℕ → R) (n : ℕ) :
     (∑ ij ∈ antidiagonal (n + 1), ((n + 1).choose ij.1 : R) * f ij.1 ij.2) =
       (∑ ij ∈ antidiagonal n, (n.choose ij.1 : R) * f ij.1 (ij.2 + 1)) +
         ∑ ij ∈ antidiagonal n, (n.choose ij.2 : R) * f (ij.1 + 1) ij.2 := by
-  simpa only [nsmul_eq_mul] using sum_antidiagonal_choose_succ_nsmul f n
+  simpa only [nsmul_eq_natCast_mul] using sum_antidiagonal_choose_succ_nsmul f n
 
 theorem sum_antidiagonal_choose_add (d n : ℕ) :
     (∑ ij ∈ antidiagonal n, (d + ij.2).choose d) = (d + n + 1).choose (d + 1) := by

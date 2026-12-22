@@ -111,7 +111,7 @@ theorem map_traceChar_apply_eq_mulShift {G : Type*} [FunLike G R R] [MonoidHomCl
   rw [mulShift_apply, traceChar_apply, traceChar_apply, map_pow, h, ← pow_mul,
     (hζ.isOfFinOrder (NeZero.ne _)).pow_eq_pow_iff_modEq, ← hζ.eq_orderOf,
     ← ZMod.natCast_eq_natCast_iff]
-  simp [← nsmul_eq_mul]
+  simp [← nsmul_eq_natCast_mul]
 
 /-- The character `traceChar` is invariant under isomorphisms of `ZMod n`-algebras. -/
 theorem traceChar_apply_algEquiv {B : Type*} [CommRing B] [Algebra (ZMod n) B]

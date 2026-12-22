@@ -69,7 +69,7 @@ theorem windingNumber_eq_div {x : AddCircle p} (γ : Path x x) (f : C(I, ℝ)) (
     (isAddQuotientCoveringMap_coe p).fundamentalGroupToMulOpposite_apply_mk_eq hf rfl (by simp [hn])
   simp [windingNumber, windingNumberIso, AddSubgroup.zmultiplesEquivInt_apply_zsmul hp.out.ne' n,
     (isAddQuotientCoveringMap_coe p).fundamentalGroupEquiv_eq _ ⟨f 0, h0⟩, h,
-    eq_div_iff hp.out.ne', ← zsmul_eq_mul, ← hn]
+    eq_div_iff hp.out.ne', ← zsmul_eq_intCast_mul, ← hn]
 
 /-- The loop `t ↦ n • (t * p) + x` has winding number `n`. -/
 theorem windingNumber_zsmulLoop (x : ℝ) (n : ℤ) :

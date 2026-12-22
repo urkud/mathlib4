@@ -749,7 +749,7 @@ theorem binomial_eq_binomial {k l m n : ℕ} {u v : R} (hu : u ≠ 0) (hv : v �
   simp [C_mul_X_pow_eq_monomial, ← single_eq_monomial, AddMonoidAlgebra.single_add_single_inj, *]
 
 theorem natCast_mul (n : ℕ) (p : R[X]) : (n : R[X]) * p = n • p :=
-  (nsmul_eq_mul _ _).symm
+  (nsmul_eq_natCast_mul _ _).symm
 
 /-- Summing the values of a function applied to the coefficients of a polynomial -/
 def sum {S : Type*} [AddCommMonoid S] (p : R[X]) (f : ℕ → R → S) : S :=

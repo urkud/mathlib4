@@ -531,7 +531,7 @@ lemma monomial_left_inj {R : Type*} [Semiring R] {a : R} (ha : a ≠ 0) {i j : �
 
 lemma natCast_mul {R : Type*} [Semiring R] (n : ℕ) (p : SkewPolynomial R)
     [MulSemiringAction (Multiplicative ℕ) R] : (n : SkewPolynomial R) * p = n • p :=
-  (nsmul_eq_mul _ _).symm
+  (nsmul_eq_natCast_mul _ _).symm
 section Sum
 
 @[deprecated (since := "2026-10-13")] alias nat_cast_mul := natCast_mul

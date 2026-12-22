@@ -435,7 +435,7 @@ theorem norm_iteratedFDerivWithin_comp_le_aux {Fu Gu : Type u} [NormedAddCommGro
       apply inv_le_one_of_one_le₀
       simpa only [Nat.one_le_cast] using! (n - i).factorial_pos
     _ = (n + 1)! * C * D ^ (n + 1) := by
-      simp only [mul_assoc, mul_one, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+      simp only [mul_assoc, mul_one, Finset.sum_const, Finset.card_range, nsmul_eq_natCast_mul,
         Nat.factorial_succ, Nat.cast_mul]
 
 /-- If the derivatives within a set of `g` at `f x` are bounded by `C`, and the `i`-th derivative

@@ -42,7 +42,7 @@ private lemma card_interedges_badVertices_le :
   classical
   refine (Nat.cast_le.2 <| (card_le_card <| subset_of_eq (Rel.interedges_eq_biUnion _)).trans
     card_biUnion_le).trans ?_
-  simp_rw [Nat.cast_sum, card_map, ← nsmul_eq_mul, smul_mul_assoc, mul_comm (#t : ℝ)]
+  simp_rw [Nat.cast_sum, card_map, ← nsmul_eq_natCast_mul, smul_mul_assoc, mul_comm (#t : ℝ)]
   exact sum_le_card_nsmul _ _ _ fun x hx ↦ (mem_filter.1 hx).2.le
 
 private lemma edgeDensity_badVertices_le (hε : 0 ≤ ε) (dst : 2 * ε ≤ G.edgeDensity s t) :
@@ -117,7 +117,7 @@ lemma triangle_counting'
   refine le_trans ?_ (Nat.cast_le.2 <| card_le_card this)
   rw [card_biUnion, Nat.cast_sum]
   · apply le_trans _ (card_nsmul_le_sum X' _ _ <| G.good_vertices_triangle_card dst dsu dtu utu)
-    rw [nsmul_eq_mul]
+    rw [nsmul_eq_natCast_mul]
     have := hst.pos.le
     suffices hX' : (1 - 2 * ε) * #s ≤ #X' by
       exact Eq.trans_le (by ring) (mul_le_mul_of_nonneg_right hX' <| by positivity)

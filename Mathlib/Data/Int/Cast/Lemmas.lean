@@ -51,6 +51,17 @@ variable [AddGroupWithOne α]
 
 lemma _root_.Even.intCast {n : ℤ} (h : Even n) : Even (n : α) := h.map (castAddHom α)
 
+lemma natCast_toNat_eq_cast_max (n : ℤ) : (n.toNat : α) = (max n 0 : ℤ) := by
+  rw [← cast_natCast, toNat_eq_max]
+
+lemma natCast_toNat_of_nonneg {n : ℤ} (hn : 0 ≤ n) : (n.toNat : α) = n := by
+  rw [natCast_toNat_eq_cast_max, Int.max_eq_left hn]
+
+@[simp]
+lemma natCast_natMod_eq_cast_emod {m n : ℤ} (hn : n ≠ 0) : (m.natMod n : α) = ↑(m % n) := by
+  rw [natMod, natCast_toNat_of_nonneg]
+  exact Int.emod_nonneg _ hn
+
 variable [CharZero α] {m n : ℤ}
 
 @[simp] lemma cast_eq_zero : (n : α) = 0 ↔ n = 0 where
@@ -72,6 +83,10 @@ lemma cast_ne_zero : (n : α) ≠ 0 ↔ n ≠ 0 := not_congr cast_eq_zero
 @[simp] lemma cast_eq_one : (n : α) = 1 ↔ n = 1 := by rw [← cast_one, cast_inj]
 
 lemma cast_ne_one : (n : α) ≠ 1 ↔ n ≠ 1 := cast_eq_one.not
+
+@[simp]
+lemma natCast_toNat_eq_cast : (n.toNat : α) = n ↔ 0 ≤ n := by
+  rw [← cast_natCast, cast_inj, toNat_eq_max, Int.max_eq_left_iff]
 
 end AddGroupWithOne
 
@@ -100,12 +115,12 @@ lemma cast_comm (n : ℤ) (x : α) : n * x = x * n := (cast_commute ..).eq
 
 lemma commute_cast (a : α) (n : ℤ) : Commute a n := (cast_commute ..).symm
 
-@[simp] lemma _root_.zsmul_eq_mul (a : α) : ∀ n : ℤ, n • a = n * a
-  | (n : ℕ) => by rw [natCast_zsmul, nsmul_eq_mul, Int.cast_natCast]
+@[simp] lemma _root_.zsmul_eq_intCast_mul (a : α) : ∀ n : ℤ, n • a = n * a
+  | (n : ℕ) => by rw [natCast_zsmul, nsmul_eq_natCast_mul, Int.cast_natCast]
   | -[n+1] => by simp [Nat.cast_succ, neg_add_rev, Int.cast_negSucc, add_mul]
 
-lemma _root_.zsmul_eq_mul' (a : α) (n : ℤ) : n • a = a * n := by
-  rw [zsmul_eq_mul, (n.cast_commute a).eq]
+lemma _root_.zsmul_eq_mul_intCast (a : α) (n : ℤ) : n • a = a * n := by
+  rw [zsmul_eq_intCast_mul, (n.cast_commute a).eq]
 
 end NonAssocRing
 

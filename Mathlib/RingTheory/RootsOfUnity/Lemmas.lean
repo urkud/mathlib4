@@ -36,8 +36,7 @@ lemma prod_one_sub_pow_eq_order {n : ℕ} {μ : R} (hμ : IsPrimitiveRoot μ (n 
   rw [C_1, ← mul_geom_sum, prod_range_succ', pow_zero, mul_one, mul_comm, eq_comm] at this
   replace this := mul_right_cancel₀ (Polynomial.X_sub_C_ne_zero 1) this
   apply_fun Polynomial.eval 1 at this
-  simpa only [mul_one, map_pow, eval_prod, eval_sub, eval_X, eval_pow, eval_C, eval_geom_sum,
-    one_pow, sum_const, card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_one] using this
+  simpa [eval_prod] using this
 
 /-- If `μ` is a primitive `n`th root of unity in `R`, then `(-1)^(n-1) * ∏(1≤k<n) (μ^k-1) = n`.
 (Stated with `n+1` in place of `n` to avoid the condition `n ≠ 0`.) -/

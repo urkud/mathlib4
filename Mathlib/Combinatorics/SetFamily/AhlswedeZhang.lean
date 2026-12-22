@@ -83,7 +83,7 @@ private lemma Fintype.sum_div_mul_card_choose_card :
       card α / ((card α - x) * (card α).choose x) := by
     intro n s hs
     rw [mem_powersetCard_univ.1 hs]
-  simp_rw [Finset.sum_congr rfl this, sum_const, card_powersetCard, card_univ, nsmul_eq_mul,
+  simp_rw [Finset.sum_congr rfl this, sum_const, card_powersetCard, card_univ, nsmul_eq_natCast_mul,
     mul_div, mul_comm, ← mul_div]
   rw [← mul_sum, ← mul_inv_cancel₀ (cast_ne_zero.mpr card_ne_zero : (card α : ℚ) ≠ 0), ← mul_add,
     add_comm _ ((card α)⁻¹ : ℚ), ← sum_insert (f := fun x : ℕ ↦ (x⁻¹ : ℚ)) notMem_range_self,
@@ -391,7 +391,7 @@ variable [Nonempty α]
   rw [sum_congr rfl fun t _ ↦ this t, sum_ite, sum_const_zero, add_zero, filter_subset_univ,
     sum_powerset, ← binomial_sum_eq ((card_lt_iff_ne_univ _).2 hs), eq_comm]
   refine sum_congr rfl fun n _ ↦ ?_
-  rw [mul_div_assoc, ← nsmul_eq_mul]
+  rw [mul_div_assoc, ← nsmul_eq_natCast_mul]
   exact sum_powersetCard n s fun m ↦ (card α - #s : ℚ) / ((card α - m) * (card α).choose m)
 
 /-- The *Ahlswede-Zhang Identity*. -/

@@ -251,8 +251,8 @@ local macro "smul_tac" : tactic => `(tactic|
         | rintro (⟨⟩ : _⟮X⟯)
         | intro) <;>
     simp_rw [← ofFractionRing_smul] <;>
-    simp only [add_comm, mul_comm, zero_smul, succ_nsmul, zsmul_eq_mul, mul_add, mul_one, mul_zero,
-      neg_add, mul_neg,
+    simp only [add_comm, mul_comm, zero_smul, succ_nsmul, zsmul_eq_intCast_mul, mul_add, mul_one,
+      mul_zero, neg_add, mul_neg,
       Int.cast_zero, Int.cast_add, Int.cast_one,
       Int.cast_negSucc, Int.cast_natCast, Nat.cast_succ,
       Localization.mk_zero, Localization.add_mk_self, Localization.neg_mk,
