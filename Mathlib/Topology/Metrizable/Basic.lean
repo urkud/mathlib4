@@ -97,21 +97,32 @@ instance (priority := 100) t2Space_of_metrizableSpace
 
 /-! ### Induced topologies and infima -/
 
+/-- Given an inducing map of a topological space into a pseudometrizable space, the source space
+is also pseudometrizable. -/
+theorem _root_.Topology.IsInducing.pseudoMetrizableSpace [TopologicalSpace X] [TopologicalSpace Y]
+    [PseudoMetrizableSpace Y] {f : X → Y} (hf : IsInducing f) : PseudoMetrizableSpace X := by
+  rcases PseudoMetrizableSpace.exists_countably_generated (X := Y) with ⟨u, rfl, hu⟩
+  refine ⟨u.comap f, ?_, Filter.comap.isCountablyGenerated _ _⟩
+  rw [UniformSpace.toTopologicalSpace_comap, hf.eq_induced]
+
 /-- The topology induced from a pseudometrizable topology is pseudometrizable. -/
 theorem PseudoMetrizableSpace.induced [TopologicalSpace Y] [PseudoMetrizableSpace Y]
     (f : X → Y) : @PseudoMetrizableSpace X (.induced f ‹_›) :=
-  let u : UniformSpace Y := pseudoMetrizableSpaceUniformity Y
-  have : (uniformity Y).IsCountablyGenerated :=
-    pseudoMetrizableSpaceUniformity_countably_generated Y
-  @PseudoMetrizableSpace.mk _ (.induced f ‹_›) ⟨u.comap f, u.toTopologicalSpace_comap,
-    Filter.comap.isCountablyGenerated (uniformity Y) (Prod.map f f)⟩
+  let := TopologicalSpace.induced f inferInstance
+  IsInducing.pseudoMetrizableSpace <| .induced f
+
+/-- Given an embedding of a topological space into a metrizable space, the source space is also
+metrizable. -/
+theorem _root_.Topology.IsEmbedding.metrizableSpace [TopologicalSpace X] [TopologicalSpace Y]
+    [MetrizableSpace Y] {f : X → Y} (hf : IsEmbedding f) : MetrizableSpace X where
+  toPseudoMetrizableSpace := hf.toIsInducing.pseudoMetrizableSpace
+  toT0Space := hf.t0Space
 
 /-- The topology induced from a metrizable topology by an injective map is metrizable. -/
 theorem MetrizableSpace.induced [TopologicalSpace Y] [MetrizableSpace Y] {f : X → Y}
     (hf : Function.Injective f) : @MetrizableSpace X (.induced f ‹_›) :=
-  letI : TopologicalSpace X := .induced f ‹_›
-  { toPseudoMetrizableSpace := .induced f
-    toT0Space := hf.isEmbedding_induced.t0Space }
+  let : TopologicalSpace X := .induced f ‹_›
+  IsEmbedding.induced hf |>.metrizableSpace
 
 /-- The infimum of a countable family of pseudometrizable topologies is pseudometrizable. -/
 theorem PseudoMetrizableSpace.iInf {ι : Sort*} [Countable ι] {t : ι → TopologicalSpace X}
@@ -145,33 +156,19 @@ theorem PseudoMetrizableSpace.sInf {T : Set (TopologicalSpace X)} (hT : T.Counta
 
 /-! ### Subspaces, products, and sums -/
 
-variable [TopologicalSpace X] [TopologicalSpace Y] [Finite ι] [∀ i, TopologicalSpace (A i)]
+variable [TopologicalSpace X] [TopologicalSpace Y] [Countable ι] [∀ i, TopologicalSpace (A i)]
 
-/-- Given an inducing map of a topological space into a pseudometrizable space, the source space
-is also pseudometrizable. -/
-theorem _root_.Topology.IsInducing.pseudoMetrizableSpace [PseudoMetrizableSpace Y] {f : X → Y}
-    (hf : IsInducing f) : PseudoMetrizableSpace X :=
-  hf.eq_induced ▸ .induced f
-
-instance PseudoMetrizableSpace.subtype [PseudoMetrizableSpace X] (s : Set X) :
-    PseudoMetrizableSpace s :=
+instance PseudoMetrizableSpace.subtype [PseudoMetrizableSpace X] (p : X → Prop) :
+    PseudoMetrizableSpace {x // p x} :=
   IsInducing.subtypeVal.pseudoMetrizableSpace
 
 instance pseudoMetrizableSpace_prod [PseudoMetrizableSpace X] [PseudoMetrizableSpace Y] :
     PseudoMetrizableSpace (X × Y) :=
-  let : UniformSpace X := pseudoMetrizableSpaceUniformity X
-  have : (uniformity X).IsCountablyGenerated :=
-    pseudoMetrizableSpaceUniformity_countably_generated X
-  let : UniformSpace Y := pseudoMetrizableSpaceUniformity Y
-  have : (uniformity Y).IsCountablyGenerated :=
-    pseudoMetrizableSpaceUniformity_countably_generated Y
-  inferInstance
+  .inf (.induced Prod.fst) (.induced Prod.snd)
 
 instance pseudoMetrizableSpace_pi [∀ i, PseudoMetrizableSpace (A i)] :
     PseudoMetrizableSpace (∀ i, A i) :=
-  let := fun i => pseudoMetrizableSpaceUniformity (A i)
-  have := fun i => pseudoMetrizableSpaceUniformity_countably_generated (A i)
-  inferInstance
+  .iInf fun _ ↦ .induced _
 
 instance pseudoMetrizableSpace_sum [PseudoMetrizableSpace X] [PseudoMetrizableSpace Y] :
     PseudoMetrizableSpace (X ⊕ Y) :=
@@ -183,14 +180,7 @@ instance pseudoMetrizableSpace_sum [PseudoMetrizableSpace X] [PseudoMetrizableSp
     pseudoMetrizableSpaceUniformity_countably_generated Y
   inferInstance
 
-/-- Given an embedding of a topological space into a metrizable space, the source space is also
-metrizable. -/
-theorem _root_.Topology.IsEmbedding.metrizableSpace [MetrizableSpace Y] {f : X → Y}
-    (hf : IsEmbedding f) : MetrizableSpace X where
-  toPseudoMetrizableSpace := hf.toIsInducing.pseudoMetrizableSpace
-  toT0Space := hf.t0Space
-
-instance MetrizableSpace.subtype [MetrizableSpace X] (s : Set X) : MetrizableSpace s :=
+instance MetrizableSpace.subtype [MetrizableSpace X] (p : X → Prop) : MetrizableSpace {x // p x} :=
   IsEmbedding.subtypeVal.metrizableSpace
 
 instance metrizableSpace_prod [MetrizableSpace X] [MetrizableSpace Y] :
