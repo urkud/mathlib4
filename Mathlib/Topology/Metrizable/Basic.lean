@@ -106,6 +106,16 @@ instance pseudoMetrizableSpace_pi [∀ i, PseudoMetrizableSpace (A i)] :
   have := fun i => pseudoMetrizableSpaceUniformity_countably_generated (A i)
   inferInstance
 
+instance pseudoMetrizableSpace_sum [PseudoMetrizableSpace X] [PseudoMetrizableSpace Y] :
+    PseudoMetrizableSpace (X ⊕ Y) :=
+  let : UniformSpace X := pseudoMetrizableSpaceUniformity X
+  have : (uniformity X).IsCountablyGenerated :=
+    pseudoMetrizableSpaceUniformity_countably_generated X
+  let : UniformSpace Y := pseudoMetrizableSpaceUniformity Y
+  have : (uniformity Y).IsCountablyGenerated :=
+    pseudoMetrizableSpaceUniformity_countably_generated Y
+  inferInstance
+
 instance PseudoMetrizableSpace.regularSpace [PseudoMetrizableSpace X] : RegularSpace X :=
   let := pseudoMetrizableSpaceUniformity X
   inferInstance
@@ -152,6 +162,9 @@ instance MetrizableSpace.subtype [MetrizableSpace X] (s : Set X) : MetrizableSpa
   IsEmbedding.subtypeVal.metrizableSpace
 
 instance metrizableSpace_pi [∀ i, MetrizableSpace (A i)] : MetrizableSpace (∀ i, A i) where
+
+instance metrizableSpace_sum [MetrizableSpace X] [MetrizableSpace Y] :
+    MetrizableSpace (X ⊕ Y) where
 
 theorem IsSeparable.secondCountableTopology [PseudoMetrizableSpace X] {s : Set X}
     (hs : IsSeparable s) : SecondCountableTopology s :=
@@ -221,5 +234,49 @@ a countable set. -/
 theorem _root_.IsCompact.exists_countable_dense_subset [PseudoMetrizableSpace X] {s : Set X}
     (hs : IsCompact s) : ∃ t, t ⊆ s ∧ t.Countable ∧ s ⊆ closure t :=
   hs.isSeparable.exists_countable_dense_subset
+
+end TopologicalSpace
+
+/-! ## Operations on pseudometrizable topologies -/
+
+namespace TopologicalSpace
+
+variable {ι : Sort*} {κ X Y : Type*}
+
+/-- The topology induced from a pseudometrizable topology is pseudometrizable. -/
+theorem PseudoMetrizableSpace.induced [TopologicalSpace Y] [PseudoMetrizableSpace Y]
+    (f : X → Y) : @PseudoMetrizableSpace X (.induced f ‹_›) :=
+  letI : TopologicalSpace X := .induced f ‹_›
+  (IsInducing.induced f).pseudoMetrizableSpace
+
+/-- The infimum of a countable family of pseudometrizable topologies is pseudometrizable. -/
+theorem PseudoMetrizableSpace.iInf [Countable ι] {t : ι → TopologicalSpace X}
+    (ht : ∀ i, @PseudoMetrizableSpace X (t i)) : @PseudoMetrizableSpace X (⨅ i, t i) := by
+  choose u hu huc using fun i ↦ (ht i).exists_countably_generated
+  refine @PseudoMetrizableSpace.mk _ (⨅ i, t i) ⟨⨅ i, u i, ?_, ?_⟩
+  · simp_rw [UniformSpace.toTopologicalSpace_iInf, hu]
+  · rw [iInf_uniformity]
+    infer_instance
+
+/-- The infimum of two pseudometrizable topologies is pseudometrizable. -/
+theorem PseudoMetrizableSpace.inf {t₁ t₂ : TopologicalSpace X}
+    (h₁ : @PseudoMetrizableSpace X t₁) (h₂ : @PseudoMetrizableSpace X t₂) :
+    @PseudoMetrizableSpace X (t₁ ⊓ t₂) := by
+  rw [inf_eq_iInf]
+  exact .iInf <| Bool.forall_bool.2 ⟨h₂, h₁⟩
+
+/-- The infimum of a countable family of pseudometrizable topologies is pseudometrizable. -/
+theorem PseudoMetrizableSpace.biInf {I : Set κ} (hI : I.Countable) {t : κ → TopologicalSpace X}
+    (ht : ∀ i ∈ I, @PseudoMetrizableSpace X (t i)) :
+    @PseudoMetrizableSpace X (⨅ i ∈ I, t i) := by
+  have := hI.to_subtype
+  rw [iInf_subtype']
+  exact .iInf fun i ↦ ht i i.property
+
+/-- The infimum of a countable set of pseudometrizable topologies is pseudometrizable. -/
+theorem PseudoMetrizableSpace.sInf {T : Set (TopologicalSpace X)} (hT : T.Countable)
+    (h : ∀ t ∈ T, @PseudoMetrizableSpace X t) : @PseudoMetrizableSpace X (sInf T) := by
+  rw [sInf_eq_iInf]
+  exact .biInf hT h
 
 end TopologicalSpace
