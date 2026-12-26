@@ -98,7 +98,7 @@ theorem circleIntegral_logDeriv_smul_eq_finsum_divisor_closedBall_of_meromorphic
     ∮ z in C(c, r), logDeriv f z • g z
       = ∮ z in C(c, r), (∑ w ∈ s, (d w / (z - w)) • g z) + (logDeriv fₐ z) • g z := by
       refine circleIntegral.circleIntegral_congr_codiscreteWithin ?_ hr_pos.ne'
-      rw [abs_of_pos hr_pos]
+      rw [abs_of_nonneg hr]
       filter_upwards [hf_fₐ.filter_mono (codiscreteWithin_mono sphere_subset_closedBall)] with x hx
       rw [hx, add_smul, Finset.sum_smul]
     _ = ∑ w ∈ s, ∮ z in C(c, r), (d w / (z - w)) • g z := by
@@ -220,11 +220,8 @@ theorem circleIntegral_logDeriv_smul_eq_finsum_mem_closedBall_analyticOrderNatAt
       (2 * π * I) • ∑ᶠ z ∈ closedBall c r, analyticOrderNatAt f z • g z := by
   rw [circleIntegral_logDeriv_smul_eq_finsum_divisor_closedBall hr hf.meromorphicOn
     (hf.mono sphere_subset_closedBall) hf₀ hg]
-  congr 1
-  refine finsum_congr fun z ↦ ?_
-  by_cases hz : z ∈ closedBall c r
-  · simp only [hf.divisor_apply hz, natCast_zsmul, hz, finsum_true]
-  · simp [hz]
+  congr 2 with z
+  by_cases hz : z ∈ closedBall c r <;> simp [hf.divisor_apply, hz]
 
 /-- **Argument principle** for functions analytic on a neighborhood of a closed disc.
 
@@ -261,7 +258,7 @@ theorem circleIntegral_deriv_div_sub_smul_eq_finsum_mem_closedBall_analyticOrder
       (2 * π * I) • ∑ᶠ z ∈ closedBall c r, analyticOrderNatAt (f · - w) z • g z := by
   simpa [logDeriv_apply] using
     circleIntegral_logDeriv_smul_eq_finsum_mem_closedBall_analyticOrderNatAt hr
-      (f := (f · - w)) (hf.sub analyticOnNhd_const) (fun z hz ↦ sub_ne_zero.2 (hw z hz)) hg
+     (hf.fun_sub analyticOnNhd_const) (fun z hz ↦ sub_ne_zero.2 (hw z hz)) hg
 
 /-- **Argument principle** for solutions of `f z = w`.
 
@@ -315,7 +312,6 @@ theorem circleIntegral_mul_deriv_div_sub_of_forall_eq {z₀ : ℂ} (hz₀ : z₀
     (hf' : deriv f z₀ ≠ 0) :
     ∮ z in C(c, r), z * deriv f z / (f z - f z₀) = 2 * π * I * z₀ := by
   simpa [mul_div_assoc, mul_comm] using
-    circleIntegral_deriv_div_sub_smul_of_forall_eq hz₀ hf hinj hf'
-      (g := id) differentiable_id.diffContOnCl
+    circleIntegral_deriv_div_sub_smul_of_forall_eq hz₀ hf hinj hf' differentiable_id.diffContOnCl
 
 end Complex
