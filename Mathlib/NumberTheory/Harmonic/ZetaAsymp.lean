@@ -12,9 +12,6 @@ import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Normed.Module.Connected
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
 # Asymptotics of `ζ s` as `s → 1` or `s → 0`
 
@@ -96,7 +93,7 @@ lemma term_one {n : ℕ} (hn : 0 < n) :
     term n 1 = (log (n + 1) - log n) - 1 / (n + 1) := by
   have hv : ∀ x ∈ uIcc (n : ℝ) (n + 1), 0 < x := by
     intro x hx
-    rw [uIcc_of_le (by simp only [le_add_iff_nonneg_right, zero_le_one])] at hx
+    rw [uIcc_of_le (by simp)] at hx
     exact (Nat.cast_pos.mpr hn).trans_le hx.1
   calc term n 1
     _ = ∫ x : ℝ in n..(n + 1), (x - n) / x ^ 2 := by
@@ -168,7 +165,7 @@ lemma term_of_lt {n : ℕ} (hn : 0 < n) {s : ℝ} (hs : 1 < s) :
     - n / s * (1 / n ^ s - 1 / (n + 1) ^ s) := by
   have hv : ∀ x ∈ uIcc (n : ℝ) (n + 1), 0 < x := by
     intro x hx
-    rw [uIcc_of_le (by simp only [le_add_iff_nonneg_right, zero_le_one])] at hx
+    rw [uIcc_of_le (by simp)] at hx
     exact (Nat.cast_pos.mpr hn).trans_le hx.1
   calc term n s
     _ = ∫ x : ℝ in n..(n + 1), (x - n) / x ^ (s + 1) := by rfl
@@ -348,7 +345,7 @@ theorem _root_.tendsto_riemannZeta_sub_one_div :
     · filter_upwards [self_mem_nhdsWithin] with a ha
       rw [mem_compl_singleton_iff, ← Complex.ofReal_one, Ne, Complex.ofReal_inj]
       exact ne_of_gt ha
-  refine ⟨_, Complex.tendsto_limUnder_of_differentiable_on_punctured_nhds_of_isLittleO ?_ ?_⟩
+  refine ⟨_, Complex.tendsto_limUnder_of_eventually_nhdsNE_differentiableAt_of_isLittleO ?_ ?_⟩
   · filter_upwards [self_mem_nhdsWithin] with s hs
     refine (differentiableAt_riemannZeta hs).sub ((differentiableAt_const _).div ?_ ?_)
     · fun_prop
@@ -388,7 +385,7 @@ lemma tendsto_Gamma_term_aux : Tendsto (fun s ↦ 1 / (s - 1) - 1 / Gammaℝ s /
   refine this.congr' ?_
   have : {z | 0 < re z} ∈ 𝓝 (1 : ℂ) := by
     apply (continuous_re.isOpen_preimage _ isOpen_Ioi).mem_nhds
-    simp only [mem_preimage, one_re, mem_Ioi, zero_lt_one]
+    simp
   rw [EventuallyEq, eventually_nhdsWithin_iff]
   filter_upwards [this] with a ha _
   rw [Pi.div_apply, ← sub_div, div_right_comm, sub_div' (Gammaℝ_ne_zero_of_re_pos ha), one_mul]
@@ -576,7 +573,7 @@ lemma riemannZeta_eq_inv_sub_mul {s : ℂ} (hs : s ≠ 1) :
 @[fun_prop]
 lemma differentiable_riemannZeta₀ : Differentiable ℂ riemannZeta₀ := by
   rw [← differentiableOn_univ, ← differentiableOn_compl_singleton_and_continuousAt_iff
-    (univ_mem : _ ∈ 𝓝 (1 : ℂ)), continuousAt_iff_punctured_nhds, ← compl_eq_univ_sdiff]
+    (univ_mem : _ ∈ 𝓝 (1 : ℂ)), continuousAt_iff_nhdsNE, ← compl_eq_univ_sdiff]
   constructor
   · refine .congr (f := fun s ↦ riemannZeta s - (s - 1)⁻¹) ?_ (by simp [riemannZeta₀])
     exact differentiableOn_riemannZeta.fun_sub (by fun_prop (disch := grind))

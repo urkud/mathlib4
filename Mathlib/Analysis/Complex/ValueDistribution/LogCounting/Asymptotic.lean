@@ -7,15 +7,12 @@ module
 
 public import Mathlib.Analysis.Complex.ValueDistribution.LogCounting.Basic
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
 # Asymptotic Behavior of the Logarithmic Counting Function
 
 If `f` is meromorphic over a field `𝕜`, we show that the logarithmic counting function for the
 poles of `f` is asymptotically bounded if and only if `f` has only removable singularities.  See
-Page 170f of {cite "MR886677"}[Lang, _Introduction to Complex Hyperbolic Spaces_] for a detailed
+Page 170f of {cite "lang1987"}[Lang, _Introduction to Complex Hyperbolic Spaces_] for a detailed
 discussion.
 
 Analogously, characterize meromorphic functions with finite set of poles, as functions whose
@@ -185,11 +182,11 @@ variable
 A meromorphic function has only removable singularities if and only if the logarithmic counting
 function for its pole divisor is asymptotically bounded.
 -/
-theorem logCounting_isBigO_one_iff_analyticOnNhd {f : 𝕜 → E} (h : Meromorphic f) :
+theorem logCounting_isBigO_one_iff_analyticOnNhd {f : 𝕜 → E} :
     logCounting f ⊤ =O[atTop] (1 : ℝ → ℝ) ↔ AnalyticOnNhd 𝕜 (toMeromorphicNFOn f univ) univ := by
   rw [logCounting_top,
     ← locallyFinsuppWithin.zero_iff_logCounting_bounded (negPart_nonneg _), negPart_eq_zero,
-    ← h.meromorphicOn.divisor_of_toMeromorphicNFOn,
+    ← MeromorphicOn.divisor_toMeromorphicNFOn,
     (meromorphicNFOn_toMeromorphicNFOn _ _).divisor_nonneg_iff_analyticOnNhd]
 
 /--

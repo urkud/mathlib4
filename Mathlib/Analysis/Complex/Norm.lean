@@ -10,9 +10,6 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Topology.Instances.Nat
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
   # Norm on the complex numbers
 -/

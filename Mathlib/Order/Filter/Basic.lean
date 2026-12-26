@@ -10,9 +10,6 @@ public import Mathlib.Data.Set.Lattice.Bounded
 public import Mathlib.Order.Filter.Defs
 public import Mathlib.Tactic.ToFun
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
 # Theory of filters on sets
 
@@ -186,7 +183,7 @@ theorem le_generate_iff {s : Set (Set α)} {f : Filter α} : f ≤ generate s �
       inter_mem hx hy
 
 @[simp] lemma generate_singleton (s : Set α) : generate {s} = 𝓟 s :=
-  le_antisymm (fun _t ht ↦ mem_of_superset (mem_generate_of_mem <| mem_singleton _) ht) <|
+  le_antisymm (fun _t ht ↦ mem_of_superset (mem_generate_of_mem <| mem_singleton_self _) ht) <|
     le_generate_iff.2 <| singleton_subset_iff.2 Subset.rfl
 
 /-- `mkOfClosure s hs` constructs a filter on `α` whose elements set is exactly
@@ -947,11 +944,17 @@ lemma skolem {ι : Type*} {α : ι → Type*} [∀ i, Nonempty (α i)]
 -/
 
 section EventuallyEq
-variable {l : Filter α} {f g : α → β}
+variable {l l' : Filter α} {f g : α → β}
 
 theorem EventuallyEq.eventually (h : f =ᶠ[l] g) : ∀ᶠ x in l, f x = g x := h
 
 @[simp] lemma eventuallyEq_top : f =ᶠ[⊤] g ↔ f = g := by simp [EventuallyEq, funext_iff]
+
+@[simp]
+lemma eventuallyEq_sup : f =ᶠ[l ⊔ l'] g ↔ f =ᶠ[l] g ∧ f =ᶠ[l'] g := eventually_sup
+
+@[simp]
+lemma eventuallyEq_pure {a} : f =ᶠ[pure a] g ↔ f a = g a := .rfl
 
 theorem EventuallyEq.rw {l : Filter α} {f g : α → β} (h : f =ᶠ[l] g) (p : α → β → Prop)
     (hf : ∀ᶠ x in l, p x (f x)) : ∀ᶠ x in l, p x (g x) :=
