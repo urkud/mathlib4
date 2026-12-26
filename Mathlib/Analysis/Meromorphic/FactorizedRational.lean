@@ -488,13 +488,15 @@ theorem MeromorphicOn.extract_zeros_poles {f : 𝕜 → E} (h₁f : MeromorphicO
     using hz.symm.trans (hfg z)
 
 /--
-In the setting of `MeromorphicOn.extract_zeros_poles`, the logarithmic derivative of `f`
-at a point `x ∈ U` where `f` is analytic and does not vanish
+In the setting of `MeromorphicOn.extract_zeros_poles_toMeromorphicNFOn_eq`,
+the logarithmic derivative of `f` at a point `x ∈ U` where `f` is analytic and does not vanish
 is equal to `∑ y ∈ s, divisor f U y / (x - y) + logDeriv g x`,
 where `s` is any finite set containing the support of the divisor of `f`.
+
+See also `MeromorphicOn.extract_zeros_poles_logDeriv` for a `codiscreteWithin` version.
 -/
-theorem MeromorphicOn.extract_zeros_poles_logDeriv {f : 𝕜 → 𝕜} (h₁f : MeromorphicOn f U)
-    (h₂f : ∀ u ∈ U, meromorphicOrderAt f u ≠ ⊤) {s : Finset 𝕜}
+theorem MeromorphicOn.extract_zeros_poles_logDeriv_of_analyticAt {f : 𝕜 → 𝕜}
+    (h₁f : MeromorphicOn f U) (h₂f : ∀ u ∈ U, meromorphicOrderAt f u ≠ ⊤) {s : Finset 𝕜}
     (hs : (divisor f U).support ⊆ s) :
     ∃ g : 𝕜 → 𝕜, AnalyticOnNhd 𝕜 g U ∧ (∀ u ∈ U, g u ≠ 0) ∧
       ∀ x ∈ U, AnalyticAt 𝕜 f x → f x ≠ 0 →
@@ -515,6 +517,27 @@ theorem MeromorphicOn.extract_zeros_poles_logDeriv {f : 𝕜 → 𝕜} (h₁f : 
   · exact hg₀ x hxU
   · exact (Function.FactorizedRational.analyticAt hdx.ge).differentiableAt
   · exact (hga x hxU).differentiableAt
+
+/--
+In the setting of `MeromorphicOn.extract_zeros_poles_toMeromorphicNFOn_eq`,
+the logarithmic derivative of `f` is equivalent, modulo equality on codiscrete sets,
+to `∑ y ∈ s, divisor f U y / (x - y) + logDeriv g x`,
+where `s` is any finite set containing the support of the divisor of `f`.
+
+See also `MeromorphicOn.extract_zeros_poles_logDeriv_of_analyticAt` for a version
+that claims equality at each point where `f` is analytic and does not vanish.
+-/
+theorem MeromorphicOn.extract_zeros_poles_logDeriv {f : 𝕜 → 𝕜} (h₁f : MeromorphicOn f U)
+    (h₂f : ∀ u ∈ U, meromorphicOrderAt f u ≠ ⊤) {s : Finset 𝕜}
+    (hs : (divisor f U).support ⊆ s) :
+    ∃ g : 𝕜 → 𝕜, AnalyticOnNhd 𝕜 g U ∧ (∀ u ∈ U, g u ≠ 0) ∧
+      logDeriv f =ᶠ[codiscreteWithin U]
+        fun x ↦ ∑ y ∈ s, divisor f U y / (x - y) + logDeriv g x := by
+  rcases h₁f.extract_zeros_poles_logDeriv_of_analyticAt h₂f hs with ⟨g, hga, hg₀, hfg⟩
+  refine ⟨g, hga, hg₀, ?_⟩
+  filter_upwards [h₁f.analyticAt_mem_codiscreteWithin,
+    h₁f.eventually_codiscreteWithin_apply_ne_zero h₂f, self_mem_codiscreteWithin U]
+    with x hfx hfx₀ hxU using hfg x hxU hfx hfx₀
 
 /--
 In the setting of `MeromorphicOn.extract_zeros_poles`, the function `log ‖f‖` is equivalent, modulo
