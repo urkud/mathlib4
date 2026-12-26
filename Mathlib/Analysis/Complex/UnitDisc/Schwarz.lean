@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Complex.UpperHalfPlane.Metric
 
 import Mathlib.Analysis.Complex.Schwarz
 import Mathlib.Analysis.Complex.UnitDisc.Manifold
+import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 
 /-!
 # Schwarz-Pick lemma for maps from a ball
@@ -27,7 +28,7 @@ saying that a function that is separately holomorphic must be holomorphic.
 -/
 
 open Function Set Metric
-open scoped Complex.UnitDisc ComplexConjugate MatrixGroups Topology UpperHalfPlane
+open scoped Complex.UnitDisc ComplexConjugate Manifold MatrixGroups Topology UpperHalfPlane
 
 public section
 
@@ -126,7 +127,10 @@ theorem dist_le_of_mapsTo_ball_of_mem {z w : ℂ} (hd : DifferentiableOn ℂ f (
   have hG_maps : MapsTo G (ball 0 1) (ball 0 1) := fun x _ ↦
     mem_ball_zero_iff.mpr (UnitDisc.norm_lt_one _)
   have hGd : DifferentiableOn ℂ G (ball 0 1) :=
-    (UnitDisc.mdifferentiable_sl_smul g).differentiableOn_coe_comp_ofComplex
+    mdifferentiableOn_iff_differentiableOn.mp <|
+      UnitDisc.mdifferentiable_coe.comp_mdifferentiableOn <|
+        ((contMDiff_const_smul (n := 1) g).mdifferentiable one_ne_zero).comp_mdifferentiableOn
+          UnitDisc.mdifferentiableOn_ofComplex
   have hnorm : ‖(↑(g⁻¹ • w) : ℂ)‖ = dist (z : ℂ) w / ‖(1 - conj (z : ℂ) * w : ℂ)‖ := by
     simpa [hg] using (UnitDisc.dist_sl_smul_div_norm_one_sub_conj_mul g 0 (g⁻¹ • w)).symm
   have := dist_le_div_mul_dist_of_mapsTo_ball (hd.comp hGd hG_maps)

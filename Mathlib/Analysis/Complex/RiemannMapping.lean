@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Complex.BranchLogRoot
 import Mathlib.Analysis.Complex.Hurwitz
 import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.Geometry.Manifold.MFDeriv.Basic
+import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import Mathlib.Topology.UniformSpace.Ascoli
 
 /-!
@@ -143,6 +143,27 @@ lemma exists_mapsTo_unitBall_injOn_deriv_ne_zero {U : Set ℂ} (hUo : IsOpen U)
     rw [(hasDerivAt_const _ _).fun_div (hdz.hasDerivAt.sub_const _) _ |>.deriv] <;>
       simp [*, ne_of_gt, sub_eq_zero]
 
+theorem mdifferentiable_sl_smul (a : SL(2, ℝ)) :
+    MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (a • · : UnitDisc → UnitDisc) :=
+  (contMDiff_const_smul (n := 1) a).mdifferentiable one_ne_zero
+
+/-- Postcomposition with a holomorphic self-map of the unit disc preserves holomorphy. -/
+theorem differentiableOn_coe_comp_unitDisc_comp {f : ℂ → UnitDisc} {U : Set ℂ}
+    {k : UnitDisc → UnitDisc} (hk : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) k)
+    (hf : DifferentiableOn ℂ (UnitDisc.coe ∘ f) U) :
+    DifferentiableOn ℂ (UnitDisc.coe ∘ k ∘ f) U := by
+  rw [← mdifferentiableOn_iff_differentiableOn, UnitDisc.mdifferentiableOn_coe_comp_iff] at hf ⊢
+  exact hk.comp_mdifferentiableOn hf
+
+/-- A holomorphic self-map of the unit disc, viewed as a function `ℂ → ℂ`,
+is differentiable on the unit ball. -/
+theorem differentiableOn_coe_comp_comp_ofComplex {k : UnitDisc → UnitDisc}
+    (hk : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) k) :
+    DifferentiableOn ℂ (UnitDisc.coe ∘ k ∘ UnitDisc.ofComplex) (ball 0 1) :=
+  mdifferentiableOn_iff_differentiableOn.mp <|
+    UnitDisc.mdifferentiable_coe.comp_mdifferentiableOn <|
+      hk.comp_mdifferentiableOn UnitDisc.mdifferentiableOn_ofComplex
+
 public section
 
 theorem exists_map_unitDisc_injOn_deriv_ne_zero₀ {U : Set ℂ} (hUo : IsOpen U)
@@ -163,11 +184,11 @@ theorem exists_map_unitDisc_injOn_deriv_ne_zero₀ {U : Set ℂ} (hUo : IsOpen U
       exact hdf x hx
   obtain ⟨a, ha⟩ := MulAction.exists_smul_eq SL(2, ℝ) (f x) 0
   have hafd : DifferentiableOn ℂ (UnitDisc.coe ∘ (a • f ·)) U :=
-    (UnitDisc.mdifferentiable_sl_smul a).differentiableOn_unitDisc_comp hfd
+    differentiableOn_coe_comp_unitDisc_comp (mdifferentiable_sl_smul a) hfd
   refine ⟨(a • f ·), ha, (MulAction.injective a).comp_injOn hf_inj, hafd, fun h₀ ↦ hf_deriv ?_⟩
   set h : ℂ → ℂ := UnitDisc.coe ∘ (a⁻¹ • ·) ∘ UnitDisc.ofComplex
   have hhd : DifferentiableOn ℂ h (ball 0 1) :=
-    (UnitDisc.mdifferentiable_sl_smul a⁻¹).differentiableOn_coe_comp_ofComplex
+    differentiableOn_coe_comp_comp_ofComplex (mdifferentiable_sl_smul a⁻¹)
   have hcomp : UnitDisc.coe ∘ f = h ∘ (UnitDisc.coe ∘ (a • f ·)) := by
     ext z
     simp [h]
@@ -196,7 +217,7 @@ theorem exist_map_unitDisc_injOn_norm_deriv_gt {U : Set ℂ} (hUo : IsOpen U)
   -- Send the omitted value `c` to zero, then take a branch `g` of the square root.
   obtain ⟨a, ha⟩ := MulAction.exists_smul_eq SL(2, ℝ) c 0
   have hafd : DifferentiableOn ℂ (UnitDisc.coe ∘ (a • f ·)) U :=
-    (UnitDisc.mdifferentiable_sl_smul a).differentiableOn_unitDisc_comp hdf
+    differentiableOn_coe_comp_unitDisc_comp (mdifferentiable_sl_smul a) hdf
   have haf₀ : ∀ z ∈ U, a • f z ≠ 0 := fun z hz ↦ by
     rw [← ha, (MulAction.injective a).ne_iff]
     exact hc z hz
@@ -216,7 +237,7 @@ theorem exist_map_unitDisc_injOn_norm_deriv_gt {U : Set ℂ} (hUo : IsOpen U)
   -- Postcompose with a Möbius transformation `b` to get a map that sends `x` to zero.
   obtain ⟨b, hb⟩ := MulAction.exists_smul_eq SL(2, ℝ) (g x) 0
   have hbgd : DifferentiableOn ℂ (UnitDisc.coe ∘ (b • g ·)) U :=
-    (UnitDisc.mdifferentiable_sl_smul b).differentiableOn_unitDisc_comp hgd
+    differentiableOn_coe_comp_unitDisc_comp (mdifferentiable_sl_smul b) hgd
   refine ⟨(b • g ·), hb, (MulAction.injective b).comp_injOn fun z hz w hw hzw ↦ ?_, hbgd, ?_⟩
   · apply hf_inj hz hw
     apply MulAction.injective a
@@ -224,12 +245,12 @@ theorem exist_map_unitDisc_injOn_norm_deriv_gt {U : Set ℂ} (hUo : IsOpen U)
   -- The original map factors through the new one
   -- via a non-injective self-map `k` of the unit disc.
   set k : UnitDisc → UnitDisc := fun w ↦ a⁻¹ • (b⁻¹ • w) ^ (2 : ℕ+)
-  have hk : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) k := (UnitDisc.mdifferentiable_sl_smul a⁻¹).comp <|
-    (UnitDisc.mdifferentiable_pow 2).comp (UnitDisc.mdifferentiable_sl_smul b⁻¹)
+  have hk : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) k := (mdifferentiable_sl_smul a⁻¹).comp <|
+    (UnitDisc.mdifferentiable_pow 2).comp (mdifferentiable_sl_smul b⁻¹)
   set K : ℂ → ℂ := UnitDisc.coe ∘ k ∘ UnitDisc.ofComplex
   have hKk (w : UnitDisc) : K w = k w := by simp [K]
   have hKd : DifferentiableOn ℂ K (ball 0 1) :=
-    hk.differentiableOn_coe_comp_ofComplex
+    differentiableOn_coe_comp_comp_ofComplex hk
   have hcomp : UnitDisc.coe ∘ f = K ∘ (UnitDisc.coe ∘ (b • g ·)) := by
     ext z
     simp [hKk, k, hgf]
