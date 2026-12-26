@@ -66,14 +66,6 @@ protected theorem TendstoLocallyUniformlyOn.bot : TendstoLocallyUniformlyOn F f 
 protected theorem TendstoLocallyUniformly.bot : TendstoLocallyUniformly F f ⊥ :=
   fun _ _ _ ↦ ⟨univ, by simp⟩
 
-@[simp]
-protected theorem TendstoLocallyUniformlyOn.bot : TendstoLocallyUniformlyOn F f ⊥ s :=
-  fun _ _ _ _ ↦ ⟨univ, by simp⟩
-
-@[simp]
-protected theorem TendstoLocallyUniformly.bot : TendstoLocallyUniformly F f ⊥ :=
-  fun _ _ _ ↦ ⟨univ, by simp⟩
-
 theorem tendstoLocallyUniformlyOn_univ :
     TendstoLocallyUniformlyOn F f p univ ↔ TendstoLocallyUniformly F f p := by
   simp [TendstoLocallyUniformlyOn, TendstoLocallyUniformly, nhdsWithin_univ]
@@ -173,18 +165,6 @@ theorem tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact (hs : IsComp
     tendstoLocallyUniformly_iff_tendstoUniformly_of_compactSpace, ←
     tendstoUniformlyOn_iff_tendstoUniformly_comp_coe] at h
 
-<<<<<<< HEAD
-theorem TendstoLocallyUniformlyOn.tendstoUniformlyOn {K : Set α}
-    (h : TendstoLocallyUniformlyOn F f p K) (hK : IsCompact K) :
-    TendstoUniformlyOn F f p K :=
-  tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact hK |>.mp h
-
-theorem TendstoLocallyUniformly.tendstoUniformlyOn {K : Set α} (h : TendstoLocallyUniformly F f p)
-    (hK : IsCompact K) : TendstoUniformlyOn F f p K :=
-  h.tendstoLocallyUniformlyOn.tendstoUniformlyOn hK
-
-||||||| 14131a9267b
-=======
 theorem TendstoLocallyUniformlyOn.tendstoUniformlyOn {K : Set X}
     (h : TendstoLocallyUniformlyOn F f p K) (hK : IsCompact K) :
     TendstoUniformlyOn F f p K :=
@@ -194,7 +174,6 @@ theorem TendstoLocallyUniformly.tendstoUniformlyOn {K : Set X} (h : TendstoLocal
     (hK : IsCompact K) : TendstoUniformlyOn F f p K :=
   h.tendstoLocallyUniformlyOn.tendstoUniformlyOn hK
 
->>>>>>> rouche
 /-!
 ### Composition
 -/
