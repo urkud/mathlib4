@@ -208,7 +208,7 @@ theorem UnitDisc.deriv_shift_comp_eq_zero (f : ℂ → UnitDisc) (z : ℂ) (w : 
   exact mod_cast sub_ne_zero.mpr w.sq_norm_lt_one.ne'
 
 theorem exists_map_unitDisc_injOn_deriv_ne_zero₀ {U : Set ℂ} (hUo : IsOpen U)
-    (hUc : IsSimplyConnected U) (hU : U ≠ univ) {x : ℂ} (hx : x ∈ U) :
+    (hUc : IsSimplyConnected U) (hU : U ≠ univ) (x : ℂ) :
     ∃ f : ℂ → UnitDisc, f x = 0 ∧ InjOn f U ∧ (∀ z ∈ U, deriv (UnitDisc.coe ∘ f) z ≠ 0) := by
   classical
   obtain ⟨f, hf_inj, hf_deriv⟩ :
@@ -235,7 +235,7 @@ theorem exist_map_unitDisc_injOn_norm_deriv_gt {U : Set ℂ} (hUo : IsOpen U)
     ∃ g : ℂ → UnitDisc, g x = 0 ∧ InjOn g U ∧ DifferentiableOn ℂ (UnitDisc.coe ∘ g) U ∧
       ‖deriv (UnitDisc.coe ∘ f) x‖ < ‖deriv (UnitDisc.coe ∘ g) x‖ := by
   by_cases hdf₀ : deriv (UnitDisc.coe ∘ f) x = 0
-  · rcases exists_map_unitDisc_injOn_deriv_ne_zero₀ hUo hUc hU hx with ⟨g, hg₀, hg_inj, hdg⟩
+  · rcases exists_map_unitDisc_injOn_deriv_ne_zero₀ hUo hUc hU x with ⟨g, hg₀, hg_inj, hdg⟩
     refine ⟨g, hg₀, hg_inj, fun z hz ↦ ?_, ?_⟩
     · exact (differentiableAt_of_deriv_ne_zero (hdg z hz)).differentiableWithinAt
     · simpa [hdf₀] using hdg x hx
@@ -343,18 +343,6 @@ theorem exists_bijOn_unitBall_map_eq_zero {U : Set ℂ} (hUo : IsOpen U) (hUc : 
     ∃ f : ℂ → ℂ, DifferentiableOn ℂ f U ∧ BijOn f U (ball 0 1) ∧ f x₀ = 0 := by
   set 𝔖 : Set (Set ℂ) := {K | K ⊆ U ∧ IsCompact K}
   have h𝔖K : ∀ K ∈ 𝔖, IsCompact K := fun _ ↦ And.right
-  have hcnt : (𝓤 (ℂ →ᵤ[𝔖] ℂ)).IsCountablyGenerated := by
-    have := hUo.locallyCompactSpace
-    have : SigmaCompactSpace U := sigmaCompactSpace_of_locallyCompact_secondCountable
-    set φ : CompactExhaustion U := default
-    apply UniformOnFun.isCountablyGenerated_uniformity (t := fun n ↦ (↑) '' φ n)
-    · intro n
-      exact ⟨image_val_subset, φ.isCompact n |>.image continuous_subtype_val⟩
-    · exact monotone_image.comp φ.subset
-    · rintro K ⟨hKU, hKc⟩
-      lift K to Set U using hKU
-      rw [← Subtype.isCompact_iff] at hKc
-      exact (φ.exists_superset_of_isCompact hKc).imp fun n hn ↦ by gcongr
   set F : (ℂ →ᵤ[𝔖] ℂ) → (ℂ → ℂ) := fun f ↦ UniformOnFun.toFun _ f
   have hF : ∀ {f : ℂ →ᵤ[𝔖] ℂ} {s}, TendstoLocallyUniformlyOn F (F f) (𝓝[s] f) U := by
     intro f s
@@ -370,18 +358,18 @@ theorem exists_bijOn_unitBall_map_eq_zero {U : Set ℂ} (hUo : IsOpen U) (hUc : 
       F f x₀ = 0}
   have hsd : ∀ f ∈ s, DifferentiableOn ℂ (F f) U := fun f hf ↦ hf.2.2.1
   have hs_ne : s.Nonempty := by
-    rcases exists_map_unitDisc_injOn_deriv_ne_zero₀ hUo hUc hU hx₀ with ⟨f, hf₀, hf_inj, hfd⟩
-    exact ⟨UniformOnFun.ofFun 𝔖 (f ·), fun x hx ↦ (f x).2,
+    rcases exists_map_unitDisc_injOn_deriv_ne_zero₀ hUo hUc hU x₀ with ⟨f, hf₀, hf_inj, hfd⟩
+    exact ⟨UniformOnFun.ofFun 𝔖 (f ·), fun x hx ↦ (f x).property,
       by simpa [F, InjOn] using hf_inj, fun z hz ↦
         differentiableAt_of_deriv_ne_zero (hfd z hz) |>.differentiableWithinAt,
       hfd x₀ hx₀, by simp [F, hf₀]⟩
-  have hcmpct := ArzelaAscoli.isCompact_closure_of_isClosedEmbedding h𝔖K (α := ℂ) (s := s) (F := F)
+  have hcmpct := ArzelaAscoli.isCompact_closure_of_isClosedEmbedding h𝔖K (X := ℂ) (s := s) (F := F)
     .id ?eqcont ?bdd
   case eqcont =>
     rintro K ⟨hKU, -⟩ z hz
-    refine equicontinuousAt_of_forall_norm_le (hUo.mem_nhds <| hKU hz) (fun i ↦ hsd _ i.2)
+    refine equicontinuousAt_of_forall_norm_le (hUo.mem_nhds <| hKU hz) (fun i ↦ hsd _ i.property)
       ⟨1, fun i z hz ↦ le_of_lt ?_⟩ |>.equicontinuousWithinAt _
-    simpa using i.2.1 hz
+    simpa using i.property.1 hz
   case bdd =>
     intro K hK x hx
     exact ⟨closedBall 0 1, isCompact_closedBall _ _, fun i hi ↦
@@ -460,8 +448,11 @@ theorem exists_bijOn_unitBall_map_eq_zero {U : Set ℂ} (hUo : IsOpen U) (hUc : 
   rcases exist_map_unitDisc_injOn_norm_deriv_gt hUo hUc hU hx₀ hf₀_diff (by simpa using hf₀_x₀)
     (by simpa [InjOn] using hf₀_inj) hsurj with ⟨g, hg₀, hg_inj, hdg, hg_lt⟩
   refine hf₀_max (UniformOnFun.ofFun _ (g · : ℂ → ℂ)) (subset_closure ?_) |>.not_gt hg_lt
-  refine ⟨fun z _ ↦ (g z).2, by simpa [F, InjOn] using hg_inj, hdg, ?_, by simpa [F] using hg₀⟩
+  refine ⟨fun z _ ↦ (g z).property, by simpa [F, InjOn] using hg_inj, hdg, ?_,
+    by simpa [F] using hg₀⟩
   rw [← norm_pos_iff]
   exact (norm_nonneg _).trans_lt hg_lt
+
+end
 
 end Complex
