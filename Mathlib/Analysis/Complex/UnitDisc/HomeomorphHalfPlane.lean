@@ -17,11 +17,6 @@ In this file we define `Complex.UnitDisc.homeomorphUpperHalfPlane`,
 a Möbius transformation between the unit disc and the upper half-plane,
 and use it to transfer the actions of `GL (Fin 2) ℝ`, `PGL(2, ℝ)`, and `SL(2, ℝ)`
 from the upper half-plane to the unit disc.
-
-We show that these actions are transitive.
-See `Mathlib/Analysis/Complex/UnitDisc/Manifold.lean` for a proof that `SL(2, ℝ)`
-acts by holomorphic maps.
-Note that the elements of `GL (Fin 2) ℝ` with negative determinant act by antiholomorphic maps.
 -/
 
 open scoped MatrixGroups UpperHalfPlane ComplexConjugate
