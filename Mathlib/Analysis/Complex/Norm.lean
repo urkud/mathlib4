@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.Normed.Group.Real
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Topology.Instances.Nat
 
 /-!
   # Norm on the complex numbers
@@ -292,14 +291,6 @@ theorem nnDist_self_conj (z : ℂ) : nnDist z (conj z) = 2 * Real.nnabs z.im := 
   rw [nnDist_comm, nnDist_conj_self]
 
 @[deprecated (since := "2026-11-07")] alias nndist_self_conj := nnDist_self_conj
-
-@[simp, norm_cast]
-lemma dist_ofReal_ofReal (a b : ℝ) : dist (a : ℂ) b = dist a b := by
-  simpa [dist_eq, Real.dist_eq] using norm_real (a - b)
-
-@[simp, norm_cast]
-lemma nnDist_ofReal_ofReal (a b : ℝ) : nnDist (a : ℂ) b = nnDist a b := by
-  simp [nnDist_dist, dist_ofReal_ofReal]
 
 /-! ## Cauchy sequences -/
 
