@@ -10,44 +10,39 @@ public import Mathlib.Analysis.Calculus.LogDeriv
 public import Mathlib.Analysis.Meromorphic.Divisor
 public import Mathlib.MeasureTheory.Integral.CircleIntegral
 
+import Mathlib.Analysis.Complex.ArgumentPrinciple
 import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Meromorphic.FactorizedRational
-import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Topology.MetricSpace.ProperSpace.Lemmas
 
 /-!
-# Argument principle and Rouché's theorem
+# Rouché's theorem
 
-In this file we prove the argument principle for meromorphic functions on a closed disc
-and Rouché's theorem in its symmetric form:
+In this file we prove Rouché's theorem in its symmetric form:
 if `‖f z - g z‖ < ‖f z‖ + ‖g z‖` on the boundary circle,
 then `f` and `g` have the same number of zeros (counted with multiplicities) in the closed disc.
+For meromorphic functions, the same is true
+for the number of zeros minus the number of poles.
 
 ## Main results
 
-* `Complex.circleIntegral_logDeriv_smul_eq_finsum_divisor_closedBall`,
-  `Complex.circleIntegral_logDeriv_eq_finsum_divisor_closedBall`:
-  the argument principle for a function meromorphic on a closed disc.
 * `Complex.finsum_divisor_closedBall_eq_of_norm_sub_lt`: Rouché's theorem for meromorphic functions.
 * `Complex.finsum_mem_closedBall_analyticOrderNatAt_eq_of_norm_sub_lt`: Rouché's theorem
-  for functions that are analytic an open disc and continuous on its closure.
+  for functions that are complex differentiable on an open disc and continuous on its closure.
 -/
 
 public section
 
-open Filter Function MeromorphicOn Metric
-open scoped Real Topology
+open Metric MeromorphicOn
 
 namespace Complex
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
-  {c : ℂ} {r : ℝ} {f g : ℂ → ℂ}
+variable {c : ℂ} {r : ℝ} {f g : ℂ → ℂ}
 
 /-- If two functions `f g : ℂ → ℂ` are analytic on a neighborhood of the circle `sphere c r`
-and never have opposite directions, `‖f z - g z‖ < ‖f z‖ + ‖g z‖` for all `z ∈ sphere c r`,
-then the integrals of `logDeriv f` and of `logDeriv g` over the circle are equal.
--/
+and their values never have opposite directions on this circle,
+i.e., `‖f z - g z‖ < ‖f z‖ + ‖g z‖` for all `z ∈ sphere c r`,
+then the integrals of `logDeriv f` and `logDeriv g` over the circle are equal. -/
 theorem circleIntegral_logDeriv_congr_of_norm_sub_lt (hr : 0 ≤ r)
     (hf : AnalyticOnNhd ℂ f (sphere c r)) (hg : AnalyticOnNhd ℂ g (sphere c r))
     (hfg : ∀ z ∈ sphere c r, ‖f z - g z‖ < ‖f z‖ + ‖g z‖) :
@@ -76,93 +71,11 @@ theorem circleIntegral_logDeriv_congr_of_norm_sub_lt (hr : 0 ≤ r)
     · exact hslit z hz
   · exact fun z hz ↦ differentiableAt_log (hslit z hz) |>.comp z (hfg_diff z hz)
 
-/-- *Argument principle* for meromorphic functions on a closed disc, weighted version.
-
-Let `f : ℂ → ℂ` be a function that is meromorphic on a closed disc,
-and has neither zeros nor poles on the circle.
-
-Let `g : ℂ → E` be a function that is analytic on the open ball and continuous on the closed ball.
-Then the integral of the logarithmic derivative of `f` multiplied by `g` over the circle
-is equal to `2πi` times the sum of `g z` over the zeros and poles of `f` in the closed ball,
-counted with multiplicities.
-
-See also `circleIntegral_logDeriv_eq_finsum_divisor_closedBall` for the usual argument principal,
-i.e. the case `g z = 1`. -/
-theorem circleIntegral_logDeriv_smul_eq_finsum_divisor_closedBall (hr : 0 ≤ r)
-    (hf_ball : MeromorphicOn f (closedBall c r)) (hf_sphere : AnalyticOnNhd ℂ f (sphere c r))
-    (hf₀ : ∀ z ∈ sphere c r, f z ≠ 0) {g : ℂ → E} (hg : DiffContOnCl ℂ g (ball c r)) :
-    ∮ z in C(c, r), logDeriv f z • g z =
-      (2 * π * I) • ∑ᶠ z, divisor f (closedBall c r) z • g z := by
-  set d := divisor f (closedBall c r)
-  have htop : ∀ z ∈ closedBall c r, meromorphicOrderAt f z ≠ ⊤ := by
-    intro z hz
-    rcases NormedSpace.sphere_nonempty (x := c) |>.mpr hr with ⟨w, hw⟩
-    refine hf_ball.meromorphicOrderAt_ne_top_of_isPreconnected isPreconnected_closedBall
-      (sphere_subset_closedBall hw) hz ?_
-    simp [(hf_sphere w hw).meromorphicOrderAt_eq_zero_iff.2 (hf₀ w hw)]
-  have hdfin : d.support.Finite := (divisor _ _).finiteSupport (isCompact_closedBall _ _)
-  obtain ⟨s, hs⟩ : ∃ s : Finset ℂ, d.support = s := ⟨hdfin.toFinset, by simp⟩
-  rcases hf_ball.extract_zeros_poles_logDeriv htop hs.le with ⟨fₐ, hfₐ_analytic, hfₐ_ne_zero, hf_fₐ⟩
-  have hd₀ : ∀ x ∈ sphere c r, d x = 0 := fun x hx ↦ (hf_sphere x hx).divisor_eq_zero (hf₀ x hx)
-  calc
-    ∮ z in C(c, r), logDeriv f z • g z
-      = ∮ z in C(c, r), (∑ w ∈ s, (d w / (z - w)) • g z) + (logDeriv fₐ z) • g z := by
-      refine circleIntegral.integral_congr hr fun x hx ↦ ?_
-      rw [hf_fₐ x (sphere_subset_closedBall hx) (hf_sphere x hx) (hf₀ x hx), add_smul,
-        Finset.sum_smul]
-    _ = ∑ w ∈ s, ∮ z in C(c, r), (d w / (z - w)) • g z := by
-      have Hi : ∀ z ∈ s, CircleIntegrable (fun w ↦ (d z / (w - z)) • g w) c r := by
-        intro z hz
-        refine ContinuousOn.circleIntegrable hr ?_
-        refine continuousOn_const.div (by fun_prop) (fun x hx ↦ ?_) |>.smul ?_
-        · rw [sub_ne_zero]
-          rintro rfl
-          rw [← Finset.mem_coe, ← hs, mem_support] at hz
-          exact hz <| hd₀ x hx
-        · exact hg.continuousOn_ball.mono sphere_subset_closedBall
-      rw [circleIntegral.integral_add, circleIntegral.integral_fun_sum,
-        DiffContOnCl.circleIntegral_eq_zero hr, add_zero]
-      · exact hfₐ_analytic.deriv.div hfₐ_analytic hfₐ_ne_zero
-          |>.differentiableOn.diffContOnCl_ball subset_rfl |>.smul hg
-      · exact Hi
-      · exact .fun_sum _ Hi
-      · refine hfₐ_analytic.deriv.div hfₐ_analytic hfₐ_ne_zero
-          |>.continuousOn.mono sphere_subset_closedBall |>.smul ?_ |>.circleIntegrable hr
-        exact hg.continuousOn_ball.mono sphere_subset_closedBall
-    _ = (2 * π * I) • ∑ z ∈ s, d z • g z := by
-      rw [Finset.smul_sum]
-      refine Finset.sum_congr rfl fun z hz ↦ ?_
-      have hz' : z ∈ ball c r := by
-        rw [← Finset.mem_coe, ← hs, mem_support] at hz
-        rw [← closedBall_sdiff_sphere]
-        exact ⟨d.mem_of_apply_ne_zero hz, mt (hd₀ z) hz⟩
-      simp only [div_eq_inv_mul, mul_smul, Int.cast_smul_eq_zsmul]
-      rw [DiffContOnCl.circleIntegral_sub_inv_smul _ hz']
-      · simp [mul_smul]
-      · exact hg.const_smul (d z)
-    _ = (2 * π * I) • ∑ᶠ z, d z • g z := by
-      congr 1
-      rw [finsum_eq_sum_of_support_subset]
-      rw [← hs]
-      simp +contextual [not_imp_not]
-
-/-- *Argument principle* for meromorphic functions on a closed disc.
-
-Let `f : ℂ → ℂ` be a function that is meromorphic on a closed disc,
-and has neither zeros nor poles on the circle.
-Then the integral of the logarithmic derivative of `f` over the circle
-is equal to `2πi` times the number the zeros and poles of `f` in the closed ball,
-counted with multiplicities.
-
-See also `circleIntegral_logDeriv_smul_eq_finsum_divisor_closedBall`
-for a version that counts zeros and poles with a weight `g : ℂ → E` -/
-theorem circleIntegral_logDeriv_eq_finsum_divisor_closedBall (hr : 0 ≤ r)
-    (hf_ball : MeromorphicOn f (closedBall c r)) (hf_sphere : AnalyticOnNhd ℂ f (sphere c r))
-    (hf₀ : ∀ z ∈ sphere c r, f z ≠ 0) :
-    ∮ z in C(c, r), logDeriv f z = (2 * π * I) • ∑ᶠ z, (divisor f (closedBall c r) z : ℂ) := by
-  simpa using circleIntegral_logDeriv_smul_eq_finsum_divisor_closedBall hr
-    hf_ball hf_sphere hf₀ (diffContOnCl_const (c := (1 : ℂ)))
-
+/-- **Rouché's theorem** for meromorphic functions:
+if `f` and `g` are meromorphic on a closed disc, are analytic on a neighborhood of its boundary
+circle, and satisfy `‖f z - g z‖ < ‖f z‖ + ‖g z‖` on this circle,
+then the number of zeros minus the number of poles in the closed disc,
+counted with multiplicities, is the same for `f` and `g`. -/
 theorem finsum_divisor_closedBall_eq_of_norm_sub_lt
     (hfm : MeromorphicOn f (closedBall c r)) (hgm : MeromorphicOn g (closedBall c r))
     (hfa : AnalyticOnNhd ℂ f (sphere c r)) (hga : AnalyticOnNhd ℂ g (sphere c r))
@@ -179,9 +92,9 @@ theorem finsum_divisor_closedBall_eq_of_norm_sub_lt
       ← Int.cast_finsum_of_charZero]
       using circleIntegral_logDeriv_congr_of_norm_sub_lt hr hfa hga hfg
 
-/-- **Rouché's theorem** for functions analytic on a neighborhood of a closed ball:
-if `‖f z - g z‖ < ‖f z‖ + ‖g z‖` on the boundary sphere,
-then `f` and `g` have the same number of zeros in the closed ball. -/
+/-- **Rouché's theorem** for functions analytic on a neighborhood of a closed disc:
+if `‖f z - g z‖ < ‖f z‖ + ‖g z‖` on the boundary circle,
+then `f` and `g` have the same number of zeros in the closed disc, counted with multiplicities. -/
 theorem finsum_mem_closedBall_analyticOrderNatAt_eq_of_analyticOnNhd
     (hf : AnalyticOnNhd ℂ f (closedBall c r)) (hg : AnalyticOnNhd ℂ g (closedBall c r))
     (hfg : ∀ z ∈ sphere c r, ‖f z - g z‖ < ‖f z‖ + ‖g z‖) :
@@ -193,9 +106,9 @@ theorem finsum_mem_closedBall_analyticOrderNatAt_eq_of_analyticOnNhd
   exact finsum_divisor_closedBall_eq_of_norm_sub_lt hf.meromorphicOn hg.meromorphicOn
     (hf.mono sphere_subset_closedBall) (hg.mono sphere_subset_closedBall) hfg
 
-/-- **Rouché's theorem**: if `f` and `g` are complex differentiable on an open ball,
-continuous on its closure, and `‖f z - g z‖ < ‖f z‖ + ‖g z‖` on the boundary sphere,
-then `f` and `g` have the same number of zeros in the closed ball. -/
+/-- **Rouché's theorem**: if `f` and `g` are complex differentiable on an open disc,
+continuous on its closure, and satisfy `‖f z - g z‖ < ‖f z‖ + ‖g z‖` on the boundary circle,
+then `f` and `g` have the same number of zeros in the closed disc, counted with multiplicities. -/
 theorem finsum_mem_closedBall_analyticOrderNatAt_eq_of_norm_sub_lt
     (hf : DiffContOnCl ℂ f (ball c r)) (hg : DiffContOnCl ℂ g (ball c r))
     (hfg : ∀ z ∈ sphere c r, ‖f z - g z‖ < ‖f z‖ + ‖g z‖) :
