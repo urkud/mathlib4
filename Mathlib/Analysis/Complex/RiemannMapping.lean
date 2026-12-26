@@ -12,7 +12,7 @@ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 public import Mathlib.Analysis.Complex.CoveringMap
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.Complex.Schwarz
-public import Mathlib.Analysis.Complex.UnitDisc.HomeomorphHalfPlane
+public import Mathlib.Analysis.Complex.UnitDisc.Manifold
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.RingTheory.SimpleRing.Principal
@@ -24,6 +24,7 @@ import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Complex.BranchLogRoot
 import Mathlib.Analysis.Complex.Hurwitz
 import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.Geometry.Manifold.MFDeriv.Basic
 import Mathlib.Topology.UniformSpace.Ascoli
 
 /-!
@@ -31,7 +32,7 @@ import Mathlib.Topology.UniformSpace.Ascoli
 -/
 
 open Set Metric Function Filter
-open scoped Pointwise Topology MatrixGroups Uniformity
+open scoped Manifold MatrixGroups Pointwise Topology Uniformity
 
 namespace Complex
 
@@ -142,18 +143,6 @@ lemma exists_mapsTo_unitBall_injOn_deriv_ne_zero {U : Set ℂ} (hUo : IsOpen U)
     rw [(hasDerivAt_const _ _).fun_div (hdz.hasDerivAt.sub_const _) _ |>.deriv] <;>
       simp [*, ne_of_gt, sub_eq_zero]
 
-/-- Auxiliary lemma: extend a self-map `k` of the unit disc to a function `ℂ → ℂ`.
-We state holomorphy of `k` as "`k` sends holomorphic families to holomorphic families". -/
-private theorem exists_differentiableOn_ball_comp_eq (k : UnitDisc → UnitDisc)
-    (hk : ∀ {f : ℂ → UnitDisc}, DifferentiableOn ℂ (fun z ↦ (f z : ℂ)) (ball 0 1) →
-      DifferentiableOn ℂ (fun z ↦ (k (f z) : ℂ)) (ball 0 1)) :
-    ∃ h : ℂ → ℂ, DifferentiableOn ℂ h (ball 0 1) ∧ ∀ w : UnitDisc, h w = k w := by
-  have hinv := leftInverse_invFun UnitDisc.coe_injective
-  refine ⟨fun z ↦ k (invFun UnitDisc.coe z), hk ?_, fun w ↦ congr(↑(k $(hinv w)))⟩
-  refine differentiableOn_id.congr fun z hz ↦ ?_
-  lift z to UnitDisc using by simpa using hz
-  rw [hinv, id]
-
 public section
 
 theorem exists_map_unitDisc_injOn_deriv_ne_zero₀ {U : Set ℂ} (hUo : IsOpen U)
@@ -174,13 +163,14 @@ theorem exists_map_unitDisc_injOn_deriv_ne_zero₀ {U : Set ℂ} (hUo : IsOpen U
       exact hdf x hx
   obtain ⟨a, ha⟩ := MulAction.exists_smul_eq SL(2, ℝ) (f x) 0
   have hafd : DifferentiableOn ℂ (UnitDisc.coe ∘ (a • f ·)) U :=
-    (UnitDisc.differentiableOn_sl_smul_iff a).mpr hfd
+    (UnitDisc.mdifferentiable_sl_smul a).differentiableOn_unitDisc_comp hfd
   refine ⟨(a • f ·), ha, (MulAction.injective a).comp_injOn hf_inj, hafd, fun h₀ ↦ hf_deriv ?_⟩
-  obtain ⟨h, hhd, hh⟩ := exists_differentiableOn_ball_comp_eq (fun w ↦ a⁻¹ • w)
-    ((UnitDisc.differentiableOn_sl_smul_iff a⁻¹).mpr ·)
+  set h : ℂ → ℂ := UnitDisc.coe ∘ (a⁻¹ • ·) ∘ UnitDisc.ofComplex
+  have hhd : DifferentiableOn ℂ h (ball 0 1) :=
+    (UnitDisc.mdifferentiable_sl_smul a⁻¹).differentiableOn_coe_comp_ofComplex
   have hcomp : UnitDisc.coe ∘ f = h ∘ (UnitDisc.coe ∘ (a • f ·)) := by
     ext z
-    simp [hh]
+    simp [h]
   rw [hcomp, deriv_comp _ _ (hafd.differentiableAt (hUo.mem_nhds hx)), h₀, mul_zero]
   exact hhd.differentiableAt <| isOpen_ball.mem_nhds <| by simp [UnitDisc.norm_lt_one]
 
@@ -206,7 +196,7 @@ theorem exist_map_unitDisc_injOn_norm_deriv_gt {U : Set ℂ} (hUo : IsOpen U)
   -- Send the omitted value `c` to zero, then take a branch `g` of the square root.
   obtain ⟨a, ha⟩ := MulAction.exists_smul_eq SL(2, ℝ) c 0
   have hafd : DifferentiableOn ℂ (UnitDisc.coe ∘ (a • f ·)) U :=
-    (UnitDisc.differentiableOn_sl_smul_iff a).mpr hdf
+    (UnitDisc.mdifferentiable_sl_smul a).differentiableOn_unitDisc_comp hdf
   have haf₀ : ∀ z ∈ U, a • f z ≠ 0 := fun z hz ↦ by
     rw [← ha, (MulAction.injective a).ne_iff]
     exact hc z hz
@@ -226,44 +216,47 @@ theorem exist_map_unitDisc_injOn_norm_deriv_gt {U : Set ℂ} (hUo : IsOpen U)
   -- Postcompose with a Möbius transformation `b` to get a map that sends `x` to zero.
   obtain ⟨b, hb⟩ := MulAction.exists_smul_eq SL(2, ℝ) (g x) 0
   have hbgd : DifferentiableOn ℂ (UnitDisc.coe ∘ (b • g ·)) U :=
-    (UnitDisc.differentiableOn_sl_smul_iff b).mpr hgd
+    (UnitDisc.mdifferentiable_sl_smul b).differentiableOn_unitDisc_comp hgd
   refine ⟨(b • g ·), hb, (MulAction.injective b).comp_injOn fun z hz w hw hzw ↦ ?_, hbgd, ?_⟩
   · apply hf_inj hz hw
     apply MulAction.injective a
     simp [← hgf, hzw]
   -- The original map factors through the new one
   -- via a non-injective self-map `k` of the unit disc.
-  obtain ⟨k, hkd, hk⟩ := exists_differentiableOn_ball_comp_eq
-    (fun w ↦ a⁻¹ • (b⁻¹ • w) ^ (2 : ℕ+)) fun hd ↦ by
-      refine (UnitDisc.differentiableOn_sl_smul_iff a⁻¹).mpr ?_
-      simpa using ((UnitDisc.differentiableOn_sl_smul_iff b⁻¹).mpr hd).fun_pow 2
-  have hcomp : UnitDisc.coe ∘ f = k ∘ (UnitDisc.coe ∘ (b • g ·)) := by
+  set k : UnitDisc → UnitDisc := fun w ↦ a⁻¹ • (b⁻¹ • w) ^ (2 : ℕ+)
+  have hk : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) k := (UnitDisc.mdifferentiable_sl_smul a⁻¹).comp <|
+    (UnitDisc.mdifferentiable_pow 2).comp (UnitDisc.mdifferentiable_sl_smul b⁻¹)
+  set K : ℂ → ℂ := UnitDisc.coe ∘ k ∘ UnitDisc.ofComplex
+  have hKk (w : UnitDisc) : K w = k w := by simp [K]
+  have hKd : DifferentiableOn ℂ K (ball 0 1) :=
+    hk.differentiableOn_coe_comp_ofComplex
+  have hcomp : UnitDisc.coe ∘ f = K ∘ (UnitDisc.coe ∘ (b • g ·)) := by
     ext z
-    simp [hk, hgf]
-  have hk₀ : k 0 = 0 := by simpa [hf₀, hb] using (congrFun hcomp x).symm
-  have hk_maps : MapsTo k (ball 0 1) (closedBall (k 0) 1) := by
+    simp [hKk, k, hgf]
+  have hK₀ : K 0 = 0 := by simpa [hf₀, hb] using (congrFun hcomp x).symm
+  have hK_maps : MapsTo K (ball 0 1) (closedBall (K 0) 1) := by
     intro z hz
     lift z to UnitDisc using by simpa using hz
-    simpa [hk, hk₀] using (UnitDisc.norm_lt_one _).le
-  have hk_inj : ¬InjOn k (ball 0 1) := by
+    simpa [hKk, hK₀] using (UnitDisc.norm_lt_one _).le
+  have hK_inj : ¬InjOn K (ball 0 1) := by
     intro hinj
     set p : UnitDisc := .mk (1 / 2) (by norm_num)
     have hp : b • p = b • (-p) := by
       apply UnitDisc.coe_injective
       apply hinj (by simp [UnitDisc.norm_lt_one]) (by simp [UnitDisc.norm_lt_one])
       have : p ^ (2 : ℕ+) = (-p) ^ (2 : ℕ+) := by ext; simp
-      simp [hk, this]
+      simp [hKk, k, this]
     have := congr(($(MulAction.injective b hp) : ℂ))
     norm_num [p] at this
-  have hk_deriv : ‖deriv k 0‖ < 1 := by
-    simpa using norm_deriv_lt_div_of_mapsTo_ball_of_not_injOn hkd hk_maps one_pos one_pos hk_inj
+  have hK_deriv : ‖deriv K 0‖ < 1 := by
+    simpa using norm_deriv_lt_div_of_mapsTo_ball_of_not_injOn hKd hK_maps one_pos one_pos hK_inj
   have hderiv : deriv (UnitDisc.coe ∘ f) x =
-      deriv k 0 * deriv (UnitDisc.coe ∘ (b • g ·)) x := by
+      deriv K 0 * deriv (UnitDisc.coe ∘ (b • g ·)) x := by
     rw [hcomp, deriv_comp _ _ (hbgd.differentiableAt (hUo.mem_nhds hx))]
     · simp [hb]
-    · exact hkd.differentiableAt <| isOpen_ball.mem_nhds <| by simp [UnitDisc.norm_lt_one]
+    · exact hKd.differentiableAt <| isOpen_ball.mem_nhds <| by simp [UnitDisc.norm_lt_one]
   rw [hderiv, norm_mul]
-  refine mul_lt_of_lt_one_left (norm_pos_iff.mpr fun h ↦ hdf₀ ?_) hk_deriv
+  refine mul_lt_of_lt_one_left (norm_pos_iff.mpr fun h ↦ hdf₀ ?_) hK_deriv
   rw [hderiv, h, mul_zero]
 
 theorem uniformEquicontinuousOn_of_thickening_subset_of_forall_norm_le {ι E F : Type*}
