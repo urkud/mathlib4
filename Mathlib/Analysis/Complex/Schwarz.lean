@@ -336,7 +336,7 @@ theorem norm_deriv_lt_div_of_mapsTo_ball_of_not_injOn [StrictConvexSpace ℝ E]
     (by rwa [dslope_same])
   intro z hz w hw hzw
   rw [haff hz, haff hw] at hzw
-  simpa [hne, sub_left_inj] using hzw
+  simpa [hne] using hzw
 
 /-- Equality case in the **Schwarz Lemma**: in the setup of `norm_dslope_le_div_of_mapsTo_ball`,
 if there exists a point `z₀` in the ball such that `‖dslope f c z₀‖ = R₂ / R₁`,
