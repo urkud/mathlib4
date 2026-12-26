@@ -149,53 +149,6 @@ theorem coe_gl_smul_of_det_pos {g : GL (Fin 2) ℝ} (hg : 0 < (g.det : ℝ)) (z 
   rw [I_sq]
   ring
 
-lemma det_translate_pos (z : 𝔻) :
-    0 < Matrix.det !![1 + z.re, -z.im; -z.im, 1 - z.re] := by
-  simpa [← sq_sub_sq, ← pow_two, lt_sub_iff_add_lt', normSq_apply] using z.normSq_lt_one
-
-/-- The matrix in `G(2, ℝ)` that corresponds to the Möbius transformation of the unit disc
-that sends `0` to `z` and preserves the line passing through `0` and `z`.
-
-See `coe_translate_smul` for an explicit formula for this map. -/
-def translate (z : 𝔻) : PGL(2, ℝ) :=
-  .mk <| .mkOfDetNeZero !![1 + z.re, -z.im; -z.im, 1 - z.re] (det_translate_pos z).ne'
-
-theorem coe_translate_smul (z w : 𝔻) :
-    (↑(z.translate • w) : ℂ) = (z + w) / (1 + conj ↑z * w) := by
-  conv_rhs => rw [← z.coe.re_add_im, ← mul_div_mul_left _ _ (show 2 * I ≠ 0 by simp)]
-  rw [translate, pglMk_smul, coe_gl_smul_of_det_pos]
-  · congr 1
-    · simp
-      linear_combination -2 * z.im * I_sq
-    · simp
-      linear_combination 2 * z.im * w * I_sq
-  · exact z.det_translate_pos
-
-@[simp]
-theorem translate_smul_zero (z : 𝔻) : z.translate • (0 : 𝔻) = z := by
-  ext
-  simp [coe_translate_smul]
-
-theorem injective_translate : translate.Injective := by
-  intro z w h
-  simpa using congr($h • (0 : 𝔻))
-
-@[simp]
-theorem translate_inj {z w : 𝔻} : z.translate = w.translate ↔ z = w := injective_translate.eq_iff
-
-@[simp] -- TODO: which side should be the `simp` normal form?
-theorem translate_neg (z : 𝔻) : (-z).translate = z.translate⁻¹ := by
-  simp only [translate, ← map_inv, MonoidHom.eq_iff, inv_inv, Matrix.ProjGenLinGroup.ker_mk,
-    Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar,
-    Units.val_mul, Matrix.GeneralLinearGroup.val_mkOfDetNeZero]
-  use Units.mk0 _ z.det_translate_pos.ne'
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp <;> ring
-
-@[simp]
-theorem translate_zero : translate 0 = 1 := by
-  simp [translate, ← Matrix.one_fin_two]
-
 end UnitDisc
 
 end Complex
