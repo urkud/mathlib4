@@ -7,36 +7,26 @@ module
 
 public import Mathlib.Analysis.Complex.UnitDisc.Basic
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Topology
-public import Mathlib.Analysis.Complex.UpperHalfPlane.FixedPoints
-public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
-public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.FinTwo
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+
+import Mathlib.Analysis.Complex.UpperHalfPlane.FixedPoints
 
 /-!
+# The unit disc and the upper half-plane
+
+In this file we define `Complex.UnitDisc.homeomorphUpperHalfPlane`,
+a Möbius transformation between the unit disc and the upper half-plane,
+and use it to transfer the actions of `GL (Fin 2) ℝ`, `PGL(2, ℝ)`, and `SL(2, ℝ)`
+from the upper half-plane to the unit disc.
+
+We show that these actions are transitive.
+See `Mathlib/Analysis/Complex/UnitDisc/Manifold.lean` for a proof that `SL(2, ℝ)`
+acts by holomorphic maps.
+Note that the elements of `GL (Fin 2) ℝ` with negative determinant act by antiholomorphic maps.
 -/
 
 open scoped MatrixGroups UpperHalfPlane ComplexConjugate
 
 public noncomputable section
-
-@[simp]
-theorem Circle.re_coe_eq_one {z : Circle} : (z : ℂ).re = 1 ↔ z = 1 := by
-  refine ⟨fun h ↦ Circle.ext <| Complex.ext h ?_, fun h ↦ by simp [h]⟩
-  simpa [h, Complex.normSq_apply] using z.normSq_coe
-
-namespace UpperHalfPlane
-
-theorem norm_sub_I_lt_norm_add_I (z : ℍ) :
-    ‖(z - I : ℂ)‖ < ‖(z + I : ℂ)‖ := by
-  suffices √(z.re ^ 2 + (z.im - 1) ^ 2) < √(z.re ^ 2 + (z.im + 1) ^ 2) by
-    simpa [Complex.norm_eq_sqrt_sq_add_sq]
-  gcongr √(_ + ?_)
-  linear_combination 4 * z.im_pos
-
-theorem coe_add_I_ne_zero (z : ℍ) : (z + .I : ℂ) ≠ 0 := by
-  simpa using (norm_nonneg _).trans_lt z.norm_sub_I_lt_norm_add_I
-
-end UpperHalfPlane
 
 namespace Complex
 
@@ -59,8 +49,8 @@ def homeomorphUpperHalfPlane : 𝔻 ≃ₜ ℍ where
     · simp [sub_eq_zero, z.coe_ne_one.symm]
   invFun z := .mk ((z - I) / (z + I)) <| by
     rw [norm_div, div_lt_one₀]
-    · exact z.norm_sub_I_lt_norm_add_I
-    · simp [z.coe_add_I_ne_zero]
+    · simpa using z.norm_sub_lt_norm_sub_conj .I
+    · simpa using (z + .I).ne_zero
   left_inv z := by
     ext
     have : 1 - (z : ℂ) ≠ 0 := by simp [sub_eq_zero, z.coe_ne_one.symm]
@@ -68,7 +58,7 @@ def homeomorphUpperHalfPlane : 𝔻 ≃ₜ ℍ where
   right_inv z := by
     ext
     have : (z + I : ℂ) ≠ 0 := by
-      simpa using (norm_nonneg _).trans_lt z.norm_sub_I_lt_norm_add_I
+      simpa using (norm_nonneg _).trans_lt (z.norm_sub_lt_norm_sub_conj .I)
     simp [field]
   continuous_toFun := by
     simp only [UpperHalfPlane.isEmbedding_coe.continuous_iff, Function.comp_def]
@@ -76,7 +66,8 @@ def homeomorphUpperHalfPlane : 𝔻 ≃ₜ ℍ where
     simp [sub_eq_zero, (coe_ne_one _).symm]
   continuous_invFun := by
     simp only [isEmbedding_coe.continuous_iff, Function.comp_def, coe_mk]
-    fun_prop (disch := exact UpperHalfPlane.coe_add_I_ne_zero)
+    have (z : ℍ) : (z : ℂ) + .I ≠ 0 := (z + .I).ne_zero
+    fun_prop
 
 theorem coe_homeomorphUpperHalfPlane_apply (z : 𝔻) :
     (homeomorphUpperHalfPlane z : ℂ) = I * (1 + z) / (1 - z) := by
@@ -122,6 +113,19 @@ instance : MulAction.IsPretransitive (GL (Fin 2) ℝ) 𝔻 where
 instance : MulAction.IsPretransitive PGL(2, ℝ) 𝔻 where
   exists_smul_eq x y :=
     MulAction.exists_smul_eq PGL(2, ℝ) (homeomorphUpperHalfPlane x)
+      (homeomorphUpperHalfPlane y) |>.imp fun c hc ↦ by simp [Equiv.smul_def, hc]
+
+instance : MulAction SL(2, ℝ) 𝔻 :=
+  homeomorphUpperHalfPlane.toEquiv.mulAction _
+
+theorem homeomorphUpperHalfPlane_sl_smul (g : SL(2, ℝ)) (z : 𝔻) :
+    homeomorphUpperHalfPlane (g • z) = g • homeomorphUpperHalfPlane z := by
+  simp [Equiv.smul_def]
+
+/-- `SL(2, ℝ)` acts transitively on the unit disc. -/
+instance : MulAction.IsPretransitive SL(2, ℝ) 𝔻 where
+  exists_smul_eq x y :=
+    MulAction.exists_smul_eq SL(2, ℝ) (homeomorphUpperHalfPlane x)
       (homeomorphUpperHalfPlane y) |>.imp fun c hc ↦ by simp [Equiv.smul_def, hc]
 
 instance : FaithfulSMul PGL(2, ℝ) 𝔻 where
