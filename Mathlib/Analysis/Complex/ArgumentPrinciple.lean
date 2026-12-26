@@ -80,7 +80,7 @@ theorem circleIntegral_logDeriv_smul_eq_finsum_divisor_closedBall_of_meromorphic
   have hd₀ : ∀ x ∈ sphere c r, d x = 0 := fun x hx ↦ by
     simp [d, hf.divisor_apply (sphere_subset_closedBall hx), hf₀ x hx]
   rcases hr.eq_or_lt with rfl | hr_pos
-  · have hd : ∀ z, d z = 0 := fun z ↦ by
+  · have hd (z) : d z = 0 := by
       by_cases hz : z ∈ closedBall c 0
       · exact hd₀ z (by simpa using hz)
       · exact d.apply_eq_zero_of_notMem hz
@@ -98,12 +98,9 @@ theorem circleIntegral_logDeriv_smul_eq_finsum_divisor_closedBall_of_meromorphic
     ∮ z in C(c, r), logDeriv f z • g z
       = ∮ z in C(c, r), (∑ w ∈ s, (d w / (z - w)) • g z) + (logDeriv fₐ z) • g z := by
       refine circleIntegral.circleIntegral_congr_codiscreteWithin ?_ hr_pos.ne'
-      rw [abs_of_pos hr_pos, eventuallyEq_codiscreteWithin_iff_forall_eventually_nhdsNE]
-      intro x hx
-      have hfx := hf x (sphere_subset_closedBall hx)
-      filter_upwards [hfx.eventually_analyticAt, (meromorphicOrderAt_ne_top_iff_eventually_ne_zero
-        hfx).1 (htop x (sphere_subset_closedBall hx))] with y hya hy₀ hy
-      rw [hf_fₐ y (sphere_subset_closedBall hy) hya hy₀, add_smul, Finset.sum_smul]
+      rw [abs_of_pos hr_pos]
+      filter_upwards [hf_fₐ.filter_mono (codiscreteWithin_mono sphere_subset_closedBall)] with x hx
+      rw [hx, add_smul, Finset.sum_smul]
     _ = ∑ w ∈ s, ∮ z in C(c, r), (d w / (z - w)) • g z := by
       have Hi : ∀ z ∈ s, CircleIntegrable (fun w ↦ (d z / (w - z)) • g w) c r := by
         intro z hz
