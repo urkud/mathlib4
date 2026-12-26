@@ -594,7 +594,7 @@ theorem circleIntegral_div_sub_of_differentiable_on_off_countable {R : ℝ} {c w
   simpa only [smul_eq_mul, div_eq_inv_mul] using
     circleIntegral_sub_inv_smul_of_differentiable_on_off_countable hs hw hc hd
 
-theorem _root_.DiffContOnCl.circleIntegral_div_sub_of_diffContOnCl {R : ℝ} {c w : ℂ} {f : ℂ → ℂ}
+theorem _root_.DiffContOnCl.circleIntegral_div_sub {R : ℝ} {c w : ℂ} {f : ℂ → ℂ}
     (hd : DiffContOnCl ℂ f (ball c R)) (hw : w ∈ ball c R) :
     (∮ z in C(c, R), f z / (z - w)) = 2 * π * I * f w := by
   simpa only [smul_eq_mul, div_eq_inv_mul] using hd.circleIntegral_sub_inv_smul hw
