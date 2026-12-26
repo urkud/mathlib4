@@ -473,7 +473,8 @@ theorem mvfderivWithin_eq_zero_iff_derivWithin_comp_ofComplex :
 theorem mvfderiv_eq_zero_iff_deriv_comp_ofComplex :
     mvfderiv 𝓘(ℂ) f z = 0 ↔ deriv (f ∘ ofComplex) z = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ ContinuousLinearMap.ext fun v ↦ ?_⟩
-  · simpa [h] using (mvfderiv_apply_eq_smul_deriv_comp_ofComplex (f := f) ((fromTangentSpace z).symm 1)).symm
+  · simpa [h] using (mvfderiv_apply_eq_smul_deriv_comp_ofComplex (f := f)
+      ((fromTangentSpace z).symm 1)).symm
   · simp [mvfderiv_apply_eq_smul_deriv_comp_ofComplex, h]
 
 end Deriv
