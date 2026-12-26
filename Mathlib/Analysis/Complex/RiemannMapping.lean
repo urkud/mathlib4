@@ -18,6 +18,11 @@ public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.Topology.Homotopy.Lifting
 
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Complex.BranchLogRoot
+import Mathlib.Analysis.Complex.Hurwitz
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Topology.UniformSpace.Ascoli
 
@@ -28,334 +33,43 @@ import Mathlib.Topology.UniformSpace.Ascoli
 open Set Metric Function Filter
 open scoped Pointwise Topology ComplexConjugate Real BigOperators Uniformity
 
-public section
-
 namespace Complex
 
-theorem _root_.AnalyticOnNhd.exists_finset_eq_prod_smul_nonzero
-    {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
-    [NormedAddCommGroup E] [NormedSpace 𝕜 E] {f : 𝕜 → E} {s : Set 𝕜}
-    (hfs : AnalyticOnNhd 𝕜 f s) (hs_comp : IsCompact s) (hs_conn : IsPreconnected s)
-    (hf₀ : ¬EqOn f 0 s) :
-    ∃ (t : Finset 𝕜), (∀ x, x ∈ t ↔ x ∈ s ∧ f x = 0) ∧
-      ∃ (g : 𝕜 → E), AnalyticOnNhd 𝕜 g s ∧
-        (f = fun z ↦ (∏ x ∈ t, (z - x) ^ analyticOrderNatAt f x) • g z) ∧
-        (∀ z ∈ s, g z ≠ 0) := by
-  have hf_top : ∀ {f : 𝕜 → E}, AnalyticOnNhd 𝕜 f s → ¬EqOn f 0 s → ∀ x ∈ s,
-      analyticOrderAt f x ≠ ⊤ := by
-    intro f hfs hf₀ x hx hfx
-    rw [analyticOrderAt_eq_top] at hfx
-    exact hf₀ <| hfs.eqOn_zero_of_preconnected_of_eventuallyEq_zero hs_conn hx hfx
-  obtain ⟨t, hts⟩ : ∃ t : Finset 𝕜, ∀ x, x ∈ t ↔ x ∈ s ∧ f x = 0 := by
-    use hs_comp.finite_sdiff_of_mem_codiscreteWithin
-      hfs.codiscreteWithin_setOfPred_analyticOrderAt_eq_zero_or_top |>.toFinset
-    simp only [Finite.mem_toFinset, Set.mem_sdiff, mem_ofPred_eq, not_or, analyticOrderAt_eq_zero,
-      and_congr_right_iff]
-    push Not
-    intro x hx
-    simp [hfs _ hx, hf_top hfs hf₀ x hx]
-  use t, hts
-  induction t using Finset.cons_induction generalizing f with
-  | empty =>
-    use f, hfs
-    simpa using hts
-  | cons a t hat iht =>
-    simp only [Finset.mem_cons] at hts
-    have has : a ∈ s := (hts a).mp (.inl rfl) |>.1
-    -- TODO: upgrade `AnalyticAt.analyticOrderAt_ne_top`
-    obtain ⟨g, hga, hg₀, hfg⟩ : ∃ g, AnalyticOnNhd 𝕜 g s ∧ g a ≠ 0 ∧
-        f = fun z ↦ (z - a) ^ analyticOrderNatAt f a • g z := by
-      classical
-      rcases hfs a has |>.analyticOrderAt_ne_top |>.mp
-        (hf_top hfs hf₀ a has) with ⟨g, hga, hg₀, hfg⟩
-      set g' := update (fun z ↦ (z - a) ^ (-analyticOrderNatAt f a : ℤ) • f z) a (g a)
-      have hgg' : g =ᶠ[𝓝 a] g' := by
-        refine hfg.mono fun z hz ↦ ?_
-        rcases eq_or_ne z a with rfl | hza
-        · simp [g']
-        · simp [g', hza, hz, sub_eq_zero]
-      refine ⟨g', ?_, ?_, ?_⟩
-      · intro z hz
-        rcases eq_or_ne z a with rfl | hza
-        · exact hga.congr hgg'
-        · have : g' =ᶠ[𝓝 z] fun z ↦ (z - a) ^ (-analyticOrderNatAt f a : ℤ) • f z :=
-            eventually_ne_nhds hza |>.mono fun w hw ↦ by simp [g', hw]
-          rw [analyticAt_congr this]
-          refine .smul (.zpow ?_ (by rwa [sub_ne_zero])) (hfs z hz)
-          fun_prop
-      · simp [g', hg₀]
-      · ext z
-        rcases eq_or_ne z a with rfl | hza
-        · simpa [g'] using hfg.self_of_nhds
-        · simp [g', hza, sub_eq_zero]
-    have hgt : ∀ z, z ∈ t ↔ z ∈ s ∧ g z = 0 := by
-      rw [hfg] at hts
-      intro z
-      rcases eq_or_ne z a with rfl | hza
-      · simp [hg₀, hat]
-      · simpa [hza, sub_eq_zero] using hts z
-    have hgs₀ : ¬EqOn g 0 s := by
-      intro hgs₀
-      exact hg₀ <| hgs₀ has
-    rcases iht hga hgs₀ hgt with ⟨g', hg's, hgg', hg'₀⟩
-    use g', hg's, ?_, hg'₀
-    ext z
-    rw [congrFun hfg, congrFun hgg', Finset.prod_cons, mul_smul]
-    congr 2
-    refine Finset.prod_congr rfl fun x hx ↦ ?_
-    congr 1
-    -- TODO: avoid unfolding `analyticOrderNatAt` by adding lemmas
-    conv_rhs => rw [hfg, analyticOrderNatAt]
-    rw [← Pi.smul_def', analyticOrderAt_smul]
-    · suffices analyticOrderAt (fun z ↦ (z - a) ^ analyticOrderNatAt f a) x = 0 by
-        rw [this]; simp [analyticOrderNatAt]
-      rw [analyticOrderAt_eq_zero]
-      right
-      simp [sub_eq_zero, ne_of_mem_of_not_mem hx hat]
-    · fun_prop
-    · exact hga _ <| ((hts _).mp <| .inr hx).1
+/-- Proof of the Riemann Mapping Theorem, step 1.
 
--- TODO: replace `AnalyticOnNhd` with `AnalyticOn`?
-theorem circleIntegral_logDeriv_eq_finsum_analyticOrderNatAdd {f : ℂ → ℂ} {c : ℂ} {R : ℝ}
-    (hf : AnalyticOnNhd ℂ f (closedBall c R)) (hf₀ : ∀ z ∈ sphere c R, f z ≠ 0) (hR : 0 ≤ R) :
-    ∮ z in C(c, R), logDeriv f z = (2 * π * I) * ∑ᶠ z ∈ ball c R, analyticOrderNatAt f z := by
-  rcases hf.exists_finset_eq_prod_smul_nonzero (isCompact_closedBall _ _) isPreconnected_closedBall
-    (fun hf₀' ↦ ((NormedSpace.sphere_nonempty (x := c)).mpr hR).elim fun x hx ↦
-      hf₀ x hx <| hf₀' <| sphere_subset_closedBall hx)
-    with ⟨t, htR, g, hgR, hfg, hg₀⟩
-  have hne : ∀ z ∈ sphere c R, ∀ w ∈ t, z - w ≠ 0 := by
-    intro z hz w hw
-    rw [sub_ne_zero]
-    rintro rfl
-    rw [htR] at hw
-    exact hf₀ _ hz hw.2
-  have ht_sub : ↑t ⊆ ball c R := by
-    intro w hw
-    rw [Finset.mem_coe, htR, ← sphere_union_ball, mem_union] at hw
-    exact hw.1.resolve_left fun hw' ↦ hf₀ w hw' hw.2
-  have hleft : EqOn (logDeriv f)
-      (fun z ↦ (∑ w ∈ t, analyticOrderNatAt f w / (z - w)) + logDeriv g z) (sphere c R) := by
-    intro z hz
-    conv_lhs => rw [hfg]
-    simp only [smul_eq_mul]
-    rw [logDeriv_fun_mul, logDeriv_fun_prod]
-    · congr 1
-      refine Finset.sum_congr rfl fun w hw ↦ ?_
-      rw [logDeriv_fun_pow (by fun_prop), logDeriv, Pi.div_apply, deriv_sub_const, deriv_id'']
-      simp [div_eq_mul_inv]
-    · intro w hw
-      apply pow_ne_zero
-      exact hne z hz w hw
-    · intros
-      fun_prop
-    · rw [Finset.prod_ne_zero_iff]
-      exact fun w hw ↦ pow_ne_zero _ (hne z hz w hw)
-    · exact hg₀ z (sphere_subset_closedBall hz)
-    · fun_prop
-    · exact hgR _ (sphere_subset_closedBall hz) |>.differentiableAt
-  rw [finsum_mem_eq_sum_of_subset (t := t), circleIntegral.integral_congr hR hleft]
-  · have hdg : AnalyticOnNhd ℂ (logDeriv g) (closedBall c R) :=
-      hgR.deriv.div hgR hg₀
-    have hi : ∀ w ∈ t, CircleIntegrable (fun z ↦ analyticOrderNatAt f w / (z - w)) c R := by
-      intro w hw
-      simp only [div_eq_mul_inv]
-      refine .const_mul (circleIntegrable_sub_inv_iff.mpr <| .inr fun hw' ↦ ?_) _
-      rw [abs_of_nonneg hR] at hw'
-      exact hne w hw' w hw (sub_self _)
-    rw [circleIntegral.integral_add, circleIntegral.integral_fun_sum,
-      DiffContOnCl.circleIntegral_eq_zero hR, add_zero, Nat.cast_sum, Finset.mul_sum]
-    · refine Finset.sum_congr rfl fun w hw ↦ ?_
-      rw [circleIntegral_div_sub_of_differentiable_on_off_countable countable_empty]
-      · exact ht_sub hw
-      · fun_prop
-      · intros; fun_prop
-    · exact hdg.differentiableOn.diffContOnCl_ball subset_rfl
-    · exact hi
-    · exact .fun_sum _ hi
-    · exact hdg.continuousOn.mono sphere_subset_closedBall |>.circleIntegrable hR
-  · rintro z ⟨hzc, hz⟩
-    rw [mem_support, analyticOrderNatAt, ne_eq, ENat.toNat_eq_zero, not_or,
-      analyticOrderAt_eq_zero, not_or, not_not, ne_eq, not_not] at hz
-    replace hz := hz.1.2
-    rw [hfg, smul_eq_zero, Finset.prod_eq_zero_iff] at hz
-    rcases hz.resolve_right (hg₀ z <| ball_subset_closedBall hzc) with ⟨w, hwt, hzw⟩
-    obtain rfl : z = w := by simpa [sub_eq_zero] using eq_zero_of_pow_eq_zero hzw
-    rwa [Finset.mem_coe]
-  · exact ht_sub
+If `U` is an open simply connected subset of `ℂ` that is not the whole `ℂ`,
+then there exists a function `f : ℂ → ℂ` such that
 
-theorem eqOn_zero_or_forall_ne_zero_of_tendstoLocallyUniformlyOn {ι : Type*} {U : Set ℂ}
-    {l : Filter ι} [l.NeBot] [l.IsCountablyGenerated] {F : ι → ℂ → ℂ} {f : ℂ → ℂ}
-    (hUo : IsOpen U) (hUc : IsPreconnected U) (hF : ∀ᶠ i in l, ∀ x ∈ U, F i x ≠ 0)
-    (hFd : ∀ᶠ i in l, DifferentiableOn ℂ (F i) U) (hf : TendstoLocallyUniformlyOn F f l U) :
-    EqOn f 0 U ∨ ∀ x ∈ U, f x ≠ 0 := by
-  have hfd : DifferentiableOn ℂ f U := hf.differentiableOn hFd hUo
-  rw [or_iff_not_imp_left]
-  intro hf₀ c hc hfc
-  rcases hfd.analyticAt (hUo.mem_nhds hc) |>.eventually_eq_zero_or_eventually_ne_zero
-    with hfc₀ | hfc₀
-  · exact hf₀ <| hfd.analyticOnNhd hUo |>.eqOn_zero_of_preconnected_of_eventuallyEq_zero hUc hc hfc₀
-  · obtain ⟨R, hR₀, hRU, hfR⟩ : ∃ R > 0, closedBall c R ⊆ U ∧ ∀ w ∈ sphere c R, f w ≠ 0 := by
-      rw [eventually_nhdsWithin_iff] at hfc₀
-      rcases Metric.nhds_basis_closedBall.eventually_iff.mp (hfc₀.and <| hUo.eventually_mem hc)
-        with ⟨R, hR₀, hR⟩
-      refine ⟨R, hR₀, fun w hw ↦ (hR hw).2, fun w hw ↦ (hR <| sphere_subset_closedBall hw).1 ?_⟩
-      exact ne_of_mem_sphere hw hR₀.ne'
-    have hRU' : sphere c R ⊆ U := sphere_subset_closedBall.trans hRU
-    have hlogDeriv : TendstoUniformlyOn (fun i ↦ logDeriv (F i)) (logDeriv f) l (sphere c R) := by
-      simp only [logDeriv]
-      have := (hf.deriv hFd hUo).mono hRU'
-      rw [← tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact
-        (isCompact_sphere c R)]
-      refine this.fun_div₀ (hf.mono hRU') ?_ ?_ ?_
-      · exact hfd.analyticOnNhd hUo |>.deriv |>.continuousOn |>.mono hRU'
-      · exact hfd.continuousOn.mono hRU'
-      · exact hfR
-    have hcirc : Tendsto (fun i ↦ ∮ z in C(c, R), logDeriv (F i) z) l
-        (𝓝 (∮ z in C(c, R), logDeriv f z)) := by
-      apply hlogDeriv.tendsto_circleIntegral_of_continuousOn hR₀.le
-      filter_upwards [hF, hFd] with i hi₀ hiD
-      refine .div ?_ (hiD.continuousOn.mono hRU') ?_
-      · exact hiD.analyticOnNhd hUo |>.deriv |>.continuousOn |>.mono hRU'
-      · exact fun x hx ↦ hi₀ x (hRU' hx)
-    have H₀ : ∀ᶠ i in l, ∮ (z : ℂ) in C(c, R), logDeriv (F i) z = 0 := by
-      filter_upwards [hF, hFd] with i hi hid
-      apply DiffContOnCl.circleIntegral_eq_zero hR₀.le
-      exact (hid.deriv hUo).div hid hi |>.diffContOnCl_ball hRU
-    have := hcirc.congr' H₀
-    rw [tendsto_const_nhds_iff, eq_comm,
-      circleIntegral_logDeriv_eq_finsum_analyticOrderNatAdd, mul_eq_zero] at this
-    · replace this := this.resolve_left (by simp)
-      norm_cast at this
-      refine ne_of_gt ?_ this
-      apply finsum_cond_pos
-      · simp
-      · use c
-        suffices ∃ᶠ (x : ℂ) in 𝓝 c, f x ≠ 0 by
-          simpa [pos_iff_ne_zero, analyticOrderNatAt, analyticOrderAt_eq_zero, hfc,
-            analyticOrderAt_eq_top, hfd.analyticAt (hUo.mem_nhds hc), hR₀]
-        rw [eventually_nhdsWithin_iff] at hfc₀
-        refine Frequently.mp ?_ hfc₀
-        rw [frequently_iff_neBot, ofPred_mem_eq, ← nhdsWithin]
-        infer_instance
-      · have := (isCompact_closedBall c R).finite_sdiff_of_mem_codiscreteWithin <|
-          (hfd.analyticOnNhd hUo).mono hRU
-            |>.codiscreteWithin_setOfPred_analyticOrderAt_eq_zero_or_top
-        refine this.subset ?_
-        simp +contextual [subset_def, analyticOrderNatAt, le_of_lt]
-    · exact hfd.analyticOnNhd hUo |>.mono hRU
-    · exact hfR
-    · exact hR₀.le
+* `f` is injective;
+* the image `f '' U` isn't dense in `ℂ`;
+* `f` is complex differentiable on `U` with nonzero derivative.
 
-theorem eqOn_const_or_injOn_of_tendstoLocallyUniformlyOn {ι : Type*} {U : Set ℂ}
-    {l : Filter ι} [l.NeBot] [l.IsCountablyGenerated] {F : ι → ℂ → ℂ} {f : ℂ → ℂ}
-    (hUo : IsOpen U) (hUc : IsPreconnected U) (hF : ∀ᶠ i in l, InjOn (F i) U)
-    (hFd : ∀ᶠ i in l, DifferentiableOn ℂ (F i) U) (hf : TendstoLocallyUniformlyOn F f l U) :
-    (∃ C, ∀ x ∈ U, f x = C) ∨ InjOn f U := by
-  rw [or_iff_not_imp_left]
-  intro hfU x hx y hy hxy
-  by_contra! hne
-  obtain ⟨r, hr₀, hrU, hry⟩ : ∃ r > 0, ball x r ⊆ U ∧ y ∉ ball x r := by
-    simp_rw [← subset_compl_singleton_iff, ← subset_inter_iff, ← Metric.mem_nhds_iff]
-    simp [hUo.mem_nhds hx, hne]
-  have hf_sub : TendstoLocallyUniformlyOn (fun i z ↦ F i z - F i y) (f · - f y) l (ball x r) := by
-    refine (hf.mono hrU).fun_sub <|
-      (Tendsto.tendstoUniformly_const ?_).tendstoUniformlyOn.tendstoLocallyUniformlyOn
-    exact hf.tendsto_at hy
-  refine eqOn_zero_or_forall_ne_zero_of_tendstoLocallyUniformlyOn isOpen_ball isPreconnected_ball
-    (hF.mono fun i hi z hz ↦ ?_) ?_ hf_sub |>.resolve_left ?_ x (by simpa) (by rwa [sub_eq_zero])
-  · rw [sub_ne_zero, hi.ne_iff (hrU hz) hy]
-    exact ne_of_mem_of_not_mem hz hry
-  · exact hFd.mono fun i hi ↦ hi.mono hrU |>.sub_const _
-  · intro heq
-    refine hfU ⟨f y, ?_⟩
-    refine hf.differentiableOn hFd hUo |>.analyticOnNhd hUo
-      |>.eqOn_of_preconnected_of_eventuallyEq analyticOnNhd_const hUc hx ?_
-    exact heq.eventuallyEq_of_mem (ball_mem_nhds _ hr₀) |>.mono fun z hz ↦ sub_eq_zero.mp hz
-
-theorem exists_branch_log {X : Type*} [TopologicalSpace X] [LocallyPathConnectedSpace X] {U : Set X}
-    (hUc : IsSimplyConnected U) (hUo : IsOpen U)
-    {g : X → ℂ} (hgc : ContinuousOn g U) (hU₀ : 0 ∉ g '' U) :
-    ∃ f : X → ℂ, ContinuousOn f U ∧ EqOn (exp ∘ f) g U := by
-  classical
-  have := hUc.simplyConnectedSpace
-  have := hUo.locallyPathConnectedSpace
-  rcases hUc.nonempty with ⟨x₀, hx₀U⟩
-  have hx₀ : g x₀ ≠ 0 := ne_of_mem_of_not_mem (mem_image_of_mem g hx₀U) hU₀
-  lift x₀ to U using hx₀U
-  rcases isCoveringMapOn_exp.existsUnique_continuousMap_lifts
-    ⟨U.domRestrict g, continuousOn_iff_continuous_domRestrict.mp hgc⟩ (exp_log hx₀)
-    (fun x ↦ ne_of_mem_of_not_mem (mem_image_of_mem g x.2) hU₀) with ⟨f, ⟨-, hf⟩, -⟩
-  obtain ⟨g, hg⟩ : ∃ g : X → ℂ, ∀ z : U, g z = f z :=
-    ⟨fun z ↦ if hz : z ∈ U then f ⟨z, hz⟩ else 0, by simp⟩
-  refine ⟨g, ?hg_cont, ?hg_inv⟩
-  case hg_cont =>
-    rw [continuousOn_iff_continuous_domRestrict]
-    convert map_continuous f
-    ext z
-    exact hg z
-  case hg_inv =>
-    intro x hx
-    lift x to U using hx
-    simpa [hg] using congr($hf x)
-
-theorem exists_branch_nthRoot {X : Type*} [TopologicalSpace X] [LocallyPathConnectedSpace X]
-    {U : Set X} (hUc : IsSimplyConnected U) (hUo : IsOpen U) {g : X → ℂ} (hgc : ContinuousOn g U)
-    (hU₀ : 0 ∉ g '' U) {n : ℕ} (hn : n ≠ 0) :
-    ∃ f : X → ℂ, ContinuousOn f U ∧ ∀ x, f x ^ n = g x := by
-  classical
-  rcases exists_branch_log hUc hUo hgc hU₀ with ⟨f, hfc, hf⟩
-  refine ⟨U.piecewise (exp <| f · / n) (g · ^ (1 / n : ℂ)), ?_, fun z ↦ ?_⟩
-  · rw [continuousOn_iff_continuous_domRestrict, domRestrict_piecewise,
-      ← continuousOn_iff_continuous_domRestrict]
-    fun_prop
-  · by_cases hz : z ∈ U
-    · simp [hz, ← exp_nat_mul, mul_div_cancel₀ (b := ↑n) (f z) (mod_cast hn), ← hf hz,
-        Function.comp_apply]
-    · simp [hz, ← cpow_mul_nat, hn]
-
-namespace UnitDisc
-
-protected theorem exists_branch_nthRoot {X : Type*} [TopologicalSpace X]
-    [LocallyPathConnectedSpace X]
-    {U : Set X} (hUc : IsSimplyConnected U) (hUo : IsOpen U) {g : X → UnitDisc}
-    (hgc : ContinuousOn g U) (hU₀ : 0 ∉ g '' U) (n : ℕ+) :
-    ∃ f : X → UnitDisc, ContinuousOn f U ∧ ∀ x, f x ^ n = g x := by
-  rcases exists_branch_nthRoot hUc hUo
-    (continuous_coe.comp_continuousOn hgc)
-    (by simpa using hU₀) n.ne_zero with ⟨f, hfc, hf⟩
-  suffices ∀ x, ‖f x‖ < 1 by
-    lift f to X → 𝔻 using this
-    refine ⟨f, isEmbedding_coe.continuousOn_iff.mpr hfc, fun x ↦ ?_⟩
-    simpa only [← coe_pow, Function.comp_apply, coe_inj] using hf x
-  intro x
-  rw [← pow_lt_one_iff_of_nonneg (norm_nonneg _) n.ne_zero, ← norm_pow, hf]
-  exact (g x).norm_lt_one
-
-@[fun_prop]
-theorem continuous_shift (z : 𝔻) : Continuous z.shift := by
-  simp only [isEmbedding_coe.continuous_iff, Function.comp_def, coe_shift]
-  exact .div (by fun_prop) (by fun_prop) fun _ ↦ shift_den_ne_zero _ _
-
-end UnitDisc
-
-theorem exists_mapsTo_unitBall_injOn_deriv_ne_zero {U : Set ℂ} (hUo : IsOpen U)
-    (hUc : IsSimplyConnected U) (hU : U ≠ univ) {x : ℂ} (hx : x ∈ U) :
-    ∃ f : ℂ → ℂ, MapsTo f U (ball 0 1) ∧ InjOn f U ∧ ∀ z ∈ U, deriv f z ≠ 0 := by
+E.g., one can choose `a ∉ U`, then take `f z` to be the square root of `z - a`.
+-/
+theorem exists_injective_not_dense_image_deriv_ne_zero {U : Set ℂ} (hUo : IsOpen U)
+    (hUc : IsSimplyConnected U) (hU : U ≠ univ) :
+    ∃ f : ℂ → ℂ, Injective f ∧ ¬Dense (f '' U) ∧ ∀ z ∈ U, deriv f z ≠ 0 := by
+  -- WLOG, `0 ∉ U`, otherwise we choose `a ∉ U` and replace `U` with `-a +ᵥ U`
   wlog hU₀ : 0 ∉ U
   · rw [ne_univ_iff_exists_notMem] at hU
     rcases hU with ⟨a, ha⟩
-    specialize this (hUo.vadd (-a)) (by simpa) (by simp [hU]) (x := -a + x)
-      (by simpa [mem_vadd_set_iff_neg_vadd_mem]) (by simpa [mem_vadd_set_iff_neg_vadd_mem])
-    rcases this with ⟨f, hf₁, hf_inj, hdf⟩
-    refine ⟨f ∘ (-a + ·), hf₁.comp (mapsTo_image _ _),
-      hf_inj.comp (by simp [InjOn]) (mapsTo_image _ _), fun z hz ↦ ?_⟩
-    simpa [Function.comp_def, deriv_comp_const_add] using hdf (-a + z) (mapsTo_image _ _ hz)
-  rcases exists_branch_nthRoot hUc hUo continuousOn_id (by rwa [image_id]) two_ne_zero
+    specialize this (hUo.vadd (-a)) (by simpa) (by simp [hU])
+      (by simpa [mem_vadd_set_iff_neg_vadd_mem])
+    rcases this with ⟨f, hf_inj, hf_dense, hdf⟩
+    refine ⟨f ∘ (-a + ·), hf_inj.comp (add_right_injective (-a)), ?_, fun z hz ↦ ?_⟩
+    · simpa only [← image_vadd, Set.image_image] using! hf_dense
+    · simpa [Function.comp_def, deriv_comp_const_add] using hdf (-a + z) (mapsTo_image _ _ hz)
+  -- Choose a continuous branch of `√z` on `U`.
+  -- This is the function we're looking for.
+  rcases exists_continuousOn_pow_eq hUc hUo continuousOn_id (by rwa [image_id]) two_ne_zero
     with ⟨f, hfc, hf_inv⟩
   replace hf_inv : LeftInverse (· ^ 2) f := hf_inv
+  -- Then `0 ∉ f '' U`
   have hf₀ : ∀ z ∈ U, f z ≠ 0 := by
     intro z hz hfz
     simpa [hfz, (ne_of_mem_of_not_mem hz hU₀).symm] using hf_inv z
+  -- Note that `f` is strictly differentiable at every point of `U`
+  -- with derivative `1 / (2 * f z)`.
   have hdf : ∀ z ∈ U, HasStrictDerivAt f (2 * f z)⁻¹ z := by
     intro z hz
     apply HasStrictDerivAt.of_local_left_inverse
@@ -363,41 +77,81 @@ theorem exists_mapsTo_unitBall_injOn_deriv_ne_zero {U : Set ℂ} (hUo : IsOpen U
     · simpa using hasStrictDerivAt_pow 2 (f z)
     · simpa using hf₀ z hz
     · exact .of_forall hf_inv
-  have hdf' : DifferentiableOn ℂ f U := fun z hz ↦
-    (hdf z hz).hasDerivAt.hasDerivWithinAt.differentiableWithinAt
-  have hfUx : f '' U ∈ 𝓝 (f x) := by
-    rw [← (hdf x hx).map_nhds_eq (by simpa using hf₀ x hx)]
-    exact Filter.image_mem_map <| hUo.mem_nhds hx
-  have hdisj : ∀ a ∈ U, ∀ b ∈ U, f a + f b ≠ 0 := by
-    intro a ha b hb hfab
-    obtain rfl : b = a := by
-      rw [← hf_inv a, ← hf_inv b]
-      simp [eq_neg_iff_add_eq_zero.mpr hfab]
-    have : f b = 0 := by linear_combination hfab / 2
-    exact hf₀ b hb this
-  have hfUxc : (f '' U)ᶜ ∈ 𝓝 (-f x) := by
-    rw [nhds_neg, Filter.mem_neg]
-    filter_upwards [hfUx]
-    rintro _ ⟨a, ha, rfl⟩ ⟨b, hb, hab⟩
-    exact hdisj a ha b hb (by linear_combination hab)
-  rcases Metric.nhds_basis_closedBall.mem_iff.mp hfUxc with ⟨ε, hε₀, hε⟩
-  use fun z ↦ ε / (f x + f z)
+  -- `f` has a left inverse, so it's injective. Let's show that `f '' U` isn't dense in `ℂ`.
+  refine ⟨f, hf_inv.injective, ?_, fun z hz ↦ ?_⟩
+  · -- Take a point `x ∈ U`.
+    simp only [Dense, not_forall, mem_closure_iff_frequently, not_frequently]
+    rcases hUc.nonempty with ⟨x, hx⟩
+    -- Show that `-f x` has a neighborhood disjoint with `f '' U`.
+    use -f x
+    -- Since `f` is strictly differentiable at `x` with nonzero derivative,
+    -- `f '' U` is a neighborhood of `f x`.
+    have : f '' U ∈ 𝓝 (f x) := by
+      rw [← (hdf x hx).map_nhds_eq (by simpa using hf₀ x hx)]
+      exact Filter.image_mem_map <| hUo.mem_nhds hx
+    -- Then `-f '' U` is a neighborhood of `-f x`.
+    rw [nhds_neg, eventually_neg]
+    -- This neighborhood has to be disjoint with `f '' U`,
+    -- because `f a = - f b` implies `a = (f a) ^ 2 = (- f b) ^ 2 = b`, hence `f a = f b = 0`,
+    -- which is impossible.
+    filter_upwards [this]
+    rintro - ⟨a, ha, rfl⟩ ⟨b, hb, hab⟩
+    obtain rfl : a = b := by
+      rw [← hf_inv b, hab]
+      simp [hf_inv a]
+    refine hf₀ a ha ?_
+    linear_combination hab / 2
+  · simpa [(hdf z hz).hasDerivAt.deriv] using hf₀ z hz
+
+/-- Proof of the Riemann Mapping Theorem, step 2.
+
+If `U` is an open simply connected subset of `ℂ` which is not the whole field,
+then there exists a map `f : ℂ → ℂ` such that
+
+* `f` maps `U` to the unit disk;
+* `f` is injective on `U`;
+* `f` is differentiable on `U` with nonzero derivative.
+
+Once the proof of the Riemann Mapping Theorem gets merged into Mathlib,
+this lemma will be made private.
+-/
+lemma exists_mapsTo_unitBall_injOn_deriv_ne_zero {U : Set ℂ} (hUo : IsOpen U)
+    (hUc : IsSimplyConnected U) (hU : U ≠ univ) :
+    ∃ f : ℂ → ℂ, MapsTo f U (ball 0 1) ∧ InjOn f U ∧ ∀ z ∈ U, deriv f z ≠ 0 := by
+  -- Take a continuous branch of the square root on `U`.
+  -- It is injective, differentiable function on `U`, and `f '' U` isn't dense in `ℂ`.
+  rcases exists_injective_not_dense_image_deriv_ne_zero hUo hUc hU with ⟨f, hf_inj, hfd, hdf⟩
+  -- Choose a closed ball `Metric.closedBall x ε`, `ε > 0`, that is disjoint with `f '' U`.
+  obtain ⟨x, ε, hε₀, hε⟩ : ∃ (x : ℂ) (ε : ℝ), 0 < ε ∧ ∀ a ∈ U, ε < dist (f a) x := by
+    simpa [Dense, mem_closure_iff_nhds_basis Metric.nhds_basis_closedBall] using hfd
+  have hfx : ∀ z ∈ U, f z ≠ x := fun z hz ↦ by simpa using hε₀.trans (hε z hz)
+  -- Then `z ↦ ε / (f z - x)` satisfies all the assertions.
+  use fun z ↦ ε / (f z - x)
   refine ⟨?mapsTo, ?injOn, ?deriv⟩
   case mapsTo =>
     intro z hz
     rw [mem_ball_zero_iff, norm_div, norm_real, Real.norm_of_nonneg hε₀.le, div_lt_one₀]
-    · by_contra! hle
-      refine @hε (f z) ?_ (mem_image_of_mem f hz)
-      simpa [dist_eq_norm, add_comm] using hle
-    · simpa using hdisj x hx z hz
+    · simpa [dist_eq_norm] using hε z hz
+    · simpa [sub_eq_zero] using hfx z hz
   case injOn =>
     intro z hz w hw heq
-    simpa [div_eq_mul_inv, hε₀.ne', hf_inv.injective.eq_iff] using heq
+    simpa [div_eq_mul_inv, hε₀.ne', hf_inj.eq_iff] using heq
   case deriv =>
     intro z hz
-    rw [(hasDerivAt_const _ _).fun_div ((hdf z hz).hasDerivAt.const_add _) _ |>.deriv]
-    · simp [hε₀.ne', hf₀ z hz, hdisj x hx z hz]
-    · exact hdisj x hx z hz
+    have hdz : DifferentiableAt ℂ f z := differentiableAt_of_deriv_ne_zero (hdf z hz)
+    rw [(hasDerivAt_const _ _).fun_div (hdz.hasDerivAt.sub_const _) _ |>.deriv] <;>
+      simp [*, ne_of_gt, sub_eq_zero]
+
+public section
+
+namespace UnitDisc
+
+@[fun_prop]
+theorem continuous_shift (z : 𝔻) : Continuous z.shift := by
+  simp only [isEmbedding_coe.continuous_iff, Function.comp_def, coe_shift]
+  exact .div (by fun_prop) (by fun_prop) fun _ ↦ shift_den_ne_zero _ _
+
+end UnitDisc
 
 theorem UnitDisc.hasDerivWithinAt_shift_comp {f : ℂ → UnitDisc} {z f' : ℂ} {s : Set ℂ}
     (w : UnitDisc) (hf : HasDerivWithinAt (fun x ↦ ↑(f x)) f' s z) :
@@ -459,7 +213,7 @@ theorem exists_map_unitDisc_injOn_deriv_ne_zero₀ {U : Set ℂ} (hUo : IsOpen U
   classical
   obtain ⟨f, hf_inj, hf_deriv⟩ :
       ∃ f : ℂ → UnitDisc, InjOn f U ∧ ∀ z ∈ U, deriv (UnitDisc.coe ∘ f) z ≠ 0 := by
-    rcases exists_mapsTo_unitBall_injOn_deriv_ne_zero hUo hUc hU hx with ⟨f, hfU, hf_inj, hdf⟩
+    rcases exists_mapsTo_unitBall_injOn_deriv_ne_zero hUo hUc hU with ⟨f, hfU, hf_inj, hdf⟩
     use fun z ↦ if hz : z ∈ U then .mk (f z) (by simpa using hfU hz) else 0
     constructor
     · simp +contextual [InjOn, UnitDisc.mk_inj, hf_inj.eq_iff]
@@ -489,7 +243,7 @@ theorem exist_map_unitDisc_injOn_norm_deriv_gt {U : Set ℂ} (hUo : IsOpen U)
   have hcf : ContinuousOn f U := by
     rw [UnitDisc.isEmbedding_coe.continuousOn_iff]
     exact hdf.continuousOn
-  rcases UnitDisc.exists_branch_nthRoot hUc hUo ((-c).continuous_shift.comp_continuousOn hcf)
+  rcases UnitDisc.exists_continuousOn_pow_eq hUc hUo ((-c).continuous_shift.comp_continuousOn hcf)
     (by simpa) 2 with ⟨g, hgc, hgf⟩
   have hg₀ : ∀ z ∈ U, g z ≠ 0 := by
     intro z hz

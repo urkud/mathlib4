@@ -72,13 +72,49 @@ lemma divisor_apply {f : 𝕜 → E} (hf : MeromorphicOn f U) (hz : z ∈ U) :
 
 /-- The divisor of a function `f` evaluates to zero if `f` is not meromorphic. -/
 @[simp] theorem divisor_eq_zero_of_not_meromorphicOn {f : 𝕜 → E} (hf : ¬ MeromorphicOn f U) :
-    divisor f U z = 0 := by
+    divisor f U = 0 := by
   unfold divisor
   aesop
 
-lemma AnalyticOnNhd.divisor_apply {f : 𝕜 → E} (hf : AnalyticOnNhd 𝕜 f U) (hz : z ∈ U) :
-    divisor f U z = ((analyticOrderAt f z).map (↑)).untop₀ := by
-  rw [hf.meromorphicOn.divisor_apply hz, (hf z hz).meromorphicOrderAt_eq]
+protected lemma _root_.AnalyticAt.divisor_apply {f : 𝕜 → E} (hfU : MeromorphicOn f U)
+    (hz : z ∈ U) (hfz : AnalyticAt 𝕜 f z) :
+    divisor f U z = analyticOrderNatAt f z := by
+  rw [hfU.divisor_apply hz, hfz.meromorphicOrderAt_eq, analyticOrderNatAt]
+  cases analyticOrderAt f z <;> simp
+
+theorem _root_.AnalyticAt.divisor_eq_zero {f : 𝕜 → E} (hf : AnalyticAt 𝕜 f z) (hf₀ : f z ≠ 0) :
+    divisor f U z = 0 := by
+  rcases em (MeromorphicOn f U ∧ z ∈ U) with ⟨hfm, hzU⟩ | h
+  · simp [hf.divisor_apply hfm hzU, analyticOrderNatAt_eq_zero, hf₀]
+  · simp [divisor_def, h]
+
+theorem divisor_nonneg_of_mem_imp_analyticAt {f : 𝕜 → E} (h : z ∈ U → AnalyticAt 𝕜 f z) :
+    0 ≤ divisor f U z := by
+  by_cases H : MeromorphicOn f U ∧ z ∈ U
+  · simp [(h H.2).divisor_apply H.1 H.2]
+  · simp [divisor_def, H]
+
+protected lemma _root_.AnalyticAt.divisor_nonneg {f : 𝕜 → E} (hf : AnalyticAt 𝕜 f z) :
+    0 ≤ divisor f U z :=
+  divisor_nonneg_of_mem_imp_analyticAt fun _ ↦ hf
+
+lemma _root_.AnalyticOnNhd.divisor_apply {f : 𝕜 → E} (hf : AnalyticOnNhd 𝕜 f U) (hz : z ∈ U) :
+    divisor f U z = analyticOrderNatAt f z :=
+  (hf z hz).divisor_apply hf.meromorphicOn hz
+
+@[deprecated (since := "2026-12-25")]
+alias AnalyticOnNhd.divisor_apply := _root_.AnalyticOnNhd.divisor_apply
+
+/-- For a function analytic on a neighborhood of `U`,
+the sum of its orders of vanishing over `U` is equal to the sum of the values of its divisor. -/
+theorem _root_.AnalyticOnNhd.finsum_mem_analyticOrderNatAt_eq_finsum_divisor {f : 𝕜 → E}
+    (hf : AnalyticOnNhd 𝕜 f U) :
+    ∑ᶠ z ∈ U, (analyticOrderNatAt f z : ℤ) = ∑ᶠ z, divisor f U z := by
+  classical
+  refine finsum_congr fun z ↦ ?_
+  by_cases hzU : z ∈ U
+  · simp [hzU, hf.divisor_apply hzU]
+  · simp [hzU]
 
 /-!
 ## Support Properties
@@ -275,7 +311,7 @@ theorem negPart_divisor_add_le_add {f₁ f₂ : 𝕜 → E} {U : Set 𝕜} (hf�
       negPart_divisor_add_le_max hf₁ hf₂
     _ ≤ (divisor f₁ U)⁻ + (divisor f₂ U)⁻ := by
       by_cases h : (divisor f₁ U)⁻ ≤ (divisor f₂ U)⁻
-      <;> simp_all [negPart_nonneg]
+      <;> simp [negPart_nonneg]
 
 /--
 If orders are finite, the divisor of the scalar product of two meromorphic functions is the sum of
@@ -285,6 +321,7 @@ See `MeromorphicOn.exists_order_ne_top_iff_forall` and
 `MeromorphicOn.order_ne_top_of_isPreconnected` for two convenient criteria to guarantee conditions
 `h₂f₁` and `h₂f₂`.
 -/
+@[to_fun divisor_fun_smul]
 theorem divisor_smul {f₁ : 𝕜 → 𝕜} {f₂ : 𝕜 → E} (h₁f₁ : MeromorphicOn f₁ U)
     (h₁f₂ : MeromorphicOn f₂ U) (h₂f₁ : ∀ z ∈ U, meromorphicOrderAt f₁ z ≠ ⊤)
     (h₂f₂ : ∀ z ∈ U, meromorphicOrderAt f₂ z ≠ ⊤) :
@@ -296,16 +333,6 @@ theorem divisor_smul {f₁ : 𝕜 → 𝕜} {f₂ : 𝕜 → E} (h₁f₁ : Mero
     simp [h₁f₁, h₁f₂, h₁f₁.smul h₁f₂, hz, meromorphicOrderAt_smul (h₁f₁ z hz) (h₁f₂ z hz),
       ← ha₁, ← ha₂, ← WithTop.coe_add]
   · simp [hz]
-
-/--
-If orders are finite, the divisor of the scalar product of two meromorphic functions is the sum of
-the divisors.
--/
-theorem divisor_fun_smul {f₁ : 𝕜 → 𝕜} {f₂ : 𝕜 → E} (h₁f₁ : MeromorphicOn f₁ U)
-    (h₁f₂ : MeromorphicOn f₂ U) (h₂f₁ : ∀ z ∈ U, meromorphicOrderAt f₁ z ≠ ⊤)
-    (h₂f₂ : ∀ z ∈ U, meromorphicOrderAt f₂ z ≠ ⊤) :
-    divisor (fun z ↦ f₁ z • f₂ z) U = divisor f₁ U + divisor f₂ U :=
-  divisor_smul h₁f₁ h₁f₂ h₂f₁ h₂f₂
 
 /-- The divisor of a function is invariant when scaling of the function. -/
 @[to_fun (attr := simp) divisor_fun_const_smul]
@@ -327,25 +354,17 @@ See `MeromorphicOn.exists_order_ne_top_iff_forall` and
 `MeromorphicOn.order_ne_top_of_isPreconnected` for two convenient criteria to guarantee conditions
 `h₂f₁` and `h₂f₂`.
 -/
+@[to_fun divisor_fun_mul]
 theorem divisor_mul {f₁ f₂ : 𝕜 → 𝕜} (h₁f₁ : MeromorphicOn f₁ U)
     (h₁f₂ : MeromorphicOn f₂ U) (h₂f₁ : ∀ z ∈ U, meromorphicOrderAt f₁ z ≠ ⊤)
     (h₂f₂ : ∀ z ∈ U, meromorphicOrderAt f₂ z ≠ ⊤) :
     divisor (f₁ * f₂) U = divisor f₁ U + divisor f₂ U := divisor_smul h₁f₁ h₁f₂ h₂f₁ h₂f₂
 
-/--
-If orders are finite, the divisor of the product of two meromorphic functions is the sum of the
-divisors.
--/
-theorem divisor_fun_mul {f₁ f₂ : 𝕜 → 𝕜} (h₁f₁ : MeromorphicOn f₁ U)
-    (h₁f₂ : MeromorphicOn f₂ U) (h₂f₁ : ∀ z ∈ U, meromorphicOrderAt f₁ z ≠ ⊤)
-    (h₂f₂ : ∀ z ∈ U, meromorphicOrderAt f₂ z ≠ ⊤) :
-    divisor (fun z ↦ f₁ z * f₂ z) U = divisor f₁ U + divisor f₂ U :=
-  divisor_smul h₁f₁ h₁f₂ h₂f₁ h₂f₂
-
 open Finset in
 /--
 If orders are finite, the divisor of a product of meromorphic functions is the sum of the divisors.
 -/
+@[to_fun divisor_fun_prod]
 theorem divisor_prod {ι : Type*} {s : Finset ι} {f : ι → 𝕜 → 𝕜}
     (h₁f : ∀ i ∈ s, MeromorphicOn (f i) U)
     (h₂f : ∀ i ∈ s, ∀ z ∈ U, meromorphicOrderAt (f i) z ≠ ⊤) :
@@ -365,18 +384,8 @@ theorem divisor_prod {ι : Type*} {s : Finset ι} {f : ι → 𝕜 → 𝕜}
       hs (fun i hi ↦ h₁f i (mem_insert_of_mem hi))
         (fun i hi ↦ h₂f i (mem_insert_of_mem hi))]
 
-/--
-If orders are finite, the divisor of a product of meromorphic functions is the sum of the divisors.
--/
-theorem divisor_fun_prod {ι : Type*} {s : Finset ι} {f : ι → 𝕜 → 𝕜}
-    (h₁f : ∀ i ∈ s, MeromorphicOn (f i) U)
-    (h₂f : ∀ i ∈ s, ∀ z ∈ U, meromorphicOrderAt (f i) z ≠ ⊤) :
-    divisor (fun x ↦ ∏ i ∈ s, f i x) U = ∑ i ∈ s, divisor (f i) U := by
-  convert! divisor_prod h₁f h₂f
-  exact (Finset.prod_apply _ s f).symm
-
 /-- The divisor of the inverse is the negative of the divisor. -/
-@[simp]
+@[to_fun (attr := simp) divisor_fun_inv]
 theorem divisor_inv {f : 𝕜 → 𝕜} :
     divisor f⁻¹ U = -divisor f U := by
   ext z
@@ -384,13 +393,10 @@ theorem divisor_inv {f : 𝕜 → 𝕜} :
   · simp [divisor_apply, h, meromorphicOrderAt_inv]
   · simp [divisor_def, h]
 
-/-- The divisor of the inverse is the negative of the divisor. -/
-@[simp]
-theorem divisor_fun_inv {f : 𝕜 → 𝕜} : divisor (fun z ↦ (f z)⁻¹) U = -divisor f U := divisor_inv
-
 /--
 If `f` is meromorphic, then the divisor of `f ^ n` is `n` times the divisor of `f`.
 -/
+@[to_fun divisor_fun_pow]
 theorem divisor_pow {f : 𝕜 → 𝕜} (hf : MeromorphicOn f U) (n : ℕ) :
     divisor (f ^ n) U = n • divisor f U := by
   ext z
@@ -403,12 +409,7 @@ theorem divisor_pow {f : 𝕜 → 𝕜} (hf : MeromorphicOn f U) (n : ℕ) :
 /--
 If `f` is meromorphic, then the divisor of `f ^ n` is `n` times the divisor of `f`.
 -/
-theorem divisor_fun_pow {f : 𝕜 → 𝕜} (hf : MeromorphicOn f U) (n : ℕ) :
-    divisor (fun z ↦ f z ^ n) U = n • divisor f U := divisor_pow hf n
-
-/--
-If `f` is meromorphic, then the divisor of `f ^ n` is `n` times the divisor of `f`.
--/
+@[to_fun divisor_fun_zpow]
 theorem divisor_zpow {f : 𝕜 → 𝕜} (hf : MeromorphicOn f U) (n : ℤ) :
     divisor (f ^ n) U = n • divisor f U := by
   ext z
@@ -417,12 +418,6 @@ theorem divisor_zpow {f : 𝕜 → 𝕜} (hf : MeromorphicOn f U) (n : ℤ) :
   by_cases hz : z ∈ U
   · simp [hf.zpow, divisor_apply, meromorphicOrderAt_zpow (hf z hz), hf, hz]
   · simp [hz]
-
-/--
-If `f` is meromorphic, then the divisor of `f ^ n` is `n` times the divisor of `f`.
--/
-theorem divisor_fun_zpow {f : 𝕜 → 𝕜} (hf : MeromorphicOn f U) (n : ℤ) :
-    divisor (fun z ↦ f z ^ n) U = n • divisor f U := divisor_zpow hf n
 
 /--
 Taking the divisor of a meromorphic function commutes with restriction.
@@ -476,12 +471,10 @@ lemma divisor_sub_const_of_ne {U : Set 𝕜} {z₀ x : 𝕜} (hx : x ≠ z₀) :
       ⟨(· - z₀), analyticAt_id.fun_sub analyticAt_const, by simp [sub_ne_zero_of_ne hx]⟩
   · exact Function.locallyFinsuppWithin.apply_eq_zero_of_notMem _ hu
 
-open WithTop in
 /-- The divisor of the function `z ↦ z - z₀` at `z₀` is `1`. -/
 lemma divisor_sub_const_self {z₀ : 𝕜} {U : Set 𝕜} (h : z₀ ∈ U) : divisor (· - z₀) U z₀ = 1 := by
-  rw [divisor_apply (show MeromorphicOn (· - z₀) U by fun_prop) h, ← untop₀_coe 1]
-  congr
-  exact (meromorphicOrderAt_eq_int_iff (by fun_prop)).mpr ⟨fun _ ↦ 1, analyticAt_const, by simp⟩
+  rw [divisor_apply (by fun_prop) h]
+  simp
 
 open scoped Pointwise
 

@@ -6,11 +6,9 @@ Authors: Yury Kudryashov
 module
 
 public import Mathlib.Analysis.Asymptotics.Lemmas
-public import Mathlib.Analysis.Asymptotics.Prod
 public import Mathlib.Analysis.Normed.Module.Basic
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
+import Mathlib.Analysis.Asymptotics.Prod
 
 /-!
 # Asymptotic equivalence up to a constant
@@ -21,13 +19,11 @@ given by `f =Θ[l] g ↔ f =O[l] g ∧ g =O[l] f`.
 
 public section
 
-
 open Filter
 
 open scoped Topology
 
 namespace Asymptotics
-
 
 variable {α : Type*} {β : Type*} {E : Type*} {F : Type*} {G : Type*} {E' : Type*}
   {F' : Type*} {G' : Type*} {E'' : Type*} {F'' : Type*}
@@ -133,7 +129,7 @@ theorem IsTheta.of_norm_eventuallyEq_norm (h : (fun x ↦ ‖f x‖) =ᶠ[l] fun
   ⟨.of_bound' h.le, .of_bound' h.symm.le⟩
 
 theorem IsTheta.of_norm_eventuallyEq {g : α → ℝ} (h : (fun x ↦ ‖f' x‖) =ᶠ[l] g) : f' =Θ[l] g :=
-  of_norm_eventuallyEq_norm <| h.mono fun x hx ↦ by simp only [← hx, norm_norm]
+  of_norm_eventuallyEq_norm <| h.mono fun x hx ↦ by simp [← hx]
 
 theorem IsTheta.isLittleO_congr_left (h : f' =Θ[l] g') : f' =o[l] k ↔ g' =o[l] k :=
   ⟨h.symm.trans_isLittleO, h.trans_isLittleO⟩
@@ -163,6 +159,10 @@ theorem IsTheta.sup (h : f' =Θ[l] g') (h' : f' =Θ[l'] g') : f' =Θ[l ⊔ l'] g
 theorem isTheta_sup : f' =Θ[l ⊔ l'] g' ↔ f' =Θ[l] g' ∧ f' =Θ[l'] g' :=
   ⟨fun h ↦ ⟨h.mono le_sup_left, h.mono le_sup_right⟩, fun h ↦ h.1.sup h.2⟩
 
+@[simp]
+theorem isTheta_pure {a : α} : f'' =Θ[pure a] g'' ↔ (f'' a = 0 ↔ g'' a = 0) := by
+  simp [IsTheta, ← iff_def, iff_comm]
+
 theorem IsTheta.eq_zero_iff (h : f'' =Θ[l] g'') : ∀ᶠ x in l, f'' x = 0 ↔ g'' x = 0 :=
   h.1.eq_zero_imp.mp <| h.2.eq_zero_imp.mono fun _ ↦ Iff.intro
 
@@ -177,7 +177,7 @@ theorem IsTheta.tendsto_norm_atTop_iff (h : f' =Θ[l] g') :
 
 theorem IsTheta.isBoundedUnder_le_iff (h : f' =Θ[l] g') :
     IsBoundedUnder (· ≤ ·) l (norm ∘ f') ↔ IsBoundedUnder (· ≤ ·) l (norm ∘ g') := by
-  simp only [← isBigO_const_of_ne (one_ne_zero' ℝ), h.isBigO_congr_left]
+  simp [← isBigO_const_of_ne (one_ne_zero' ℝ), h.isBigO_congr_left]
 
 theorem IsTheta.smul [NormedSpace 𝕜 E'] [NormedSpace 𝕜' F'] {f₁ : α → 𝕜} {f₂ : α → 𝕜'} {g₁ : α → E'}
     {g₂ : α → F'} (hf : f₁ =Θ[l] f₂) (hg : g₁ =Θ[l] g₂) :
@@ -236,7 +236,7 @@ theorem isTheta_const_const_iff [NeBot l] {c₁ : E''} {c₂ : F''} :
 
 @[simp]
 theorem isTheta_zero_left : (fun _ ↦ (0 : E')) =Θ[l] g'' ↔ g'' =ᶠ[l] 0 := by
-  simp only [IsTheta, isBigO_zero, isBigO_zero_right_iff, true_and]
+  simp [IsTheta, isBigO_zero]
 
 @[simp]
 theorem isTheta_zero_right : (f'' =Θ[l] fun _ ↦ (0 : F')) ↔ f'' =ᶠ[l] 0 :=
@@ -325,8 +325,8 @@ end Asymptotics
 
 namespace ContinuousOn
 
-variable {α E F : Type*} [NormedAddGroup E] [SeminormedAddGroup F] [TopologicalSpace α]
-  {s : Set α} {f : α → E} {c : F}
+variable {X E F : Type*} [NormedAddGroup E] [SeminormedAddGroup F] [TopologicalSpace X]
+  {s : Set X} {f : X → E} {c : F}
 
 protected theorem isTheta_principal
     (hf : ContinuousOn f s) (hs : IsCompact s) (hc : ‖c‖ ≠ 0) (hC : ∀ i ∈ s, f i ≠ 0) :

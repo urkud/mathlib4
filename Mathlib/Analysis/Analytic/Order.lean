@@ -162,6 +162,19 @@ lemma apply_eq_zero_of_analyticOrderNatAt_ne_zero (hf : analyticOrderNatAt f z�
     f z₀ = 0 := by
   by_cases hf' : AnalyticAt 𝕜 f z₀ <;> simp_all [analyticOrderNatAt, analyticOrderAt_eq_zero]
 
+lemma analyticOrderNatAt_eq_zero :
+    analyticOrderNatAt f z₀ = 0 ↔ ¬AnalyticAt 𝕜 f z₀ ∨ f z₀ ≠ 0 ∨ f =ᶠ[𝓝 z₀] 0 := by
+  simp [analyticOrderNatAt, analyticOrderAt_eq_zero, analyticOrderAt_eq_top, or_assoc,
+    Filter.EventuallyEq]
+
+protected lemma AnalyticAt.analyticOrderNatAt_eq_zero (hf : AnalyticAt 𝕜 f z₀) :
+    analyticOrderNatAt f z₀ = 0 ↔ f z₀ ≠ 0 ∨ f =ᶠ[𝓝 z₀] 0 := by
+  simp [analyticOrderNatAt_eq_zero, hf]
+
+lemma analyticOrderNatAt_pos :
+    0 < analyticOrderNatAt f z₀ ↔ AnalyticAt 𝕜 f z₀ ∧ f z₀ = 0 ∧ ¬f =ᶠ[𝓝 z₀] 0 := by
+  simp [pos_iff_ne_zero, analyticOrderNatAt_eq_zero]
+
 /-- Characterization of which natural numbers are `≤ hf.order`. Useful for avoiding case splits,
 since it applies whether or not the order is `∞`. -/
 lemma natCast_le_analyticOrderAt (hf : AnalyticAt 𝕜 f z₀) {n : ℕ} :
@@ -392,20 +405,34 @@ lemma analyticOrderAt_deriv_of_pos {𝕜 : Type*} {E : Type*} [NontriviallyNorme
 
 lemma analyticOrderAt_iterated_deriv {𝕜 : Type*} {E : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E] {f : 𝕜 → E} {z₀ : 𝕜}
-    (hf : AnalyticAt 𝕜 f z₀) {k n : ℕ} [CharZero 𝕜] :
-    n = analyticOrderAt f z₀ → n ≠ 0 → k ≤ n → analyticOrderAt (deriv^[k] f) z₀ = (n - k : ℕ) := by
+    {k n : ℕ} [CharZero 𝕜] :
+    n = analyticOrderAt f z₀ → k ≤ n → analyticOrderAt (deriv^[k] f) z₀ = (n - k : ℕ) := by
   induction k generalizing n with
-  | zero => exact fun Hn Hpos Hk ↦ Hn.symm
+  | zero => exact fun Hn Hk ↦ Hn.symm
   | succ n' hk =>
-    intro Hn Hpos Hk
+    intro Hn Hk
+    have hf : AnalyticAt 𝕜 f z₀ := by
+      by_contra h
+      have h0 : (n : ℕ∞) = 0 := Hn.trans (analyticOrderAt_eq_zero.mpr (.inl h))
+      norm_cast at h0
+      lia
     rw [Function.iterate_succ']
     have horder : analyticOrderAt (deriv^[n'] f) z₀ = (n - n'.succ) + 1 := by
-      refine (hk Hn Hpos (by lia)).trans ?_
+      refine (hk Hn (by lia)).trans ?_
       have : (n - n'.succ) + 1 = n - n' := by grind
       rw [← this]
       simp
     simpa using (analyticOrderAt_deriv_of_pos (hf := AnalyticAt.iterated_deriv hf n')
       (n := n - n'.succ) horder)
+
+/-- If `s ⊆ t` and `f` has no zeros in `t \ s`,
+then the total orders of vanishing of `f` on `s` and on `t` are equal. -/
+theorem finsum_mem_analyticOrderNatAt_eq_of_subset {f : 𝕜 → E} {s t : Set 𝕜}
+    (hst : s ⊆ t) (h : ∀ z ∈ t \ s, f z ≠ 0) :
+    ∑ᶠ z ∈ s, analyticOrderNatAt f z = ∑ᶠ z ∈ t, analyticOrderNatAt f z := by
+  refine finsum_mem_inter_support_eq' _ _ _ fun z hz ↦ ⟨(hst ·), fun hzt ↦ ?_⟩
+  by_contra hzs
+  exact hz <| analyticOrderNatAt_eq_zero.2 <| .inr <| .inl <| h z ⟨hzt, hzs⟩
 
 attribute [local simp] Nat.factorial_ne_zero in
 /-- A version of **Taylor's theorem** for analytic functions in one variable, with the error
@@ -657,7 +684,7 @@ theorem isClopen_setOfPred_analyticOrderAt_eq_top (hf : AnalyticOnNhd 𝕜 f U) 
   constructor
   · rw [← isOpen_compl_iff, isOpen_iff_forall_mem_open]
     intro z hz
-    rcases (hf z.1 z.2).eventually_eq_zero_or_eventually_ne_zero with h | h
+    rcases (hf z.val z.property).eventually_eq_zero_or_eventually_ne_zero with h | h
     · -- Case: f is locally zero in a punctured neighborhood of z
       rw [← analyticOrderAt_eq_top] at h
       tauto
@@ -669,7 +696,8 @@ theorem isClopen_setOfPred_analyticOrderAt_eq_top (hf : AnalyticOnNhd 𝕜 f U) 
         push _ ∈ _
         by_cases h₁w : w = z
         · rwa [h₁w]
-        · rw [(hf _ w.2).analyticOrderAt_eq_zero.2 ((h₁t' w hw) (Subtype.coe_ne_coe.mpr h₁w))]
+        · rw [(hf _ w.property).analyticOrderAt_eq_zero.2
+            ((h₁t' w hw) (Subtype.coe_ne_coe.mpr h₁w))]
           exact ENat.zero_ne_top
       · exact ⟨isOpen_induced h₂t', h₃t'⟩
   · apply isOpen_iff_forall_mem_open.mpr
