@@ -5,16 +5,17 @@ Authors: Andrew Yang
 -/
 module
 
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
-public import Mathlib.RingTheory.LocalRing.Module
 public import Mathlib.RingTheory.Smooth.Basic
 public import Mathlib.RingTheory.TensorProduct.Free
+
+import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+import Mathlib.RingTheory.LocalRing.Module
 
 /-!
 # Formally smooth local algebras
 -/
 
-@[expose] public section
+public section
 
 open TensorProduct IsLocalRing KaehlerDifferential
 
@@ -39,7 +40,7 @@ theorem FormallySmooth.iff_injective_lTensor_residueField.{u}
     Algebra.FormallySmooth R S ↔
       Function.Injective (P.cotangentComplex.lTensor (ResidueField S)) := by
   have : Module.Finite P.Ring P.Cotangent :=
-    have : Module.Finite P.Ring P.ker := ⟨(Submodule.fg_top _).mpr h'⟩
+    have : Module.Finite P.Ring P.ker := .of_fg h'
     .of_surjective _ Extension.Cotangent.mk_surjective
   have : Module.Finite S P.Cotangent := Module.Finite.of_restrictScalars_finite P.Ring _ _
   rw [← IsLocalRing.split_injective_iff_lTensor_residueField_injective,
@@ -77,7 +78,6 @@ theorem FormallySmooth.iff_injective_cotangentComplexBaseChange
     Algebra.FormallySmooth R S ↔ Function.Injective (cotangentComplexBaseChange R S P K) := by
   let f : ResidueField S →ₐ[S] K := Ideal.Quotient.liftₐ _ (Algebra.ofId _ _) h₃
   let := f.toAlgebra
-  have := IsScalarTower.of_algebraMap_eq' f.comp_algebraMap.symm
   have : IsScalarTower P (ResidueField S) K := .to₁₃₄ _ S _ _
   rw [FormallySmooth.iff_injective_cotangentComplexBaseChange_residueField P h₁ h₂,
     ← Module.FaithfullyFlat.lTensor_injective_iff_injective _ K]
@@ -85,9 +85,17 @@ theorem FormallySmooth.iff_injective_cotangentComplexBaseChange
       (cotangentComplexBaseChange R S P (ResidueField S)).baseChange K ∘ₗ
       (AlgebraTensorModule.cancelBaseChange _ _ _ _ _).symm.toLinearMap =
       (cotangentComplexBaseChange R S P K) := by
-    ext; simp [cotangentComplexBaseChange_tmul]
+    ext
+    #adaptation_note /-- Prior to nightly-2026-04-06, this was just `simp`. -/
+    simp_rw [AlgebraTensorModule.curry_apply, LinearMap.restrictScalars_comp, curry_apply,
+      LinearMap.coe_comp, LinearMap.coe_restrictScalars, LinearEquiv.coe_toLinearMap,
+      Function.comp_apply,
+      AlgebraTensorModule.cancelBaseChange_symm_tmul, LinearMap.baseChange_tmul,
+      cotangentComplexBaseChange_tmul, kerToTensor_apply, one_smul,
+      AlgebraTensorModule.cancelBaseChange_tmul]
+    simp
   rw [← this]
-  refine .trans ?_ ((AlgebraTensorModule.cancelBaseChange _ _ _ _ _).comp_injective _).symm
-  exact ((AlgebraTensorModule.cancelBaseChange _ _ _ _ _).symm.injective_comp _).symm
+  refine .trans ?_ ((AlgebraTensorModule.cancelBaseChange ..).comp_injective _).symm
+  exact ((AlgebraTensorModule.cancelBaseChange ..).symm.injective_comp _).symm
 
 end Algebra

@@ -6,26 +6,25 @@ Authors: Christian Merten, Andrew Yang
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Equalizer
 
-/-!
+import Mathlib.AlgebraicGeometry.PullbackCarrier
 
+/-!
 # Separated morphisms
 
 A morphism of schemes is separated if its diagonal morphism is a closed immersion.
 
 ## Main definitions
-- `AlgebraicGeometry.IsSeparated`: The class of separated morphisms.
-- `AlgebraicGeometry.Scheme.IsSeparated`: The class of separated schemes.
-- `AlgebraicGeometry.IsSeparated.hasAffineProperty`:
+
+* `AlgebraicGeometry.IsSeparated`: The class of separated morphisms.
+* `AlgebraicGeometry.Scheme.IsSeparated`: The class of separated schemes.
+* `AlgebraicGeometry.IsSeparated.hasAffineProperty`:
   A morphism is separated iff the preimage of affine opens are separated schemes.
 -/
 
-@[expose] public section
-
+public section
 
 noncomputable section
 
@@ -43,51 +42,58 @@ variable {W X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
 @[mk_iff]
 class IsSeparated : Prop where
   /-- A morphism is separated if the diagonal map is a closed immersion. -/
-  diagonal_isClosedImmersion : IsClosedImmersion (pullback.diagonal f) := by infer_instance
+  isClosedImmersion_diagonal : IsClosedImmersion (pullback.diagonal f) := by infer_instance
+
+/-- The morphism property `IsSeparated`. -/
+abbrev isSeparated : MorphismProperty Scheme.{u} := @IsSeparated
+
+@[simp]
+lemma isSeparated_apply {X Y : Scheme.{u}} (f : X ⟶ Y) :
+    isSeparated f ↔ IsSeparated f := Iff.rfl
 
 namespace IsSeparated
 
-attribute [instance] diagonal_isClosedImmersion
+attribute [instance] isClosedImmersion_diagonal
 
 theorem isSeparated_eq_diagonal_isClosedImmersion :
-    @IsSeparated = MorphismProperty.diagonal @IsClosedImmersion := by
+    isSeparated = MorphismProperty.diagonal isClosedImmersion := by
   ext
   exact isSeparated_iff _
 
 /-- Monomorphisms are separated. -/
 instance (priority := 900) isSeparated_of_mono [Mono f] : IsSeparated f where
 
-instance : MorphismProperty.RespectsIso @IsSeparated := by
+instance : MorphismProperty.RespectsIso isSeparated := by
   rw [isSeparated_eq_diagonal_isClosedImmersion]
   infer_instance
 
 instance (priority := 900) [IsSeparated f] : QuasiSeparated f where
 
-instance stableUnderComposition : MorphismProperty.IsStableUnderComposition @IsSeparated := by
+instance stableUnderComposition : MorphismProperty.IsStableUnderComposition isSeparated := by
   rw [isSeparated_eq_diagonal_isClosedImmersion]
   infer_instance
 
 instance [IsSeparated f] [IsSeparated g] : IsSeparated (f ≫ g) :=
   stableUnderComposition.comp_mem f g inferInstance inferInstance
 
-instance : MorphismProperty.IsMultiplicative @IsSeparated where
+instance : MorphismProperty.IsMultiplicative isSeparated where
   id_mem _ := inferInstance
 
-instance isStableUnderBaseChange : MorphismProperty.IsStableUnderBaseChange @IsSeparated := by
+instance isStableUnderBaseChange : MorphismProperty.IsStableUnderBaseChange isSeparated := by
   rw [isSeparated_eq_diagonal_isClosedImmersion]
   infer_instance
 
-instance : IsZariskiLocalAtTarget @IsSeparated := by
+instance : IsZariskiLocalAtTarget isSeparated := by
   rw [isSeparated_eq_diagonal_isClosedImmersion]
   infer_instance
 
 instance {X Y S : Scheme} (f : X ⟶ S) (g : Y ⟶ S) [IsSeparated g] :
     IsSeparated (pullback.fst f g) :=
-  MorphismProperty.pullback_fst f g inferInstance
+  isSeparated.pullback_fst f g inferInstance
 
 instance {X Y S : Scheme} (f : X ⟶ S) (g : Y ⟶ S) [IsSeparated f] :
     IsSeparated (pullback.snd f g) :=
-  MorphismProperty.pullback_snd f g inferInstance
+  isSeparated.pullback_snd f g inferInstance
 
 instance (f : X ⟶ Y) (V : Y.Opens) [IsSeparated f] : IsSeparated (f ∣_ V) :=
   IsZariskiLocalAtTarget.restrict ‹_› V
@@ -98,23 +104,27 @@ instance (f : X ⟶ Y) (U : X.Opens) (V : Y.Opens) (e) [IsSeparated f] :
 
 instance (R S : CommRingCat.{u}) (f : R ⟶ S) : IsSeparated (Spec.map f) := by
   constructor
-  letI := f.hom.toAlgebra
+  let := f.hom.toAlgebra
   change IsClosedImmersion
     (Limits.pullback.diagonal (Spec.map (CommRingCat.ofHom (algebraMap R S))))
-  rw [diagonal_SpecMap, MorphismProperty.cancel_right_of_respectsIso @IsClosedImmersion]
+  rw [diagonal_SpecMap, ← isClosedImmersion_apply,
+    MorphismProperty.cancel_right_of_respectsIso isClosedImmersion]
   exact .spec_of_surjective _ fun x ↦ ⟨.tmul R 1 x,
     (Algebra.TensorProduct.lmul'_apply_tmul (R := R) (S := S) 1 x).trans (one_mul x)⟩
 
+set_option backward.isDefEq.respectTransparency.types false in
 @[instance 100]
 lemma of_isAffineHom [h : IsAffineHom f] : IsSeparated f := by
   wlog hY : IsAffine Y
-  · rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @IsSeparated) _
+  · rw [← isSeparated_apply,
+      IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := isSeparated) _
       (iSup_affineOpens_eq_top Y)]
     intro U
     have H : IsAffineHom (f ∣_ U) := IsZariskiLocalAtTarget.restrict h U
-    exact this _ U.2
+    exact this _ U.property
   have : IsAffine X := HasAffineProperty.iff_of_isAffine.mp h
-  rw [MorphismProperty.arrow_mk_iso_iff @IsSeparated (arrowIsoSpecΓOfIsAffine f)]
+  rw [← isSeparated_apply,
+    MorphismProperty.arrow_mk_iso_iff isSeparated (arrowIsoSpecΓOfIsAffine f)]
   infer_instance
 
 instance {S T : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) (i : S ⟶ T) [IsSeparated i] :
@@ -126,10 +136,11 @@ instance {S T : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) (i : S ⟶ T) [IsSeparat
 `X ⟶ X ×[Z] Y` is a closed immersion. -/
 instance [IsSeparated g] :
     IsClosedImmersion (pullback.lift (𝟙 _) f (Category.id_comp (f ≫ g))) := by
-  rw [← MorphismProperty.cancel_left_of_respectsIso @IsClosedImmersion (pullback.fst f (𝟙 Y))]
-  rw [← MorphismProperty.cancel_right_of_respectsIso @IsClosedImmersion _
+  rw [← isClosedImmersion_apply,
+    ← MorphismProperty.cancel_left_of_respectsIso isClosedImmersion (pullback.fst f (𝟙 Y))]
+  rw [← MorphismProperty.cancel_right_of_respectsIso isClosedImmersion _
     (pullback.congrHom rfl (Category.id_comp g)).inv]
-  convert (inferInstanceAs <| IsClosedImmersion (pullback.mapDesc f (𝟙 _) g)) using 1
+  convert (inferInstance : IsClosedImmersion (pullback.mapDesc f (𝟙 _) g))
   ext : 1 <;> simp [pullback.condition]
 
 end IsSeparated
@@ -140,13 +151,15 @@ open Scheme Pullback
 
 variable (𝒰 : Y.OpenCover) (𝒱 : ∀ i, (pullback f (𝒰.f i)).OpenCover)
 
+set_option backward.defeqAttrib.useBackward true in
+set_option backward.isDefEq.respectTransparency false in
 lemma Scheme.Pullback.diagonalCoverDiagonalRange_eq_top_of_injective
     (hf : Function.Injective f) :
     diagonalCoverDiagonalRange f 𝒰 𝒱 = ⊤ := by
   rw [← top_le_iff]
   rintro x -
   simp only [diagonalCoverDiagonalRange, openCoverOfBase_I₀, openCoverOfBase_X,
-    openCoverOfLeftRight_I₀, Opens.iSup_mk, Opens.carrier_eq_coe, Hom.coe_opensRange, Opens.coe_mk,
+    openCoverOfLeftRight_I₀, Opens.iSup_mk, Opens.carrier_eq_coe, Hom.coe_opensRange, Opens.mem_mk,
     Set.mem_iUnion, Set.mem_range, Sigma.exists]
   have H : pullback.fst f f x = pullback.snd f f x :=
     hf (by rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, pullback.condition])
@@ -166,9 +179,11 @@ lemma Scheme.Pullback.diagonalCoverDiagonalRange_eq_top_of_injective
   rw [range_map]
   simp [← H, ← hz₁, ← hy]
 
+set_option backward.defeqAttrib.useBackward true in
+set_option backward.isDefEq.respectTransparency false in
 lemma Scheme.Pullback.range_diagonal_subset_diagonalCoverDiagonalRange :
     Set.range (pullback.diagonal f) ⊆ diagonalCoverDiagonalRange f 𝒰 𝒱 := by
-  rintro _ ⟨x, rfl⟩
+  rintro - ⟨x, rfl⟩
   simp only [diagonalCoverDiagonalRange, openCoverOfBase_I₀, openCoverOfBase_X,
     openCoverOfLeftRight_I₀, Opens.iSup_mk, Opens.carrier_eq_coe, Hom.coe_opensRange, Opens.coe_mk,
     Set.mem_iUnion, Set.mem_range, Sigma.exists]
@@ -189,6 +204,7 @@ lemma Scheme.Pullback.range_diagonal_subset_diagonalCoverDiagonalRange :
   congr 5
   apply pullback.hom_ext <;> simp
 
+set_option backward.isDefEq.respectTransparency.types false in
 lemma isClosedImmersion_diagonal_restrict_diagonalCoverDiagonalRange
     [∀ i, IsAffine (𝒰.X i)] [∀ i j, IsAffine ((𝒱 i).X j)] :
     IsClosedImmersion (pullback.diagonal f ∣_ diagonalCoverDiagonalRange f 𝒰 𝒱) := by
@@ -200,11 +216,12 @@ lemma isClosedImmersion_diagonal_restrict_diagonalCoverDiagonalRange
     exact le_iSup (fun i : Σ i, (𝒱 i).I₀ ↦ ((diagonalCover f 𝒰 𝒱).f ⟨i.1, i.2, i.2⟩).opensRange) i
   have hf : iSup U = ⊤ := (TopologicalSpace.Opens.map_iSup _ _).symm.trans
     (diagonalCoverDiagonalRange f 𝒰 𝒱).ι_preimage_self
-  rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @IsClosedImmersion) _ hf]
+  rw [← isClosedImmersion_apply,
+    IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := isClosedImmersion) _ hf]
   intro i
-  rw [MorphismProperty.arrow_mk_iso_iff (P := @IsClosedImmersion) (morphismRestrictRestrict _ _ _),
-    MorphismProperty.arrow_mk_iso_iff (P := @IsClosedImmersion) (morphismRestrictEq _ (hU i)),
-    MorphismProperty.arrow_mk_iso_iff (P := @IsClosedImmersion) (diagonalRestrictIsoDiagonal ..)]
+  rw [MorphismProperty.arrow_mk_iso_iff (P := isClosedImmersion) (morphismRestrictRestrict _ _ _),
+    MorphismProperty.arrow_mk_iso_iff (P := isClosedImmersion) (morphismRestrictEq _ (hU i)),
+    MorphismProperty.arrow_mk_iso_iff (P := isClosedImmersion) (diagonalRestrictIsoDiagonal ..)]
   infer_instance
 
 @[stacks 0DVA]
@@ -219,7 +236,7 @@ lemma isSeparated_of_injective (hf : Function.Injective f) :
 
 end of_injective
 
-instance : MorphismProperty.HasOfPostcompProperty @IsClosedImmersion @IsSeparated :=
+instance : MorphismProperty.HasOfPostcompProperty isClosedImmersion isSeparated :=
   MorphismProperty.hasOfPostcompProperty_iff_le_diagonal.mpr
     fun _ _ _ _ ↦ inferInstanceAs (IsClosedImmersion _)
 
@@ -238,7 +255,7 @@ instance {I J : X.IdealSheafData} (h : I ≤ J) : IsClosedImmersion (I.inclusion
   exact .of_comp _ I.subschemeι
 
 lemma IsSeparated.of_comp [IsSeparated (f ≫ g)] : IsSeparated f := by
-  have := IsSeparated.diagonal_isClosedImmersion (f := f ≫ g)
+  have : IsClosedImmersion (pullback.diagonal (f ≫ g)) := inferInstance
   rw [pullback.diagonal_comp] at this
   exact ⟨@IsClosedImmersion.of_comp _ _ _ _ _ this inferInstance⟩
 
@@ -246,10 +263,10 @@ variable {f g} in
 lemma IsSeparated.comp_iff [IsSeparated g] : IsSeparated (f ≫ g) ↔ IsSeparated f :=
   ⟨fun _ ↦ .of_comp f g, fun _ ↦ inferInstance⟩
 
-instance : MorphismProperty.HasOfPostcompProperty @IsSeparated ⊤ where
+instance : MorphismProperty.HasOfPostcompProperty isSeparated ⊤ where
   of_postcomp f g _ _ := .of_comp f g
 
-instance : MorphismProperty.HasOfPostcompProperty @IsAffineHom @IsSeparated :=
+instance : MorphismProperty.HasOfPostcompProperty isAffineHom isSeparated :=
   MorphismProperty.hasOfPostcompProperty_iff_le_diagonal.mpr
     fun _ _ _ _ ↦ inferInstanceAs (IsAffineHom _)
 
@@ -265,9 +282,10 @@ instance isClosedImmersion_equalizer_ι_left {S : Scheme} {X Y : Over S} [IsSepa
     (f g : X ⟶ Y) : IsClosedImmersion (equalizer.ι f g).left := by
   refine MorphismProperty.of_isPullback
     ((Limits.isPullback_equalizer_prod f g).map (Over.forget _)).flip ?_
-  rw [← MorphismProperty.cancel_right_of_respectsIso @IsClosedImmersion _
+  rw [← isClosedImmersion_apply,
+    ← MorphismProperty.cancel_right_of_respectsIso isClosedImmersion _
     (Over.prodLeftIsoPullback Y Y).hom]
-  convert (inferInstanceAs (IsClosedImmersion (pullback.diagonal Y.hom)))
+  convert! (inferInstance : IsClosedImmersion (pullback.diagonal Y.hom))
   ext1 <;> simp [← Over.comp_left]
 
 /--
@@ -285,14 +303,23 @@ lemma ext_of_isDominant_of_isSeparated [IsReduced X] {f g : X ⟶ Y}
   let ι' : U' ⟶ X' := Over.homMk ι
   have : IsSeparated Y'.hom := ‹_›
   have : IsDominant (equalizer.ι f' g').left := by
-    apply (config := { allowSynthFailures := true }) IsDominant.of_comp (equalizer.lift ι' ?_).left
+    apply +allowSynthFailures IsDominant.of_comp (equalizer.lift ι' ?_).left
     · rwa [← Over.comp_left, equalizer.lift_ι]
     · ext1; exact hU
   have : Surjective (equalizer.ι f' g').left :=
-    surjective_of_isDominant_of_isClosed_range _ IsClosedImmersion.base_closed.2
+    surjective_of_isDominant_of_isClosed_range _ (Scheme.Hom.isClosedEmbedding _).isClosed_range
   have := isIso_of_isClosedImmersion_of_surjective (Y := X) (equalizer.ι f' g').left
   rw [← cancel_epi (equalizer.ι f' g').left]
-  exact congr($(equalizer.condition f' g').left)
+  congrm $(equalizer.condition f' g').left
+
+lemma ext_of_fromSpecResidueField_eq (f g : X ⟶ Y) (i : Y ⟶ Z) [IsSeparated i] [IsReduced X]
+    (S : Set X) (hS' : Dense S)
+    (H : ∀ x ∈ S, X.fromSpecResidueField x ≫ f = X.fromSpecResidueField x ≫ g)
+    (H' : f ≫ i = g ≫ i) : f = g := by
+  suffices IsDominant (equalizer.ι f g) from
+    ext_of_isDominant_of_isSeparated i H' (equalizer.ι f g) (equalizer.condition _ _)
+  refine ⟨.mono (fun x hx ↦ ⟨equalizer.lift _ (H _ hx) default, ?_⟩) hS'⟩
+  rw [← Scheme.Hom.comp_apply, equalizer.lift_ι, Scheme.fromSpecResidueField_apply]
 
 variable (S) in
 /--
@@ -316,7 +343,8 @@ attribute [instance] IsSeparated.isSeparated_terminal_from
 lemma isSeparated_iff_isClosedImmersion_prod_lift {X : Scheme.{u}} :
     X.IsSeparated ↔ IsClosedImmersion (prod.lift (𝟙 X) (𝟙 X)) := by
   rw [isSeparated_iff, AlgebraicGeometry.isSeparated_iff, iff_iff_eq,
-    ← MorphismProperty.cancel_right_of_respectsIso @IsClosedImmersion _ (prodIsoPullback X X).hom]
+    ← isClosedImmersion_apply (prod.lift _ _),
+    ← MorphismProperty.cancel_right_of_respectsIso isClosedImmersion _ (prodIsoPullback X X).hom]
   congr
   ext : 1 <;> simp
 
@@ -329,7 +357,7 @@ instance (priority := low) {X : Scheme.{u}} [X.IsSeparated] : QuasiSeparatedSpac
   quasiSeparatedSpace_of_quasiSeparated (terminal.from X)
 
 instance (priority := 900) [X.IsSeparated] : IsSeparated f := by
-  apply (config := { allowSynthFailures := true }) @IsSeparated.of_comp (g := terminal.from Y)
+  apply +allowSynthFailures @IsSeparated.of_comp (g := terminal.from Y)
   rw [terminal.comp_from]
   infer_instance
 
@@ -338,11 +366,12 @@ instance (f g : X ⟶ Y) [Y.IsSeparated] : IsClosedImmersion (Limits.equalizer.�
 
 end Scheme
 
+set_option backward.isDefEq.respectTransparency.types false in
 instance IsSeparated.hasAffineProperty :
-    HasAffineProperty @IsSeparated fun X _ _ _ ↦ X.IsSeparated := by
-  convert HasAffineProperty.of_isZariskiLocalAtTarget @IsSeparated with X Y f hY
-  rw [Scheme.isSeparated_iff, ← terminal.comp_from f, IsSeparated.comp_iff]
-  rfl
+    HasAffineProperty isSeparated fun X _ _ _ ↦ X.IsSeparated := by
+  convert! HasAffineProperty.of_isZariskiLocalAtTarget isSeparated with X Y f hY
+  rw [AffineTargetMorphismProperty.of, isSeparated_apply, Scheme.isSeparated_iff,
+    ← terminal.comp_from f, IsSeparated.comp_iff]
 
 /--
 Suppose `f g : X ⟶ Y` where `X` is a reduced scheme and `Y` is a separated scheme.

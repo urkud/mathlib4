@@ -5,10 +5,13 @@ Authors: Yury Kudryashov
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Analysis.Complex.UnitDisc.HomeomorphHalfPlane
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Metric
+
 import Mathlib.Analysis.Complex.Schwarz
-import Mathlib.Analysis.Complex.UnitDisc.Shift
+import Mathlib.Analysis.Complex.UnitDisc.Manifold
+import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 
 /-!
 # Schwarz-Pick lemma for maps from a ball
@@ -25,11 +28,56 @@ saying that a function that is separately holomorphic must be holomorphic.
 -/
 
 open Function Set Metric
-open scoped BigOperators ComplexConjugate Complex.UnitDisc Topology
+open scoped Complex.UnitDisc ComplexConjugate Manifold MatrixGroups Topology UpperHalfPlane
 
 public section
 
 namespace Complex
+
+namespace UnitDisc
+
+theorem one_sub_conj_mul_ne_zero (z w : 𝔻) : (1 - conj (z : ℂ) * w : ℂ) ≠ 0 := by
+  simpa [sub_eq_zero] using (star z * w).coe_ne_one.symm
+
+/-- The Möbius transformation between the unit disc and the upper half-plane
+sends the pseudo-hyperbolic distance on the unit disc
+to the pseudo-hyperbolic distance on the upper half-plane. -/
+theorem dist_div_norm_one_sub_conj_mul_eq_tanh (z w : 𝔻) :
+    dist (z : ℂ) w / ‖(1 - conj (z : ℂ) * w : ℂ)‖ =
+      Real.tanh (dist (homeomorphUpperHalfPlane z) (homeomorphUpperHalfPlane w) / 2) := by
+  have hz : (1 - z : ℂ) ≠ 0 := by simp [sub_eq_zero, z.coe_ne_one.symm]
+  have hz' : (1 - conj (z : ℂ) : ℂ) ≠ 0 := by simpa using (map_ne_zero (starRingEnd ℂ)).mpr hz
+  have hw : (1 - w : ℂ) ≠ 0 := by simp [sub_eq_zero, w.coe_ne_one.symm]
+  have hzw := one_sub_conj_mul_ne_zero z w
+  have h₁ : (homeomorphUpperHalfPlane z - homeomorphUpperHalfPlane w : ℂ) =
+      2 * I * (z - w) / ((1 - z) * (1 - w)) := by
+    simp only [coe_homeomorphUpperHalfPlane_apply]
+    field_simp
+    ring
+  have h₂ : (conj (homeomorphUpperHalfPlane z : ℂ) - homeomorphUpperHalfPlane w : ℂ) =
+      -2 * I * (1 - conj (z : ℂ) * w) / ((1 - conj (z : ℂ)) * (1 - w)) := by
+    simp only [coe_homeomorphUpperHalfPlane_apply, map_div₀, map_mul, map_add, map_sub, map_one,
+      conj_I]
+    field_simp
+    ring
+  have h₃ : ‖(1 - conj (z : ℂ) : ℂ)‖ = ‖(1 - z : ℂ)‖ := by
+    rw [← norm_conj (1 - z : ℂ), map_sub, map_one]
+  rw [UpperHalfPlane.tanh_half_dist, ← dist_conj_comm,
+    dist_eq_norm_sub, dist_eq_norm_sub, dist_eq_norm_sub, h₁, h₂]
+  simp only [norm_div, norm_mul, h₃, norm_neg, norm_I, norm_ofNat]
+  have := norm_ne_zero_iff.mpr hz
+  have := norm_ne_zero_iff.mpr hw
+  have := norm_ne_zero_iff.mpr hzw
+  field_simp
+
+/-- The pseudo-hyperbolic distance on the unit disc
+is invariant under the action of `SL(2, ℝ)`. -/
+theorem dist_sl_smul_div_norm_one_sub_conj_mul (g : SL(2, ℝ)) (z w : 𝔻) :
+    dist (↑(g • z) : ℂ) ↑(g • w) / ‖(1 - conj (↑(g • z) : ℂ) * ↑(g • w) : ℂ)‖ =
+      dist (z : ℂ) w / ‖(1 - conj (z : ℂ) * w : ℂ)‖ := by
+  simp only [dist_div_norm_one_sub_conj_mul_eq_tanh, homeomorphUpperHalfPlane_sl_smul, dist_smul]
+
+end UnitDisc
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : ℂ → E} {c : ℂ} {r R : ℝ}
 
@@ -46,7 +94,8 @@ theorem dist_le_of_mapsTo_ball_of_mem {z w : ℂ} (hd : DifferentiableOn ℂ f (
   · set g : ℂ → ℂ := fun x ↦ c + r • x
     have hr₀ : 0 < r := nonempty_ball.mp ⟨z, hz⟩
     have hg_img : g '' ball 0 1 = ball c r := by
-      simpa only [g, ← image_smul, ← image_vadd, image_image] using affinity_unitBall hr₀ c
+      simpa only [g, ← image_smul, ← image_vadd, image_image, vadd_eq_add] using
+        affinity_unitBall hr₀ c
     rw [← hg_img, mem_image] at hz hw
     rcases hz with ⟨z, hz, rfl⟩
     rcases hw with ⟨w, hw, rfl⟩
@@ -54,39 +103,42 @@ theorem dist_le_of_mapsTo_ball_of_mem {z w : ℂ} (hd : DifferentiableOn ℂ f (
       hd.comp (by fun_prop) (hg_img ▸ mapsTo_image _ _)
     replace h_maps : MapsTo (f ∘ g) (ball 0 1) (closedBall (f (g z)) R) :=
       h_maps.comp (hg_img ▸ mapsTo_image _ _)
-    convert this hd h_maps hz hw ⟨rfl, rfl⟩ using 1
-    simp [g, dist_eq_norm, ← mul_sub, abs_of_pos hr₀, mul_mul_mul_comm (r : ℂ) _ (r : ℂ), ← sq,
-      ← mul_one_sub]
+    have hdist : dist (g z) (g w) = r * dist z w := by
+      simp [g, abs_of_pos hr₀]
+    have hden : ‖(r ^ 2 - conj (g z - c) * (g w - c) : ℂ)‖ = r ^ 2 * ‖(1 - conj z * w : ℂ)‖ := by
+      have : (r ^ 2 - conj (g z - c) * (g w - c) : ℂ) = (r ^ 2 : ℝ) * (1 - conj z * w) := by
+        simp [g]
+        ring
+      rw [this, norm_mul, norm_real, Real.norm_of_nonneg (by positivity)]
+    rw [hdist, hden]
+    refine (this hd h_maps hz hw ⟨rfl, rfl⟩).trans_eq ?_
+    simp only [ofReal_one, one_pow, sub_zero]
     field_simp
   rcases H with ⟨rfl, rfl⟩
   rw [mem_ball_zero_iff] at hz hw
   lift z to 𝔻 using hz
   lift w to 𝔻 using hw
-  set g : ℂ → ℂ := fun x ↦ (z + x) / (1 + conj ↑z * x)
-  have hg_coe : ∀ x : 𝔻, g x = z.shift x := by simp [g, UnitDisc.coe_shift]
-  have hg_maps : MapsTo g (ball 0 1) (ball 0 1) := by
-    intro x hx
-    rw [mem_ball_zero_iff] at hx ⊢
-    lift x to 𝔻 using hx
-    simpa only [hg_coe] using (z.shift x).norm_lt_one
-  have hg_img : g '' ball 0 1 = ball 0 1 := by
-    refine hg_maps.image_subset.antisymm fun x hx ↦ ?_
-    rw [mem_ball_zero_iff] at hx
-    use (-z).shift (.mk x hx), Subtype.prop _
-    simpa only [UnitDisc.coe_shift, g, ← UnitDisc.coe_inj]
-      using UnitDisc.shift_apply_shift_neg z (.mk x hx)
-  have hg₀ : g 0 = z := by simp [g]
-  replace hd : DifferentiableOn ℂ (f ∘ g) (ball 0 1) := by
-    refine hd.comp (fun x hx ↦ ?_) hg_maps
-    have : 1 + conj (z : ℂ) * x ≠ 0 := z.shift_den_ne_zero ⟨x, hx⟩
-    fun_prop (disch := assumption)
-  convert dist_le_div_mul_dist_of_mapsTo_ball hd
-    (by simpa only [Function.comp_apply, hg₀] using h_maps.comp hg_maps)
-    (z := (-z).shift w) (Subtype.prop _) using 1
-  · simp [hg_coe, hg₀, dist_comm]
-  · simp [UnitDisc.coe_shift, dist_eq_norm_sub', ← sub_eq_neg_add, ← sub_eq_add_neg, mul_div_assoc]
+  -- Choose a Möbius transformation `g` that sends zero to `z`,
+  -- then apply the usual Schwarz lemma to `f ∘ g`.
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq SL(2, ℝ) (0 : 𝔻) z
+  set G : ℂ → ℂ := UnitDisc.coe ∘ (g • ·) ∘ UnitDisc.ofComplex
+  have hG (x : 𝔻) : G x = ↑(g • x) := by simp [G]
+  have hG₀ : G 0 = z := by simpa [hg] using hG 0
+  have hG_maps : MapsTo G (ball 0 1) (ball 0 1) := fun x _ ↦
+    mem_ball_zero_iff.mpr (UnitDisc.norm_lt_one _)
+  have hGd : DifferentiableOn ℂ G (ball 0 1) :=
+    mdifferentiableOn_iff_differentiableOn.mp <|
+      UnitDisc.mdifferentiable_coe.comp_mdifferentiableOn <|
+        ((contMDiff_const_smul (n := 1) g).mdifferentiable one_ne_zero).comp_mdifferentiableOn
+          UnitDisc.mdifferentiableOn_ofComplex
+  have hnorm : ‖(↑(g⁻¹ • w) : ℂ)‖ = dist (z : ℂ) w / ‖(1 - conj (z : ℂ) * w : ℂ)‖ := by
+    simpa [hg] using (UnitDisc.dist_sl_smul_div_norm_one_sub_conj_mul g 0 (g⁻¹ • w)).symm
+  have := dist_le_div_mul_dist_of_mapsTo_ball (hd.comp hGd hG_maps)
+    (by simpa only [Function.comp_apply, hG₀] using h_maps.comp hG_maps)
+    (mem_ball_zero_iff.mpr (g⁻¹ • w).norm_lt_one)
+  simpa [hG, hG₀, dist_comm, hnorm, mul_div_assoc] using this
 
-/-- Give a function that is separately holomorphic on an open polydisc and is bounded on it,
+/-- Given a function that is separately holomorphic on an open polydisc and is bounded on it,
 this lemma provides an explicit estimate on the distance between the images of any two points. -/
 theorem dist_le_of_differentiableOn_update_of_norm_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     {f : (ι → ℂ) → E} {c : ι → ℂ} {r : ι → ℝ} {M : ℝ}
@@ -125,6 +177,7 @@ theorem dist_le_of_differentiableOn_update_of_norm_le {ι : Type*} [Fintype ι] 
       convert dist_le_range_sum_dist (fun i ↦ if h : i < n + 1 then f (z' ⟨i, h⟩) else 0) n
         with i hi
       · simp [z', Fin.lt_def]
+      · simp [z', Fin.lt_def]
       · rw [Finset.mem_range] at hi
         simp [hi, hi.trans n.lt_add_one]
     _ ≤ _ := by
@@ -154,13 +207,14 @@ theorem continuousOn_of_differentiableOn_update_of_bddAbove {ι : Type*} [Finite
       dist_le_of_differentiableOn_update_of_norm_le hfd hM h hz) ?_
   convert ContinuousWithinAt.tendsto _
   · simp
-  · refine .const_mul _ <| tendsto_finset_sum _ fun i hi ↦ .div ?_ ?_ ?_
+  · refine continuousWithinAt_const.mul <| tendsto_finsetSum _ fun i _ ↦
+      ContinuousWithinAt.div ?_ ?_ ?_
     · exact Continuous.continuousWithinAt (by fun_prop)
     · exact Continuous.continuousWithinAt (by fun_prop)
     · rw [norm_ne_zero_iff, sub_ne_zero, conj_mul']
       norm_cast
       refine ne_of_gt ?_
       gcongr
-      simpa using hz i
+      simpa [← dist_eq_norm_sub] using hz i
 
 end Complex

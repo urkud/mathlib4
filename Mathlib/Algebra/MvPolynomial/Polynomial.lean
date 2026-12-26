@@ -11,7 +11,7 @@ public import Mathlib.Algebra.MvPolynomial.Equiv
 # Some lemmas relating polynomials and multivariable polynomials.
 -/
 
-@[expose] public section
+public section
 
 namespace MvPolynomial
 
@@ -38,6 +38,6 @@ theorem eval_polynomial_eval_finSuccEquiv {n : ℕ} {x : Fin n → R}
   simp only [eval₂_id]
   congr
   funext i
-  refine Fin.cases (by simp) (by simp) i
+  exact Fin.cases (by simp) (by simp) i
 
 end MvPolynomial

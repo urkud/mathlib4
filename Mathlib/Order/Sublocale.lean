@@ -21,7 +21,7 @@ Create separate definitions for `sInf_mem` and `HImpClosed` (also useful for `Co
 
 ## References
 
-* [J. Picada A. Pultr, *Frames and Locales*][picado2012]
+* {cite "picado2012"}[J. Picada A. Pultr, _Frames and Locales_]
 * https://ncatlab.org/nlab/show/sublocale
 * https://ncatlab.org/nlab/show/nucleus
 -/
@@ -31,21 +31,27 @@ Create separate definitions for `sInf_mem` and `HImpClosed` (also useful for `Co
 variable {X : Type*} [Order.Frame X]
 open Set
 
-/-- A sublocale of a locale `X` is a set `S` which is closed under all meets and such that
+/--
+A sublocale of a locale `X` is a set `S` which is closed under all meets and such that
 `x ⇨ s ∈ S` for all `x : X` and `s ∈ S`.
 
 Note that locales are the same thing as frames, but with reverse morphisms, which is why we assume
-`Frame X`. We only need to define locales categorically. See `Locale`. -/
+`Frame X`. We only need to define locales categorically. See `Locale`.
+-/
 structure Sublocale (X : Type*) [Order.Frame X] where
   /-- The set corresponding to the sublocale. -/
   carrier : Set X
-  /-- A sublocale is closed under all meets.
+  /--
+  A sublocale is closed under all meets.
 
-  Do NOT use directly. Use `Sublocale.sInf_mem` instead. -/
+  Do NOT use directly. Use `Sublocale.sInf_mem` instead.
+  -/
   sInf_mem' : ∀ s ⊆ carrier, sInf s ∈ carrier
-  /-- A sublocale is closed under heyting implication.
+  /--
+  A sublocale is closed under heyting implication.
 
-  Do NOT use directly. Use `Sublocale.himp_mem` instead. -/
+  Do NOT use directly. Use `Sublocale.himp_mem` instead.
+  -/
   himp_mem' : ∀ a b, b ∈ carrier → a ⇨ b ∈ carrier
 
 namespace Sublocale
@@ -54,19 +60,19 @@ variable {ι : Sort*} {S T : Sublocale X} {s : Set X} {f : ι → X} {a b : X}
 
 instance instSetLike : SetLike (Sublocale X) X where
   coe x := x.carrier
-  coe_injective' s1 s2 h := by cases s1; congr
+  coe_injective s1 s2 h := by cases s1; congr
+
+instance : PartialOrder (Sublocale X) := .ofSetLike (Sublocale X)
 
 @[simp] lemma mem_carrier : a ∈ S.carrier ↔ a ∈ S := .rfl
 
 @[simp] lemma mem_mk (carrier : Set X) (sInf_mem' himp_mem') :
     a ∈ mk carrier sInf_mem' himp_mem' ↔ a ∈ carrier := .rfl
 
-@[simp] lemma mk_le_mk (carrier₁ carrier₂ : Set X) (sInf_mem'₁ sInf_mem'₂ himp_mem'₁ himp_mem'₂) :
+@[simp, gcongr]
+lemma mk_le_mk (carrier₁ carrier₂ : Set X) (sInf_mem'₁ sInf_mem'₂ himp_mem'₁ himp_mem'₂) :
     mk carrier₁ sInf_mem'₁ himp_mem'₁ ≤ mk carrier₂ sInf_mem'₂ himp_mem'₂ ↔ carrier₁ ⊆ carrier₂ :=
   .rfl
-
-@[gcongr]
-alias ⟨_, _root_.GCongr.Sublocale.mk_le_mk⟩ := mk_le_mk
 
 initialize_simps_projections Sublocale (carrier → coe, as_prefix coe)
 
@@ -88,7 +94,7 @@ instance carrier.instSemilatticeInf : SemilatticeInf S := Subtype.semilatticeInf
 
 instance carrier.instOrderTop : OrderTop S := Subtype.orderTop top_mem
 
-instance carrier.instHImp : HImp S where himp a b := ⟨a ⇨ b, S.himp_mem b.2⟩
+instance carrier.instHImp : HImp S where himp a b := ⟨a ⇨ b, S.himp_mem b.property⟩
 
 instance carrier.instInfSet : InfSet S where
   sInf x := ⟨sInf (Subtype.val '' x), S.sInf_mem' _
@@ -108,7 +114,7 @@ instance carrier.instCompleteLattice : CompleteLattice S where
 
 instance carrier.instHeytingAlgebra : HeytingAlgebra S where
   le_himp_iff a b c := by simp [← Subtype.coe_le_coe, ← @Sublocale.coe_inf, himp]
-  compl a :=  a ⇨ ⊥
+  compl a := a ⇨ ⊥
   himp_bot _ := rfl
 
 instance carrier.instFrame : Order.Frame S where
@@ -203,11 +209,8 @@ def toSublocale (n : Nucleus X) : Sublocale X where
 @[simp]
 lemma mem_toSublocale {n : Nucleus X} {x : X} : x ∈ n.toSublocale ↔ ∃ y, n y = x := .rfl
 
-@[simp] lemma toSublocale_le_toSublocale {m n : Nucleus X} :
+@[simp, gcongr] lemma toSublocale_le_toSublocale {m n : Nucleus X} :
     m.toSublocale ≤ n.toSublocale ↔ n ≤ m := by simp [← SetLike.coe_subset_coe]
-
-@[gcongr]
-alias ⟨_, _root_.GCongr.Nucleus.toSublocale_le_toSublocale⟩ := toSublocale_le_toSublocale
 
 @[simp] lemma restrict_toSublocale (n : Nucleus X) (x : X) :
     n.toSublocale.restrict x = ⟨n x, x, rfl⟩ := by
@@ -233,10 +236,8 @@ lemma nucleusIsoSublocale.symm_eq_toNucleus :
 instance Sublocale.instCompleteLattice : CompleteLattice (Sublocale X) :=
   nucleusIsoSublocale.toGaloisInsertion.liftCompleteLattice
 
-instance Sublocale.instCoframeMinimalAxioms : Order.Coframe.MinimalAxioms (Sublocale X) where
+set_option backward.isDefEq.respectTransparency false in
+instance Sublocale.instCoframe : Order.Coframe (Sublocale X) := .ofMinimalAxioms {
   iInf_sup_le_sup_sInf a s := by simp [← toNucleus_le_toNucleus,
     nucleusIsoSublocale.symm_eq_toNucleus, nucleusIsoSublocale.symm.map_sup,
-    nucleusIsoSublocale.symm.map_sInf, sup_iInf_eq, nucleusIsoSublocale.symm.map_iInf]
-
-instance Sublocale.instCoframe : Order.Coframe (Sublocale X) :=
-  .ofMinimalAxioms instCoframeMinimalAxioms
+    nucleusIsoSublocale.symm.map_sInf, sup_iInf_eq, nucleusIsoSublocale.symm.map_iInf] }

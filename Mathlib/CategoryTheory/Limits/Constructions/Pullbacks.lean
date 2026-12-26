@@ -1,13 +1,11 @@
 /-
-Copyright (c) 2020 Markus Himmel. All rights reserved.
+Copyright (c) 2020 Julia Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Markus Himmel
+Authors: Julia Himmel
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
 public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
 
 /-!
 # Constructing pullbacks from binary products and equalizers
@@ -16,8 +14,7 @@ If a category has binary products and equalizers, then it has pullbacks.
 Also, if a category has binary coproducts and coequalizers, then it has pushouts.
 -/
 
-@[expose] public section
-
+public section
 
 universe v u
 
@@ -45,7 +42,7 @@ theorem hasLimit_cospan_of_hasLimit_pair_of_hasLimit_parallelPair {C : Type u} [
             exact PullbackCone.condition _)
           (by simp [π₁, e]) (by simp [π₂, e]) fun s m h₁ h₂ => by
           ext
-          · dsimp; simpa using h₁
+          · simpa using h₁
           · simpa using h₂ }
 
 section

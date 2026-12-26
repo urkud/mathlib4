@@ -48,20 +48,18 @@ theorem mem_range {m n : ℕ} : m ∈ range n ↔ m < n :=
 theorem notMem_range_self {n : ℕ} : n ∉ range n :=
   List.not_mem_range_self
 
-@[deprecated (since := "2025-05-23")] alias not_mem_range_self := notMem_range_self
-
 theorem self_mem_range_succ (n : ℕ) : n ∈ range (n + 1) :=
   List.self_mem_range_succ
 
 theorem range_add (a b : ℕ) : range (a + b) = range a + (range b).map (a + ·) :=
-  congr_arg ((↑) : List ℕ → Multiset ℕ) List.range_add
+  congr($List.range_add)
 
 theorem range_disjoint_map_add (a : ℕ) (m : Multiset ℕ) :
     Disjoint (range a) (m.map (a + ·)) := by
   rw [disjoint_left]
   intro x hxa hxb
   rw [range, mem_coe, List.mem_range] at hxa
-  obtain ⟨c, _, rfl⟩ := mem_map.1 hxb
+  obtain ⟨c, -, rfl⟩ := mem_map.1 hxb
   exact (Nat.le_add_right _ _).not_gt hxa
 
 theorem range_add_eq_union (a b : ℕ) : range (a + b) = range a ∪ (range b).map (a + ·) := by

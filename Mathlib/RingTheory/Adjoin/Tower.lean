@@ -18,10 +18,9 @@ public import Mathlib.RingTheory.Adjoin.FG
   C is algebra-finite over A, and C is module-finite over B, then B is algebra-finite over A.
 -/
 
-@[expose] public section
+public section
 
-
-open Pointwise
+open scoped Pointwise
 
 universe u v w u₁
 
@@ -40,12 +39,7 @@ theorem adjoin_restrictScalars (C D E : Type*) [CommSemiring C] [CommSemiring D]
     ext x
     change x ∈ Subsemiring.closure (_ ∪ S) ↔ x ∈ Subsemiring.closure (_ ∪ S)
     rw [this]
-  ext x
-  constructor
-  · rintro ⟨y, hy⟩
-    exact ⟨⟨algebraMap D E y, ⟨y, ⟨Algebra.mem_top, rfl⟩⟩⟩, hy⟩
-  · rintro ⟨⟨y, ⟨z, ⟨h0, h1⟩⟩⟩, h2⟩
-    exact ⟨z, Eq.trans h1 h2⟩
+  simp
 
 theorem adjoin_res_eq_adjoin_res (C D E F : Type*) [CommSemiring C] [CommSemiring D]
     [CommSemiring E] [CommSemiring F] [Algebra C D] [Algebra C E] [Algebra C F] [Algebra D F]
@@ -55,8 +49,8 @@ theorem adjoin_res_eq_adjoin_res (C D E F : Type*) [CommSemiring C] [CommSemirin
       (Algebra.adjoin D (algebraMap E F '' T)).restrictScalars C := by
   rw [adjoin_restrictScalars C E, adjoin_restrictScalars C D, ← hS, ← hT, ← Algebra.adjoin_image,
     ← Algebra.adjoin_image, ← AlgHom.coe_toRingHom, ← AlgHom.coe_toRingHom,
-    IsScalarTower.coe_toAlgHom, IsScalarTower.coe_toAlgHom, ← adjoin_union_eq_adjoin_adjoin, ←
-    adjoin_union_eq_adjoin_adjoin, Set.union_comm]
+    IsScalarTower.toRingHom_toAlgHom, IsScalarTower.toRingHom_toAlgHom,
+    ← adjoin_union_eq_adjoin_adjoin, ← adjoin_union_eq_adjoin_adjoin, Set.union_comm]
 
 end Algebra
 
@@ -110,9 +104,9 @@ theorem exists_subalgebra_of_fg (hAC : (⊤ : Subalgebra A C).FG) (hBC : (⊤ : 
         span (Algebra.adjoin A (↑s : Set B)) (↑(insert 1 y : Finset C) : Set C) ≤
       span (Algebra.adjoin A (↑s : Set B)) (↑(insert 1 y : Finset C) : Set C) := by
     rw [span_mul_span, span_le, coe_insert]
-    rintro _ ⟨yi, rfl | hyi, yj, rfl | hyj, rfl⟩ <;> dsimp
+    rintro - ⟨yi, rfl | hyi, yj, rfl | hyj, rfl⟩ <;> dsimp
     · rw [mul_one]
-      exact subset_span (Set.mem_insert _ _)
+      exact subset_span (Set.mem_insert_self _ _)
     · rw [one_mul]
       exact subset_span (Set.mem_insert_of_mem _ hyj)
     · rw [mul_one]
@@ -130,7 +124,7 @@ theorem exists_subalgebra_of_fg (hAC : (⊤ : Subalgebra A C).FG) (hBC : (⊤ : 
   convert restrictScalars_injective A (Algebra.adjoin A (s : Set B)) C _
   rw [restrictScalars_top, eq_top_iff, ← Algebra.top_toSubmodule, ← hx, Algebra.adjoin_eq_span,
     span_le]
-  refine fun r hr =>
+  exact fun r hr =>
     Submonoid.closure_induction (fun c hc => hxy c hc) (subset_span <| mem_insert_self _ _)
       (fun p q _ _ hp hq => hyy <| Submodule.mul_mem_mul hp hq) hr
 
