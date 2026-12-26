@@ -5,14 +5,28 @@ Authors: Yury G. Kudryashov
 -/
 module
 
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Complex.UnitDisc.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Topology
 public import Mathlib.Analysis.Complex.UpperHalfPlane.FixedPoints
-public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Topology
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.FinTwo
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
 
 /-!
+# The unit disc and the upper half-plane
+
+In this file we define `Complex.UnitDisc.homeomorphUpperHalfPlane`,
+a Möbius transformation between the unit disc and the upper half-plane,
+and use it to transfer the actions of `GL (Fin 2) ℝ`, `PGL(2, ℝ)`, and `SL(2, ℝ)`
+from the upper half-plane to the unit disc.
+
+We show that these actions are transitive and that `SL(2, ℝ)` acts by holomorphic maps.
+Note that the elements of `GL (Fin 2) ℝ` with negative determinant act by antiholomorphic maps.
 -/
 
 open scoped MatrixGroups UpperHalfPlane ComplexConjugate
@@ -27,7 +41,7 @@ theorem Circle.re_coe_eq_one {z : Circle} : (z : ℂ).re = 1 ↔ z = 1 := by
 namespace UpperHalfPlane
 
 theorem norm_sub_I_lt_norm_add_I (z : ℍ) :
-    ‖(z - I : ℂ)‖ < ‖(z + I : ℂ)‖ := by
+    ‖(z - .I : ℂ)‖ < ‖(z + .I : ℂ)‖ := by
   suffices √(z.re ^ 2 + (z.im - 1) ^ 2) < √(z.re ^ 2 + (z.im + 1) ^ 2) by
     simpa [Complex.norm_eq_sqrt_sq_add_sq]
   gcongr √(_ + ?_)
@@ -124,6 +138,19 @@ instance : MulAction.IsPretransitive PGL(2, ℝ) 𝔻 where
     MulAction.exists_smul_eq PGL(2, ℝ) (homeomorphUpperHalfPlane x)
       (homeomorphUpperHalfPlane y) |>.imp fun c hc ↦ by simp [Equiv.smul_def, hc]
 
+instance : MulAction SL(2, ℝ) 𝔻 :=
+  homeomorphUpperHalfPlane.toEquiv.mulAction _
+
+theorem homeomorphUpperHalfPlane_sl_smul (g : SL(2, ℝ)) (z : 𝔻) :
+    homeomorphUpperHalfPlane (g • z) = g • homeomorphUpperHalfPlane z := by
+  simp [Equiv.smul_def]
+
+/-- `SL(2, ℝ)` acts transitively on the unit disc. -/
+instance : MulAction.IsPretransitive SL(2, ℝ) 𝔻 where
+  exists_smul_eq x y :=
+    MulAction.exists_smul_eq SL(2, ℝ) (homeomorphUpperHalfPlane x)
+      (homeomorphUpperHalfPlane y) |>.imp fun c hc ↦ by simp [Equiv.smul_def, hc]
+
 instance : FaithfulSMul PGL(2, ℝ) 𝔻 where
   eq_of_smul_eq_smul {a b} h := eq_of_smul_eq_smul (α := ℍ) fun x ↦ by
     simpa [Equiv.smul_def] using h <| homeomorphUpperHalfPlane.symm x
@@ -148,6 +175,48 @@ theorem coe_gl_smul_of_det_pos {g : GL (Fin 2) ℝ} (hg : 0 < (g.det : ℝ)) (z 
   ring_nf
   rw [I_sq]
   ring
+
+section Differentiable
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : E → 𝔻} {s : Set E} {x : E}
+
+/-- The action of an element of `SL(2, ℝ)` on the unit disc is holomorphic. -/
+theorem _root_.DifferentiableWithinAt.unitDisc_sl_smul
+    (hf : DifferentiableWithinAt ℂ (fun y ↦ (f y : ℂ)) s x) (g : SL(2, ℝ)) :
+    DifferentiableWithinAt ℂ (fun y ↦ (↑(g • f y) : ℂ)) s x := by
+  have h₁ : DifferentiableWithinAt ℂ (fun y ↦ (homeomorphUpperHalfPlane (f y) : ℂ)) s x := by
+    simp only [coe_homeomorphUpperHalfPlane_apply, div_eq_mul_inv]
+    exact ((hf.const_add 1).const_mul I).mul <|
+      (hf.const_sub 1).inv (by simp [sub_eq_zero, (coe_ne_one _).symm])
+  have h₂ : DifferentiableWithinAt ℂ (fun y ↦ (↑(g • homeomorphUpperHalfPlane (f y)) : ℂ)) s x := by
+    simp only [UpperHalfPlane.coe_specialLinearGroup_apply, div_eq_mul_inv]
+    exact ((h₁.const_mul _).add_const _).mul <| ((h₁.const_mul _).add_const _).inv <|
+      (homeomorphUpperHalfPlane (f x)).denom_ne_zero g
+  have h₃ (y : E) : (↑(g • f y) : ℂ) =
+      (↑(g • homeomorphUpperHalfPlane (f y)) - I) *
+        (↑(g • homeomorphUpperHalfPlane (f y)) + I)⁻¹ := by
+    rw [← div_eq_mul_inv, ← coe_homeomorphUpperHalfPlane_symm_apply,
+      ← homeomorphUpperHalfPlane_sl_smul, Homeomorph.symm_apply_apply]
+  simp only [h₃]
+  exact (h₂.sub_const _).mul <| (h₂.add_const _).inv (UpperHalfPlane.coe_add_I_ne_zero _)
+
+@[simp]
+theorem differentiableWithinAt_sl_smul_iff (g : SL(2, ℝ)) :
+    DifferentiableWithinAt ℂ (fun y ↦ (↑(g • f y) : ℂ)) s x ↔
+      DifferentiableWithinAt ℂ (fun y ↦ (f y : ℂ)) s x :=
+  ⟨fun h ↦ by simpa using h.unitDisc_sl_smul g⁻¹, fun h ↦ h.unitDisc_sl_smul g⟩
+
+@[simp]
+theorem differentiableOn_sl_smul_iff (g : SL(2, ℝ)) :
+    DifferentiableOn ℂ (fun y ↦ (↑(g • f y) : ℂ)) s ↔ DifferentiableOn ℂ (fun y ↦ (f y : ℂ)) s := by
+  simp [DifferentiableOn]
+
+@[simp]
+theorem differentiableAt_sl_smul_iff (g : SL(2, ℝ)) :
+    DifferentiableAt ℂ (fun y ↦ (↑(g • f y) : ℂ)) x ↔ DifferentiableAt ℂ (fun y ↦ (f y : ℂ)) x := by
+  simp [← differentiableWithinAt_univ]
+
+end Differentiable
 
 lemma det_translate_pos (z : 𝔻) :
     0 < Matrix.det !![1 + z.re, -z.im; -z.im, 1 - z.re] := by
@@ -194,7 +263,10 @@ theorem translate_neg (z : 𝔻) : (-z).translate = z.translate⁻¹ := by
 
 @[simp]
 theorem translate_zero : translate 0 = 1 := by
-  simp [translate, ← Matrix.one_fin_two]
+  rw [translate, ← map_one Matrix.ProjGenLinGroup.mk]
+  congr 1
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
 
 end UnitDisc
 

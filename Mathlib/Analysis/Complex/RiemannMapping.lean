@@ -12,7 +12,7 @@ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 public import Mathlib.Analysis.Complex.CoveringMap
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.Complex.Schwarz
-public import Mathlib.Analysis.Complex.UnitDisc.Shift
+public import Mathlib.Analysis.Complex.UnitDisc.HomeomorphHalfPlane
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.RingTheory.SimpleRing.Principal
@@ -31,7 +31,7 @@ import Mathlib.Topology.UniformSpace.Ascoli
 -/
 
 open Set Metric Function Filter
-open scoped Pointwise Topology ComplexConjugate Real BigOperators Uniformity
+open scoped Pointwise Topology MatrixGroups Uniformity
 
 namespace Complex
 
@@ -142,157 +142,129 @@ lemma exists_mapsTo_unitBall_injOn_deriv_ne_zero {U : Set ℂ} (hUo : IsOpen U)
     rw [(hasDerivAt_const _ _).fun_div (hdz.hasDerivAt.sub_const _) _ |>.deriv] <;>
       simp [*, ne_of_gt, sub_eq_zero]
 
+/-- Auxiliary lemma: extend a self-map `k` of the unit disc to a function `ℂ → ℂ`.
+We state holomorphy of `k` as "`k` sends holomorphic families to holomorphic families". -/
+private theorem exists_differentiableOn_ball_comp_eq (k : UnitDisc → UnitDisc)
+    (hk : ∀ {f : ℂ → UnitDisc}, DifferentiableOn ℂ (fun z ↦ (f z : ℂ)) (ball 0 1) →
+      DifferentiableOn ℂ (fun z ↦ (k (f z) : ℂ)) (ball 0 1)) :
+    ∃ h : ℂ → ℂ, DifferentiableOn ℂ h (ball 0 1) ∧ ∀ w : UnitDisc, h w = k w := by
+  have hinv := leftInverse_invFun UnitDisc.coe_injective
+  refine ⟨fun z ↦ k (invFun UnitDisc.coe z), hk ?_, fun w ↦ congr(↑(k $(hinv w)))⟩
+  refine differentiableOn_id.congr fun z hz ↦ ?_
+  lift z to UnitDisc using by simpa using hz
+  rw [hinv, id]
+
 public section
 
-namespace UnitDisc
-
-@[fun_prop]
-theorem continuous_shift (z : 𝔻) : Continuous z.shift := by
-  simp only [isEmbedding_coe.continuous_iff, Function.comp_def, coe_shift]
-  exact .div (by fun_prop) (by fun_prop) fun _ ↦ shift_den_ne_zero _ _
-
-end UnitDisc
-
-theorem UnitDisc.hasDerivWithinAt_shift_comp {f : ℂ → UnitDisc} {z f' : ℂ} {s : Set ℂ}
-    (w : UnitDisc) (hf : HasDerivWithinAt (fun x ↦ ↑(f x)) f' s z) :
-    HasDerivWithinAt (fun x ↦ w.shift (f x) : ℂ → ℂ)
-      ((1 - ‖(w : ℂ)‖ ^ 2) / (1 + conj ↑w * f z) ^ 2 * f') s z := by
-  simp only [coe_shift]
-  convert (hf.const_add _).fun_div ((hf.const_mul _).const_add _) _ using 1
-  · rw [← mul_conj']
-    ring
-  · apply UnitDisc.shift_den_ne_zero
-
-theorem UnitDisc.hasDerivAt_shift_comp {f : ℂ → UnitDisc} {z f' : ℂ} (w : UnitDisc)
-    (hf : HasDerivAt (fun x ↦ ↑(f x)) f' z) :
-    HasDerivAt (fun x ↦ w.shift (f x) : ℂ → ℂ)
-      ((1 - ‖(w : ℂ)‖ ^ 2) / (1 + conj ↑w * f z) ^ 2 * f') z :=
-  (hasDerivWithinAt_shift_comp w hf.hasDerivWithinAt).hasDerivAt univ_mem
-
-@[simp]
-theorem UnitDisc.differentiableWithinAt_shift_comp_iff {f : ℂ → UnitDisc} {z : ℂ} {s : Set ℂ}
-    (w : UnitDisc) :
-    DifferentiableWithinAt ℂ (fun x ↦ w.shift (f x) : ℂ → ℂ) s z ↔
-      DifferentiableWithinAt ℂ (f · : ℂ → ℂ) s z := by
-  refine ⟨fun h ↦ ?_, fun h ↦
-    (hasDerivWithinAt_shift_comp w h.hasDerivWithinAt).differentiableWithinAt⟩
-  simpa using (hasDerivWithinAt_shift_comp (-w) h.hasDerivWithinAt).differentiableWithinAt
-
-@[simp]
-theorem UnitDisc.differentiableOn_shift_comp_iff {f : ℂ → UnitDisc} {s : Set ℂ} (w : UnitDisc) :
-    DifferentiableOn ℂ (fun x ↦ w.shift (f x) : ℂ → ℂ) s ↔
-      DifferentiableOn ℂ (f · : ℂ → ℂ) s := by
-  simp [DifferentiableOn]
-
-@[simp]
-theorem UnitDisc.differentiableAt_shift_comp_iff {f : ℂ → UnitDisc} {z : ℂ} (w : UnitDisc) :
-    DifferentiableAt ℂ (fun x ↦ w.shift (f x) : ℂ → ℂ) z ↔
-      DifferentiableAt ℂ (f · : ℂ → ℂ) z := by
-  refine ⟨fun h ↦ ?_, fun h ↦ (hasDerivAt_shift_comp w h.hasDerivAt).differentiableAt⟩
-  simpa using (hasDerivAt_shift_comp (-w) h.hasDerivAt).differentiableAt
-
-@[simp]
-theorem UnitDisc.deriv_shift_comp (f : ℂ → UnitDisc) (z : ℂ) (w : UnitDisc) :
-    deriv (fun x ↦ w.shift (f x) : ℂ → ℂ) z =
-      (1 - ‖(w : ℂ)‖ ^ 2) / (1 + conj ↑w * f z) ^ 2 * deriv (f · : ℂ → ℂ) z := by
-  by_cases hfd : DifferentiableAt ℂ (f · : ℂ → ℂ) z
-  · exact (hasDerivAt_shift_comp w hfd.hasDerivAt).deriv
-  · rw [deriv_zero_of_not_differentiableAt hfd, deriv_zero_of_not_differentiableAt, mul_zero]
-    simpa using hfd
-
-theorem UnitDisc.deriv_shift_comp_eq_zero (f : ℂ → UnitDisc) (z : ℂ) (w : UnitDisc) :
-    deriv (fun x ↦ w.shift (f x) : ℂ → ℂ) z = 0 ↔ deriv (f · : ℂ → ℂ) z = 0 := by
-  simp only [deriv_shift_comp, mul_eq_zero, div_eq_zero_iff, pow_eq_zero_iff two_ne_zero,
-    shift_den_ne_zero, or_false]
-  apply or_iff_right
-  exact mod_cast sub_ne_zero.mpr w.sq_norm_lt_one.ne'
-
 theorem exists_map_unitDisc_injOn_deriv_ne_zero₀ {U : Set ℂ} (hUo : IsOpen U)
-    (hUc : IsSimplyConnected U) (hU : U ≠ univ) (x : ℂ) :
-    ∃ f : ℂ → UnitDisc, f x = 0 ∧ InjOn f U ∧ (∀ z ∈ U, deriv (UnitDisc.coe ∘ f) z ≠ 0) := by
+    (hUc : IsSimplyConnected U) (hU : U ≠ univ) {x : ℂ} (hx : x ∈ U) :
+    ∃ f : ℂ → UnitDisc, f x = 0 ∧ InjOn f U ∧ DifferentiableOn ℂ (UnitDisc.coe ∘ f) U ∧
+      deriv (UnitDisc.coe ∘ f) x ≠ 0 := by
   classical
-  obtain ⟨f, hf_inj, hf_deriv⟩ :
-      ∃ f : ℂ → UnitDisc, InjOn f U ∧ ∀ z ∈ U, deriv (UnitDisc.coe ∘ f) z ≠ 0 := by
+  obtain ⟨f, hf_inj, hfd, hf_deriv⟩ :
+      ∃ f : ℂ → UnitDisc, InjOn f U ∧ DifferentiableOn ℂ (UnitDisc.coe ∘ f) U ∧
+        deriv (UnitDisc.coe ∘ f) x ≠ 0 := by
     rcases exists_mapsTo_unitBall_injOn_deriv_ne_zero hUo hUc hU with ⟨f, hfU, hf_inj, hdf⟩
-    use fun z ↦ if hz : z ∈ U then .mk (f z) (by simpa using hfU hz) else 0
-    constructor
-    · simp +contextual [InjOn, UnitDisc.mk_inj, hf_inj.eq_iff]
-    · intro z hz
-      convert hdf z hz using 1
-      apply Filter.EventuallyEq.deriv_eq
-      filter_upwards [hUo.mem_nhds hz] with w hw
-      simp [hw]
-  use fun z ↦ (-f x).shift (f z)
-  refine ⟨?map_x, (-f x).shift.injective.comp_injOn hf_inj, ?deriv⟩
-  case map_x => simp
-  case deriv =>
-    simpa only [Function.comp_def, ne_eq, UnitDisc.deriv_shift_comp_eq_zero]
+    set g : ℂ → UnitDisc := fun z ↦ if hz : z ∈ U then .mk (f z) (by simpa using hfU hz) else 0
+    have hgf : EqOn (UnitDisc.coe ∘ g) f U := fun z hz ↦ by simp [g, hz]
+    refine ⟨g, .of_comp (f := g) (g := UnitDisc.coe) (hf_inj.congr hgf.symm), ?_, ?_⟩
+    · exact DifferentiableOn.congr (fun z hz ↦
+        (differentiableAt_of_deriv_ne_zero (hdf z hz)).differentiableWithinAt) hgf
+    · rw [(hgf.eventuallyEq_of_mem (hUo.mem_nhds hx)).deriv_eq]
+      exact hdf x hx
+  obtain ⟨a, ha⟩ := MulAction.exists_smul_eq SL(2, ℝ) (f x) 0
+  have hafd : DifferentiableOn ℂ (UnitDisc.coe ∘ (a • f ·)) U :=
+    (UnitDisc.differentiableOn_sl_smul_iff a).mpr hfd
+  refine ⟨(a • f ·), ha, (MulAction.injective a).comp_injOn hf_inj, hafd, fun h₀ ↦ hf_deriv ?_⟩
+  obtain ⟨h, hhd, hh⟩ := exists_differentiableOn_ball_comp_eq (fun w ↦ a⁻¹ • w)
+    ((UnitDisc.differentiableOn_sl_smul_iff a⁻¹).mpr ·)
+  have hcomp : UnitDisc.coe ∘ f = h ∘ (UnitDisc.coe ∘ (a • f ·)) := by
+    ext z
+    simp [hh]
+  rw [hcomp, deriv_comp _ _ (hafd.differentiableAt (hUo.mem_nhds hx)), h₀, mul_zero]
+  exact hhd.differentiableAt <| isOpen_ball.mem_nhds <| by simp [UnitDisc.norm_lt_one]
 
+/-- A step in the proof of the Riemann Mapping Theorem.
+
+Let `f` be an injective holomorphic map from a simply connected domain `U` to the unit disc
+such that `f x = 0` and `deriv f x ≠ 0`.
+If `f` isn't surjective, then there exists another map `F` with the same properties
+and a larger norm of the derivative at `x`.
+
+Indeed, suppose that `f` omits a value `c`. Choose `a : SL(2, ℝ)` that sends `c` to zero,
+a branch `g` of the square root of `a • f`, and `b : SL(2, ℝ)` that sends `g x` to zero.
+Then `F = b • g` works, because `f = k ∘ F`, where `k w = a⁻¹ • (b⁻¹ • w) ^ 2`
+is a non-injective self-map of the unit disc that fixes zero,
+hence `‖deriv k 0‖ < 1` by the Schwarz lemma. -/
 theorem exist_map_unitDisc_injOn_norm_deriv_gt {U : Set ℂ} (hUo : IsOpen U)
-    (hUc : IsSimplyConnected U) (hU : U ≠ univ) {x : ℂ} (hx : x ∈ U) {f : ℂ → UnitDisc}
+    (hUc : IsSimplyConnected U) {x : ℂ} (hx : x ∈ U) {f : ℂ → UnitDisc}
     (hdf : DifferentiableOn ℂ (UnitDisc.coe ∘ f) U) (hf₀ : f x = 0) (hf_inj : InjOn f U)
-    (hsurj : ¬SurjOn f U univ) :
+    (hdf₀ : deriv (UnitDisc.coe ∘ f) x ≠ 0) (hsurj : ¬SurjOn f U univ) :
     ∃ g : ℂ → UnitDisc, g x = 0 ∧ InjOn g U ∧ DifferentiableOn ℂ (UnitDisc.coe ∘ g) U ∧
       ‖deriv (UnitDisc.coe ∘ f) x‖ < ‖deriv (UnitDisc.coe ∘ g) x‖ := by
-  by_cases hdf₀ : deriv (UnitDisc.coe ∘ f) x = 0
-  · rcases exists_map_unitDisc_injOn_deriv_ne_zero₀ hUo hUc hU x with ⟨g, hg₀, hg_inj, hdg⟩
-    refine ⟨g, hg₀, hg_inj, fun z hz ↦ ?_, ?_⟩
-    · exact (differentiableAt_of_deriv_ne_zero (hdg z hz)).differentiableWithinAt
-    · simpa [hdf₀] using hdg x hx
   obtain ⟨c, hc⟩ : ∃ c, ∀ z ∈ U, f z ≠ c := by simpa [SurjOn, eq_univ_iff_forall] using hsurj
-  have hcf : ContinuousOn f U := by
-    rw [UnitDisc.isEmbedding_coe.continuousOn_iff]
-    exact hdf.continuousOn
-  rcases UnitDisc.exists_continuousOn_pow_eq hUc hUo ((-c).continuous_shift.comp_continuousOn hcf)
-    (by simpa) 2 with ⟨g, hgc, hgf⟩
+  -- Send the omitted value `c` to zero, then take a branch `g` of the square root.
+  obtain ⟨a, ha⟩ := MulAction.exists_smul_eq SL(2, ℝ) c 0
+  have hafd : DifferentiableOn ℂ (UnitDisc.coe ∘ (a • f ·)) U :=
+    (UnitDisc.differentiableOn_sl_smul_iff a).mpr hdf
+  have haf₀ : ∀ z ∈ U, a • f z ≠ 0 := fun z hz ↦ by
+    rw [← ha, (MulAction.injective a).ne_iff]
+    exact hc z hz
+  obtain ⟨g, hgc, hgf⟩ := UnitDisc.exists_continuousOn_pow_eq hUc hUo
+    (UnitDisc.isEmbedding_coe.continuousOn_iff.mpr hafd.continuousOn) (by simpa using haf₀) 2
   have hg₀ : ∀ z ∈ U, g z ≠ 0 := by
+    intro z hz hgz
+    apply haf₀ z hz
+    simp [← hgf, hgz]
+  have hgd : DifferentiableOn ℂ (UnitDisc.coe ∘ g) U := by
     intro z hz
-    suffices g z ^ (2 : ℕ+) ≠ 0 by simpa using this
-    simp [hgf, hc z hz]
-  have hdg : ∀ z ∈ U, HasDerivAt (g · : ℂ → ℂ)
-      ((1 - ‖(c : ℂ)‖ ^ 2) / (2 * g z * (1 - conj ↑c * f z) ^ 2) * deriv (f · : ℂ → ℂ) z) z := by
-    intro z hz
-    convert (hasDerivAt_pow 2 _).of_comp_left
+    refine (HasDerivAt.of_comp_left
       (UnitDisc.continuous_coe.continuousAt.comp <| hgc.continuousAt <| hUo.mem_nhds hz)
-      (UnitDisc.hasDerivAt_shift_comp _ <| (hdf.hasDerivAt <| hUo.mem_nhds hz)) _
-      (.of_forall fun x ↦ congr(UnitDisc.coe $(hgf x))) using 1
-    · simp [Function.comp_def, field]
-    · simp [Function.comp_def, field, ← sub_eq_add_neg]
-    · simp [*]
-  have hg_sq_norm (z : ℂ) : ‖(g z : ℂ)‖ ^ 2 = ‖((-c).shift (f z) : ℂ)‖ := by
-    rw [← norm_pow, ← PNat.val_ofNat, ← UnitDisc.coe_pow, hgf, Function.comp_apply]
-  have hg_norm (z : ℂ) : ‖(g z : ℂ)‖ = √‖((-c).shift (f z) : ℂ)‖ := by
-    rw [← Real.sqrt_sq (norm_nonneg _), hg_sq_norm]
-  refine ⟨(-g x).shift ∘ g, ?map_x, ?injOn, ?deriv, ?norm_deriv⟩
-  case map_x => simp
-  case injOn =>
-    refine (-g x).shift.injective.comp_injOn fun z hz w hw hzw ↦ ?_
-    simpa [hgf, hf_inj.eq_iff hz hw] using congr($hzw ^ (2 : ℕ+))
-  case deriv =>
-    exact (-g x).differentiableOn_shift_comp_iff.mpr fun z hz ↦
-      (hdg z hz).differentiableAt.differentiableWithinAt
-  case norm_deriv =>
-    have hkey : ‖deriv (UnitDisc.coe ∘ ⇑(-g x).shift ∘ g) x‖ =
-        ‖deriv (f · : ℂ → ℂ) x‖ * (√‖(c : ℂ)‖ + √‖(c⁻¹ : ℂ)‖) / 2 := by
-      have hgx : ‖(g x : ℂ)‖ = √‖(c : ℂ)‖ := by simp [hg_norm, hf₀]
-      simp only [Function.comp_def, UnitDisc.deriv_shift_comp, (hdg x hx).deriv, norm_mul, norm_div,
-        ← mul_assoc, conj_mul', UnitDisc.coe_neg, map_neg, neg_mul]
-      conv_rhs => rw [mul_comm, mul_div_right_comm]
-      congr 1
-      norm_cast
-      have hpos₁ : 0 < 1 - ‖(c : ℂ)‖ := sub_pos.2 c.norm_lt_one
-      have hpos₂ : 0 < 1 - ‖(c : ℂ)‖ ^ 2 := sub_pos.2 c.sq_norm_lt_one
-      simp [field, hgx, hf₀, ← sub_eq_add_neg, abs_of_pos, hpos₁, hpos₂]
-      ring
-    rw [hkey, mul_div_assoc]
-    apply lt_mul_of_one_lt_right
-    · simpa using hdf₀
-    · have hc₀ : 0 < ‖(c : ℂ)‖ := by simpa [hf₀] using (hc x hx).symm
-      suffices √‖(c : ℂ)‖ * 2 < ‖(c : ℂ)‖ + 1 by simpa [field] using this
-      have : √‖(c : ℂ)‖ ≠ 1 := by simp [c.norm_ne_one]
-      rw [← sub_ne_zero, ← sq_pos_iff, sub_sq, Real.sq_sqrt] at this
-      · linear_combination this
-      · apply norm_nonneg
+      (hasDerivAt_pow 2 _) (hafd.hasDerivAt <| hUo.mem_nhds hz) (by simpa using hg₀ z hz)
+      (.of_forall fun w ↦ ?_)).differentiableAt.differentiableWithinAt
+    simpa using congr(UnitDisc.coe $(hgf w))
+  -- Postcompose with a Möbius transformation `b` to get a map that sends `x` to zero.
+  obtain ⟨b, hb⟩ := MulAction.exists_smul_eq SL(2, ℝ) (g x) 0
+  have hbgd : DifferentiableOn ℂ (UnitDisc.coe ∘ (b • g ·)) U :=
+    (UnitDisc.differentiableOn_sl_smul_iff b).mpr hgd
+  refine ⟨(b • g ·), hb, (MulAction.injective b).comp_injOn fun z hz w hw hzw ↦ ?_, hbgd, ?_⟩
+  · apply hf_inj hz hw
+    apply MulAction.injective a
+    simp [← hgf, hzw]
+  -- The original map factors through the new one
+  -- via a non-injective self-map `k` of the unit disc.
+  obtain ⟨k, hkd, hk⟩ := exists_differentiableOn_ball_comp_eq
+    (fun w ↦ a⁻¹ • (b⁻¹ • w) ^ (2 : ℕ+)) fun hd ↦ by
+      refine (UnitDisc.differentiableOn_sl_smul_iff a⁻¹).mpr ?_
+      simpa using ((UnitDisc.differentiableOn_sl_smul_iff b⁻¹).mpr hd).fun_pow 2
+  have hcomp : UnitDisc.coe ∘ f = k ∘ (UnitDisc.coe ∘ (b • g ·)) := by
+    ext z
+    simp [hk, hgf]
+  have hk₀ : k 0 = 0 := by simpa [hf₀, hb] using (congrFun hcomp x).symm
+  have hk_maps : MapsTo k (ball 0 1) (closedBall (k 0) 1) := by
+    intro z hz
+    lift z to UnitDisc using by simpa using hz
+    simpa [hk, hk₀] using (UnitDisc.norm_lt_one _).le
+  have hk_inj : ¬InjOn k (ball 0 1) := by
+    intro hinj
+    set p : UnitDisc := .mk (1 / 2) (by norm_num)
+    have hp : b • p = b • (-p) := by
+      apply UnitDisc.coe_injective
+      apply hinj (by simp [UnitDisc.norm_lt_one]) (by simp [UnitDisc.norm_lt_one])
+      have : p ^ (2 : ℕ+) = (-p) ^ (2 : ℕ+) := by ext; simp
+      simp [hk, this]
+    have := congr(($(MulAction.injective b hp) : ℂ))
+    norm_num [p] at this
+  have hk_deriv : ‖deriv k 0‖ < 1 := by
+    simpa using norm_deriv_lt_div_of_mapsTo_ball_of_not_injOn hkd hk_maps one_pos one_pos hk_inj
+  have hderiv : deriv (UnitDisc.coe ∘ f) x =
+      deriv k 0 * deriv (UnitDisc.coe ∘ (b • g ·)) x := by
+    rw [hcomp, deriv_comp _ _ (hbgd.differentiableAt (hUo.mem_nhds hx))]
+    · simp [hb]
+    · exact hkd.differentiableAt <| isOpen_ball.mem_nhds <| by simp [UnitDisc.norm_lt_one]
+  rw [hderiv, norm_mul]
+  refine mul_lt_of_lt_one_left (norm_pos_iff.mpr fun h ↦ hdf₀ ?_) hk_deriv
+  rw [hderiv, h, mul_zero]
 
 theorem uniformEquicontinuousOn_of_thickening_subset_of_forall_norm_le {ι E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F]
@@ -358,11 +330,10 @@ theorem exists_bijOn_unitBall_map_eq_zero {U : Set ℂ} (hUo : IsOpen U) (hUc : 
       F f x₀ = 0}
   have hsd : ∀ f ∈ s, DifferentiableOn ℂ (F f) U := fun f hf ↦ hf.2.2.1
   have hs_ne : s.Nonempty := by
-    rcases exists_map_unitDisc_injOn_deriv_ne_zero₀ hUo hUc hU x₀ with ⟨f, hf₀, hf_inj, hfd⟩
+    rcases exists_map_unitDisc_injOn_deriv_ne_zero₀ hUo hUc hU hx₀ with
+      ⟨f, hf₀, hf_inj, hfd, hf_deriv⟩
     exact ⟨UniformOnFun.ofFun 𝔖 (f ·), fun x hx ↦ (f x).property,
-      by simpa [F, InjOn] using hf_inj, fun z hz ↦
-        differentiableAt_of_deriv_ne_zero (hfd z hz) |>.differentiableWithinAt,
-      hfd x₀ hx₀, by simp [F, hf₀]⟩
+      by simpa [F, InjOn] using hf_inj, hfd, hf_deriv, by simp [F, hf₀]⟩
   have hcmpct := ArzelaAscoli.isCompact_closure_of_isClosedEmbedding h𝔖K (X := ℂ) (s := s) (F := F)
     .id ?eqcont ?bdd
   case eqcont =>
@@ -427,14 +398,15 @@ theorem exists_bijOn_unitBall_map_eq_zero {U : Set ℂ} (hUo : IsOpen U) (hUc : 
     simp at hdf₀_x₀
   refine ⟨F f₀, hf₀_diff, ⟨hf₀_mapsTo, hf₀_inj, ?_⟩, hf₀_x₀⟩
   by_contra hsurj
-  clear hf₀_mem hdf₀_x₀
+  clear hf₀_mem
   rw [isMaxOn_iff] at hf₀_max
   wlog hf₀_lt : ∀ z, ‖F f₀ z‖ < 1 generalizing f₀
   · classical
+    have hderiv : deriv (U.indicator (F f₀)) x₀ = deriv (F f₀) x₀ :=
+      U.eqOn_indicator.eventuallyEq_of_mem (hUo.mem_nhds hx₀) |>.deriv_eq
     apply this (UniformOnFun.ofFun _ <| U.indicator (F f₀))
-    · have : deriv (U.indicator (F f₀)) x₀ = deriv (F f₀) x₀ :=
-        U.eqOn_indicator.eventuallyEq_of_mem (hUo.mem_nhds hx₀) |>.deriv_eq
-      simpa [this, F] using hf₀_max
+    · simpa [hderiv, F] using hf₀_max
+    · simpa [hderiv, F] using hdf₀_x₀
     · simpa [F, U.eqOn_indicator.mapsTo_iff]
     · simpa [F, differentiableOn_congr U.eqOn_indicator]
     · simp [F, hf₀_x₀]
@@ -445,8 +417,9 @@ theorem exists_bijOn_unitBall_map_eq_zero {U : Set ℂ} (hUo : IsOpen U) (hUc : 
   lift F f₀ to ℂ → UnitDisc using hf₀_lt with f hf
   replace hsurj : ¬SurjOn f U univ := by
     simpa [SurjOn, eq_univ_iff_forall, subset_def, UnitDisc.exists, ← UnitDisc.coe_inj] using hsurj
-  rcases exist_map_unitDisc_injOn_norm_deriv_gt hUo hUc hU hx₀ hf₀_diff (by simpa using hf₀_x₀)
-    (by simpa [InjOn] using hf₀_inj) hsurj with ⟨g, hg₀, hg_inj, hdg, hg_lt⟩
+  rcases exist_map_unitDisc_injOn_norm_deriv_gt hUo hUc hx₀ hf₀_diff (by simpa using hf₀_x₀)
+    (by simpa [InjOn] using hf₀_inj) (norm_pos_iff.mp hdf₀_x₀) hsurj with
+    ⟨g, hg₀, hg_inj, hdg, hg_lt⟩
   refine hf₀_max (UniformOnFun.ofFun _ (g · : ℂ → ℂ)) (subset_closure ?_) |>.not_gt hg_lt
   refine ⟨fun z _ ↦ (g z).property, by simpa [F, InjOn] using hg_inj, hdg, ?_,
     by simpa [F] using hg₀⟩
