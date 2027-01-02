@@ -11,9 +11,11 @@ public import Mathlib.Topology.Order.LeftRightLim
 public import Mathlib.Topology.Semicontinuity.Defs
 public import Mathlib.Topology.UniformSpace.UniformConvergenceTopology
 
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.Normed.Field.Basic
 import Mathlib.Analysis.Normed.Group.Uniform
 import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Set.Pairwise.List
 
 /-!
 # Functions of bounded variation
@@ -47,9 +49,9 @@ more tedious with an `ℝ`-valued or `ℝ≥0`-valued variation, since one would
 that the sets one uses are nonempty and bounded above as these are only conditionally complete.
 -/
 
-@[expose] public section
+public section
 
-open scoped NNReal ENNReal Topology UniformConvergence
+open scoped NNReal ENNReal Topology UniformConvergence Function
 open Set Filter OrderDual
 
 variable {α : Type*} [LinearOrder α] {E M : Type*} [TopologicalSpace E] [WeakPseudoEMetricSpace E]
@@ -75,6 +77,139 @@ def LocallyBoundedVariationOn (f : α → E) (s : Set α) :=
 
 namespace eVariationOn
 
+theorem eq_iSup_seq_nat (f : α → E) (s : Set α) :
+    eVariationOn f s = ⨆ p : ℕ × { u : ℕ → α // Monotone u ∧ ∀ i, u i ∈ s },
+      ∑ i ∈ Finset.range p.1, edist (f (p.2.val (i + 1))) (f (p.2.val i)) :=
+  (rfl)
+
+theorem listSum_le_of_isChain_right_le_left {ι : Type*} {s : Set α} {is : List ι} {l : ι → α}
+    {u : ι → α} (f : α → E) (hl : ∀ i ∈ is, l i ∈ s) (hu : ∀ i ∈ is, u i ∈ s)
+    (hle : ∀ i ∈ is, l i ≤ u i) (hchain : is.IsChain (u · ≤ l ·)) :
+    (is.map (fun i ↦  edist (f (l i)) (f (u i)))).sum ≤ eVariationOn f s := by
+  by_cases! his : is = []
+  · simp [his]
+  · set n := is.length * 2
+    have : NeZero n := ⟨by simpa [n]⟩
+    set v : ℕ → Fin n := fun i ↦ if hi : i < n then ⟨i, hi⟩ else ⊤
+    have hv_mono : Monotone v := by
+      intro i j hle
+      by_cases hj : j < n
+      · simp [v, hj, hle.trans_lt hj, hle]
+      · simp [v, hj]
+    set w : Fin n → α := fun i ↦ ![l is[i.divNat], u is[i.divNat]] i.modNat
+    have hw_mono : Monotone w := by
+      rw [monotone_iff_forall_lt]
+      intro i' j' hij
+      obtain ⟨i₁, i₂, rfl⟩ : ∃ i₁ i₂, i' = .mkDivMod i₁ i₂ := ⟨i'.divNat, i'.modNat, by simp⟩
+      obtain ⟨j₁, j₂, rfl⟩ : ∃ j₁ j₂, j' = .mkDivMod j₁ j₂ := ⟨j'.divNat, j'.modNat, by simp⟩
+      rw [Fin.mkDivMod_lt_mkDivMod_iff] at hij
+      rcases hij with hlt | ⟨rfl, hlt⟩
+      · calc
+          w (i₁.mkDivMod i₂) ≤ u is[i₁] := by revert i₂; simp [w, hle]
+          _ ≤ l is[j₁] := by
+            set R := fun i j ↦ u i ≤ l j ∧ l j ≤ u j
+            have : Trans R R R := ⟨fun h₁ h₂ ↦ ⟨h₁.1.trans <| h₁.2.trans h₂.1, h₂.2⟩⟩
+            have : is.IsChain R := hchain.imp_of_mem_imp fun i j hi hj hij ↦ ⟨hij, hle j hj⟩
+            exact this.pairwise.rel_getElem_of_lt _ _ hlt |>.1
+          _ ≤ w (j₁.mkDivMod j₂) := by revert j₂; simp [w, hle]
+      · obtain ⟨rfl, rfl⟩ : i₂ = 0 ∧ j₂ = 1 := by omega
+        simp [w, hle]
+    have hws (i : Fin n) : w i ∈ s := by
+      simp only [w]
+      generalize i.modNat = k
+      revert k
+      simp [*]
+    refine le_iSup_of_le ⟨n, w ∘ v, hw_mono.comp hv_mono, fun i ↦ hws (v i)⟩ ?_
+    rw [← Fin.sum_univ_fun_getElem]
+    apply Finset.sum_le_sum_of_injOn (fun i : Fin is.length ↦ (i * 2 : ℕ))
+    · simp [InjOn, Fin.ext_iff]
+    · simp [Finset.image_subset_iff, n]
+    · rintro ⟨i, hi⟩ -
+      have hi_lt : 2 * i + 1 < n := by omega
+      convert le_of_eq <| edist_comm _ _ <;>
+        simp [w, v, hi_lt, (Nat.lt_add_one _).trans hi_lt, Fin.modNat, mul_comm _ 2,
+          Nat.mul_add_div]
+    · simp
+
+theorem listSum_le_of_disjoint_on_Ioc {ι : Type*} {s : Set α} {is : List ι} {l : ι → α} {u : ι → α}
+    (f : α → E)
+    (hl : ∀ i ∈ is, l i ∈ s) (hu : ∀ i ∈ is, u i ∈ s) (hle : ∀ i ∈ is, l i ≤ u i)
+    (hdisj : is.Pairwise (Disjoint on fun i ↦ Ioc (l i) (u i))) :
+    (is.map (fun i ↦  edist (f (l i)) (f (u i)))).sum ≤ eVariationOn f s := by
+  wlog hlt : ∀ i ∈ is, l i < u i generalizing is with h
+  · convert @h (is.filter (fun i ↦ l i ≠ u i)) _ _ _ _ _ using 1
+    · rw [← is.sum_map_filter_add_sum_map_filter_not (fun i ↦ l i = u i), List.sum_eq_zero,
+        zero_add]
+      simp +contextual
+    · exact fun x hx ↦ hl x (List.filter_subset_self _ hx)
+    · exact fun x hx ↦ hu x (List.filter_subset_self _ hx)
+    · exact fun x hx ↦ hle x (List.filter_subset_self _ hx)
+    · exact hdisj.sublist List.filter_sublist
+    · simpa +contextual [le_iff_lt_or_eq, or_iff_not_imp_right] using hle
+  clear hle -- TODO: use `wlog .. replacing hle`
+  wlog hsorted_l : is.Pairwise (l ⁻¹'o (· ≤ ·)) generalizing is with h
+  · convert @h (is.insertionSort (l ⁻¹'o (· ≤ ·))) _ _ _ _ _ using 1
+    · exact (List.perm_insertionSort _ _).map _ |>.sum_eq.symm
+    · simpa using hl
+    · simpa using hu
+    · rwa [(List.perm_insertionSort _ _).pairwise_iff (·.symm)]
+    · simpa using hlt
+    · apply List.pairwise_insertionSort
+  apply listSum_le_of_isChain_right_le_left f hl hu fun i hi ↦ (hlt i hi).le
+  refine hdisj.and hsorted_l |>.isChain.imp_of_mem_imp ?_
+  simp only [Function.onFun, Order.Preimage, and_imp, Ioc_disjoint_Ioc]
+  intro i j hi hj hle hl
+  simp_all [(hlt _ _).not_ge]
+
+theorem sum_le_of_disjoint_on_Ioc {ι : Type*} {t : Finset ι} {s : Set α} (f : α → E) {l u : ι → α}
+    (hl : ∀ i ∈ t, l i ∈ s) (hu : ∀ i ∈ t, u i ∈ s) (hle : ∀ i ∈ t, l i ≤ u i)
+    (hdisj : (t : Set ι).PairwiseDisjoint fun i ↦ Ioc (l i) (u i)) :
+    ∑ i ∈ t, edist (f (l i)) (f (u i)) ≤ eVariationOn f s := by
+  rcases t with ⟨⟨l'⟩, hl'⟩
+  simp only [Multiset.quot_mk_to_coe', Finset.sum_mk, Multiset.map_coe, Multiset.sum_coe]
+  apply listSum_le_of_disjoint_on_Ioc
+  · simpa using hl
+  · simpa using hu
+  · simpa using hle
+  · exact hl'.pairwise_of_set_pairwise hdisj
+
+theorem sum_le_of_disjoint_on_uIoc {ι : Type*} {t : Finset ι} {s : Set α} (f : α → E) {l u : ι → α}
+    (hl : ∀ i ∈ t, l i ∈ s) (hu : ∀ i ∈ t, u i ∈ s)
+    (hdisj : (t : Set ι).PairwiseDisjoint fun i ↦ uIoc (l i) (u i)) :
+    ∑ i ∈ t, edist (f (l i)) (f (u i)) ≤ eVariationOn f s := by
+  convert sum_le_of_disjoint_on_Ioc (l := l ⊓ u) (u := l ⊔ u) _ _ _ _ _ using 2 with i hi
+  · cases le_total (l i) (u i) <;> simp_all [edist_comm]
+  · intro i hi
+    cases le_total (l i) (u i) <;> simp [*]
+  · intro i hi
+    cases le_total (l i) (u i) <;> simp [*]
+  · simp
+  · exact hdisj
+
+theorem sum_le_of_right_le_left {ι : Type*} [LinearOrder ι] {t : Finset ι} {s : Set α} (f : α → E)
+    {l u : ι → α} (hl : ∀ i ∈ t, l i ∈ s) (hu : ∀ i ∈ t, u i ∈ s) (hle : ∀ i ∈ t, l i ≤ u i)
+    (hul : ∀ i ∈ t, ∀ j ∈ t, i < j → u i ≤ l j) :
+    ∑ i ∈ t, edist (f (l i)) (f (u i)) ≤ eVariationOn f s := by
+  refine sum_le_of_disjoint_on_Ioc f hl hu hle ?_
+  rintro i hi j hj hne
+  rcases lt_or_gt_of_ne hne with hlt | hlt
+  · exact Ioc_disjoint_Ioc_of_le <| hul i hi j hj hlt
+  · exact .symm <| Ioc_disjoint_Ioc_of_le <| hul j hj i hi hlt
+
+theorem eq_iSup_seq_fin (f : α → E) (s : Set α) :
+    eVariationOn f s =
+      ⨆ (n : ℕ) (u : Fin (n + 1) → α) (_ : Monotone u) (_ : ∀ i, u i ∈ s),
+        ∑ i : Fin n, edist (f (u i.castSucc)) (f (u i.succ)) := by
+  apply le_antisymm
+  · apply iSup_le
+    rintro ⟨n, u, hu, hus⟩
+    refine le_iSup₂_of_le n (u ∘ Fin.val) <| le_iSup₂_of_le (hu.comp Fin.val_strictMono.monotone)
+      (fun i ↦ hus i.val) ?_
+    simp [← Fin.sum_univ_eq_sum_range, edist_comm]
+  · simp only [iSup_le_iff]
+    exact fun n u hu hus ↦ sum_le_of_right_le_left f (fun _ _ ↦ hus _) (fun _ _ ↦ hus _)
+      (fun i _ ↦ hu i.castSucc_lt_succ.le) fun i _ j _ hij ↦ hu <| Fin.succ_le_castSucc_iff.mpr hij
+
 theorem nonempty_monotone_mem {s : Set α} (hs : s.Nonempty) :
     Nonempty { u // Monotone u ∧ ∀ i : ℕ, u i ∈ s } := by
   obtain ⟨x, hx⟩ := hs
@@ -98,22 +233,8 @@ theorem sum_le {f : α → E} {s : Set α} {n : ℕ} {u : ℕ → α} (hu : Mono
 theorem sum_le_of_monotoneOn_Icc {f : α → E} {s : Set α} {m n : ℕ} {u : ℕ → α}
     (hu : MonotoneOn u (Icc m n)) (us : ∀ i ∈ Icc m n, u i ∈ s) :
     (∑ i ∈ Finset.Ico m n, edist (f (u (i + 1))) (f (u i))) ≤ eVariationOn f s := by
-  rcases le_total n m with hnm | hmn
-  · simp [Finset.Ico_eq_empty_of_le hnm]
-  let π := projIcc m n hmn
-  let v i := u (π i)
-  calc
-    ∑ i ∈ Finset.Ico m n, edist (f (u (i + 1))) (f (u i))
-        = ∑ i ∈ Finset.Ico m n, edist (f (v (i + 1))) (f (v i)) :=
-      Finset.sum_congr rfl fun i hi ↦ by
-        rw [Finset.mem_Ico] at hi
-        simp only [v, π, projIcc_of_mem hmn ⟨hi.1, hi.2.le⟩,
-          projIcc_of_mem hmn ⟨hi.1.trans i.le_succ, hi.2⟩]
-    _ ≤ ∑ i ∈ Finset.range n, edist (f (v (i + 1))) (f (v i)) :=
-      Finset.sum_mono_set _ (Nat.Iio_eq_range n ▸ Finset.Ico_subset_Iio_self)
-    _ ≤ eVariationOn f s :=
-      sum_le (fun i j h ↦ hu (π i).property (π j).property (monotone_projIcc hmn h))
-        fun i ↦ us _ (π i).property
+  simp only [edist_comm (f (u (_ + 1)))]
+  apply sum_le_of_right_le_left <;> grind [MonotoneOn]
 
 theorem sum_le_of_monotoneOn_Iic {f : α → E} {s : Set α} {n : ℕ} {u : ℕ → α}
     (hu : MonotoneOn u (Iic n)) (us : ∀ i ≤ n, u i ∈ s) :
@@ -156,6 +277,44 @@ theorem eVariationOn_eq_strictMonoOn (f : α → E) (s : Set α) :
     rintro ⟨n, u, u_mono, u_mem⟩
     apply sum_le_of_monotoneOn_Iic (by grind [MonotoneOn, StrictMonoOn]) (by grind)
 
+theorem eq_iSup_finset_le_pairwiseDisjoint (f : α → E) (s : Set α) :
+    eVariationOn f s =
+      ⨆ (t : Finset (α × α)) (_ : ∀ x ∈ t, x.1 ∈ s) (_ : ∀ x ∈ t, x.2 ∈ s)
+        (_ : ∀ x ∈ t, x.1 ≤ x.2) (_ : (t : Set (α × α)).PairwiseDisjoint fun x ↦ Set.Ioc x.1 x.2),
+        ∑ x ∈ t, edist (f x.1) (f x.2) := by
+  apply le_antisymm
+  · simp only [eVariationOn_eq_strictMonoOn, iSup_le_iff]
+    rintro ⟨n, u, hu, hus⟩
+    refine le_iSup₂_of_le ((Finset.range n).image fun i ↦ (u i, u (i + 1))) (by grind) <|
+      le_iSup₂_of_le (by grind) (by grind [StrictMonoOn]) <| le_iSup_of_le ?_ ?_
+    · rw [Finset.coe_image, Finset.coe_range]
+      refine .image <| fun i hi j hj hij ↦ ?_
+      rcases hij.lt_or_gt with hlt | hlt
+      · grind [Ioc_disjoint_Ioc_of_le, hu.monotoneOn, MonotoneOn]
+      · grind [Ioc_disjoint_Ioc_of_le, hu.monotoneOn, MonotoneOn]
+    · rw [Finset.sum_image]
+      · simp [edist_comm]
+      · refine .of_comp (g := Prod.fst) ?_
+        simpa [Function.comp_def] using hu.mono Iio_subset_Iic_self |>.injOn
+  · simp only [iSup_le_iff]
+    exact fun t ↦ sum_le_of_disjoint_on_Ioc f
+
+theorem eq_iSup_finset_lt_pairwiseDisjoint (f : α → E) (s : Set α) :
+    eVariationOn f s =
+      ⨆ (t : Finset (α × α)) (_ : ∀ x ∈ t, x.1 ∈ s) (_ : ∀ x ∈ t, x.2 ∈ s)
+        (_ : ∀ x ∈ t, x.1 < x.2) (_ : (t : Set (α × α)).PairwiseDisjoint fun x ↦ Set.Ioc x.1 x.2),
+        ∑ x ∈ t, edist (f x.1) (f x.2) := by
+  rw [eq_iSup_finset_le_pairwiseDisjoint]
+  apply le_antisymm
+  · simp only [iSup_le_iff]
+    intro t ht_fst ht_snd ht_le htd
+    refine le_iSup₂_of_le {x ∈ t | x.1 < x.2} (by grind) <|
+      le_iSup₂_of_le (by grind) (by simp) <|
+      le_iSup_of_le (htd.subset <| Finset.filter_subset _ _) ?_
+    rw [Finset.sum_filter_of_ne]
+    exact fun x hx hne ↦ lt_of_le_of_ne (ht_le x hx) fun h ↦ by simp [h] at hne
+  · exact iSup₂_mono fun _ _ ↦ biSup_mono fun _ h x hx ↦ (h x hx).le
+
 @[gcongr]
 theorem mono (f : α → E) {s t : Set α} (hst : t ⊆ s) : eVariationOn f t ≤ eVariationOn f s := by
   apply iSup_le _
@@ -170,11 +329,12 @@ theorem eq_biSup_inter_Icc {f : α → E} {s : Set α} : eVariationOn f s =
   intro n u hu hus
   calc ∑ x ∈ Finset.range n, edist (f (u (x + 1))) (f (u x))
   _ ≤ eVariationOn f (s ∩ Icc (u 0) (u n)) :=
-      sum_le_of_monotoneOn_Iic (hu.monotoneOn _) (by grind [Monotone])
+    sum_le_of_monotoneOn_Iic (hu.monotoneOn _) (by grind [Monotone])
   _ ≤ ⨆ p ∈ {p : α × α | p.1 ∈ s ∧ p.2 ∈ s ∧ p.1 ≤ p.2}, eVariationOn f (s ∩ Icc p.1 p.2) := by
     apply le_biSup (f := fun (p : α × α) ↦ eVariationOn f (s ∩ Icc p.1 p.2)) (i := (u 0, u n))
     grind [Monotone]
 
+@[gcongr]
 theorem _root_.BoundedVariationOn.mono {f : α → E} {s : Set α} (h : BoundedVariationOn f s)
     {t : Set α} (ht : t ⊆ s) : BoundedVariationOn f t :=
   ne_top_of_le_ne_top h (eVariationOn.mono f ht)
@@ -187,30 +347,17 @@ theorem congr {f g : α → E} {s : Set α} (h : EqOn f g s) : eVariationOn f s 
   grind [eVariationOn]
 
 theorem edist_le (f : α → E) {s : Set α} {x y : α} (hx : x ∈ s) (hy : y ∈ s) :
-    edist (f x) (f y) ≤ eVariationOn f s := by
-  wlog hxy : y ≤ x generalizing x y
-  · rw [edist_comm]
-    exact this hy hx (le_of_not_ge hxy)
-  let u : ℕ → α := fun n => if n = 0 then y else x
-  have hu : Monotone u := monotone_nat_of_le_succ fun
-  | 0 => hxy
-  | (_ + 1) => le_rfl
-  have us : ∀ i, u i ∈ s := fun
-  | 0 => hy
-  | (_ + 1) => hx
-  simpa only [Finset.sum_range_one] using! sum_le (n := 1) hu us
+    edist (f x) (f y) ≤ eVariationOn f s :=
+  calc
+    _ = ∑ _ : Fin 1, edist (f x) (f y) := by simp
+    _ ≤ eVariationOn f s := by apply sum_le_of_disjoint_on_uIoc <;> simp_all
 
 theorem eq_zero_iff (f : α → E) {s : Set α} :
     eVariationOn f s = 0 ↔ ∀ x ∈ s, ∀ y ∈ s, edist (f x) (f y) = 0 := by
   constructor
-  · rintro h x xs y ys
-    rw [← nonpos_iff_eq_zero, ← h]
-    exact edist_le f xs ys
-  · rintro h
-    dsimp only [eVariationOn]
-    rw [ENNReal.iSup_eq_zero]
-    rintro ⟨n, u, um, us⟩
-    exact Finset.sum_eq_zero fun i _ => h _ (us i.succ) _ (us i)
+  · intro h x xs y ys
+    grw [edist_le f xs ys, h]
+  · simp +contextual [eq_iSup_seq_fin]
 
 theorem constant_on {f : α → E} {s : Set α} (hf : (f '' s).Subsingleton) :
     eVariationOn f s = 0 := by
@@ -353,55 +500,39 @@ theorem add_point (f : α → E) {s : Set α} {x : α} (hx : x ∈ s) (u : ℕ �
 bounds the sum of the variations along `s` and `t`. -/
 theorem add_le_union (f : α → E) {s t : Set α} (h : ∀ x ∈ s, ∀ y ∈ t, x ≤ y) :
     eVariationOn f s + eVariationOn f t ≤ eVariationOn f (s ∪ t) := by
-  by_cases hs : s = ∅
-  · simp [hs]
-  have : Nonempty { u // Monotone u ∧ ∀ i : ℕ, u i ∈ s } :=
-    nonempty_monotone_mem (ne_empty_iff_nonempty.1 hs)
-  by_cases ht : t = ∅
-  · simp [ht]
-  have : Nonempty { u // Monotone u ∧ ∀ i : ℕ, u i ∈ t } :=
-    nonempty_monotone_mem (ne_empty_iff_nonempty.1 ht)
-  refine ENNReal.iSup_add_iSup_le ?_
-  /- We start from two sequences `u` and `v` along `s` and `t` respectively, and we build a new
-    sequence `w` along `s ∪ t` by juxtaposing them. Its variation is larger than the sum of the
-    variations. -/
-  rintro ⟨n, ⟨u, hu, us⟩⟩ ⟨m, ⟨v, hv, vt⟩⟩
-  let w i := if i ≤ n then u i else v (i - (n + 1))
-  calc
-    ((∑ i ∈ Finset.range n, edist (f (u (i + 1))) (f (u i))) +
-          ∑ i ∈ Finset.range m, edist (f (v (i + 1))) (f (v i))) =
-        (∑ i ∈ Finset.range n, edist (f (w (i + 1))) (f (w i))) +
-          ∑ i ∈ Finset.range m, edist (f (w (n + 1 + i + 1))) (f (w (n + 1 + i))) := by
-      dsimp only [w]
-      congr 1
-      · grind [Finset.sum_congr]
-      · grind
-    _ = (∑ i ∈ Finset.range n, edist (f (w (i + 1))) (f (w i))) +
-          ∑ i ∈ Finset.Ico (n + 1) (n + 1 + m), edist (f (w (i + 1))) (f (w i)) := by
-      congr 1
-      rw [Finset.range_eq_Ico]
-      convert
-          Finset.sum_Ico_add (fun i : ℕ => edist (f (w (i + 1))) (f (w i))) 0 m (n + 1) using 3 <;>
-        abel
-    _ ≤ ∑ i ∈ Finset.range (n + 1 + m), edist (f (w (i + 1))) (f (w i)) := by
-      rw [← Finset.sum_union]
-      · gcongr; grind
-      · exact Finset.disjoint_left.2 (by grind)
-    _ ≤ eVariationOn f (s ∪ t) := sum_le (by grind [Monotone]) (by grind)
+  simp only [eq_iSup_finset_lt_pairwiseDisjoint, iSup_and']
+  refine ENNReal.biSup_add_biSup_le' ⟨∅, by simp⟩ ⟨∅, by simp⟩ ?_
+  rintro u ⟨hu_fst, hu_snd, hu_lt, hud⟩ v ⟨hv_fst, hv_snd, hv_lt, hvd⟩
+  rw [← Finset.sum_union]
+  · refine le_iSup₂_of_le _ ⟨?_, ?_, ?_, ?_⟩ le_rfl
+    · simp +contextual [or_imp, *]
+    · simp +contextual [or_imp, *]
+    · simp +contextual [or_imp, *]
+    · rw [Finset.coe_union]
+      exact hud.union hvd fun i hi j hj _ ↦ Ioc_disjoint_Ioc_of_le <|
+        h _ (hu_snd i hi) _ (hv_fst _ hj)
+  · rw [Finset.disjoint_left]
+    exact fun x hxu hxv ↦ (hu_lt x hxu).not_ge <| h _ (hu_snd _ hxu) _ (hv_fst _ hxv)
 
 /-- If a set `s` is to the left of a set `t`, and both contain the boundary point `x`, then
 the variation of `f` along `s ∪ t` is the sum of the variations. -/
 theorem union (f : α → E) {s t : Set α} {x : α} (hs : IsGreatest s x) (ht : IsLeast t x) :
     eVariationOn f (s ∪ t) = eVariationOn f s + eVariationOn f t := by
   apply (eVariationOn.add_le_union f fun a ha b hb ↦ (hs.2 ha).trans (ht.2 hb)).antisymm'
-  refine iSup_le fun ⟨n, ⟨u, hu, ust⟩⟩ ↦ ?_
-  obtain ⟨v, m, hv, vst, ⟨N, hN, rfl⟩, huv⟩ :=
-    eVariationOn.add_point f (mem_union_left t hs.1) u hu ust n
-  apply huv.trans
-  rw [Finset.range_eq_Ico, ← Finset.sum_Ico_consecutive _ zero_le hN.le]
-  apply add_le_add <;> refine sum_le_of_monotoneOn_Icc (hv.monotoneOn _) fun i hi ↦ ?_
-  · exact (vst i).elim id (fun h ↦ (hv hi.2).antisymm (ht.2 h) ▸ hs.1)
-  · exact (vst i).elim (fun h ↦ (hs.2 h).antisymm (hv hi.1) ▸ ht.1) id
+  rw [eq_iSup_finset_lt_pairwiseDisjoint]
+  simp only [iSup_le_iff]
+  intro u hu_fst hu_snd hu_lt hu_disj
+  calc
+    _ ≤ ∑ p ∈ u, edist (f (min p.1 x)) (f (min p.2 x)) +
+          ∑ p ∈ u, edist (f (max p.1 x)) (f (max p.2 x)) := by
+      rw [← Finset.sum_add_distrib]
+      gcongr with p hp
+      cases le_total p.1 x <;> cases le_total p.2 x <;>
+        simp [*, edist_comm (f x), edist_triangle_right, add_comm]
+    _ ≤ _ := by
+      simp only [IsGreatest, mem_upperBounds, IsLeast, mem_lowerBounds] at hs ht
+      gcongr <;> apply sum_le_of_disjoint_on_Ioc <;>
+        grind [Set.PairwiseDisjoint, Set.Pairwise, Ioc_disjoint_Ioc]
 
 theorem Icc_add_Icc (f : α → E) {s : Set α} {a b c : α} (hab : a ≤ b) (hbc : b ≤ c) (hb : b ∈ s) :
     eVariationOn f (s ∩ Icc a b) + eVariationOn f (s ∩ Icc b c) = eVariationOn f (s ∩ Icc a c) := by
@@ -495,15 +626,10 @@ theorem pair (f : α → E) (a b : α) : eVariationOn f {a, b} = edist (f a) (f 
   wlog hab : a ≤ b generalizing a b
   · simpa [edist_comm, pair_comm] using this b a (le_of_not_ge hab)
   · apply le_antisymm _ (edist_le f (by simp) (by simp))
-    simp only [eVariationOn_eq_strictMonoOn, iSup_le_iff]
-    rintro ⟨n, u, hmono, hi⟩
-    rcases (by omega : n = 0 ∨ n = 1 ∨ 2 ≤ n) with rfl | rfl | hn
-    · simp
-    · have := hmono (by simp) (by simp) zero_lt_one
-      simp [(by grind : u 0 = a), (by grind : u 1 = b), edist_comm]
-    · have := hmono (by simp) (by grind) zero_lt_one
-      have := hmono (by grind) (by grind) one_lt_two
-      grind
+    simp only [eq_iSup_finset_lt_pairwiseDisjoint, iSup_le_iff]
+    intro t ht₁ ht₂ ht_lt htd
+    suffices t ⊆ {(a, b)} by grw [this]; simp
+    grind
 
 /-- A generalization of `eVariationOn.union` in which the greatest element of `s` is allowed to lie
 to the left of the least element of `t`. -/
